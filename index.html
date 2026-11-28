@@ -196,11 +196,11 @@ const SENSOR={w:36,h:24,diag:43.27};
 
 /* ================= scenes ================= */
 const SCENES=[
- {id:'park',ev:15,K:5600,ds:1,sky:[[84,150,214],[196,224,244]],gnd:[[96,150,52],[150,196,70]],path:[206,176,146],hazeL:600,haze:[200,222,240],az:32,ap:5.6,iso:100,top:'#9fbe86',em:0},
- {id:'overcast',ev:12,K:6500,ds:.15,sat:.5,tint:[.95,.99,1.06],sky:[[150,158,168],[200,205,210]],gnd:[[84,122,70],[118,150,92]],path:[170,160,140],hazeL:420,haze:[196,202,208],az:20,ap:4,iso:100,top:'#98b08a',em:0},
- {id:'dusk',ev:8,K:4200,ds:.6,sky:[[40,52,116],[252,146,86]],gnd:[[58,58,68],[96,84,84]],path:[100,96,98],hazeL:380,haze:[232,150,110],az:78,ap:2.8,iso:800,top:'#8d8f99',em:1},
- {id:'studio',ev:7,K:2900,ds:.8,sky:[[226,225,222],[238,237,234]],gnd:[[206,204,200],[228,226,222]],path:null,hazeL:1e9,haze:[230,229,226],az:42,ap:2.8,iso:400,top:'#b4b3ae',em:1},
- {id:'night',ev:3,K:3500,ds:.3,sky:[[6,26,38],[18,64,78]],gnd:[[16,22,26],[34,44,48]],path:[28,34,38],hazeL:240,haze:[14,44,54],az:22,ap:2,iso:3200,top:'#4a4d5c',em:1}
+ {id:'park',ev:15,K:5600,ds:1,sky:[[84,150,214],[196,224,244]],gnd:[[96,150,52],[150,196,70]],path:[206,176,146],hazeL:600,haze:[200,222,240],az:32,ap:5.6,iso:100},
+ {id:'overcast',ev:12,K:6500,ds:.15,sat:.5,tint:[.95,.99,1.06],sky:[[150,158,168],[200,205,210]],gnd:[[84,122,70],[118,150,92]],path:[170,160,140],hazeL:420,haze:[196,202,208],az:20,ap:4,iso:100},
+ {id:'dusk',ev:8,K:4200,ds:.6,sky:[[40,52,116],[252,146,86]],gnd:[[58,58,68],[96,84,84]],path:[100,96,98],hazeL:380,haze:[232,150,110],az:78,ap:2.8,iso:800},
+ {id:'studio',ev:7,K:2900,ds:.8,sky:[[226,225,222],[238,237,234]],gnd:[[206,204,200],[228,226,222]],path:null,hazeL:1e9,haze:[230,229,226],az:42,ap:2.8,iso:400},
+ {id:'night',ev:3,K:3500,ds:.3,sky:[[6,26,38],[18,64,78]],gnd:[[16,22,26],[34,44,48]],path:[28,34,38],hazeL:240,haze:[14,44,54],az:22,ap:2,iso:3200}
 ];
 
 function sceneObjs(sc){
@@ -280,7 +280,7 @@ const zOf=g=>.5*Math.exp(g/255*Math.log(8000));
 /* ================= world renderer ================= */
 let GRD=null,PM='c',PG=null,PZ=1,PK=1,HZ=0,HC=[200,200,200];
 function sty(col,em){
- if(PM==='c'){const k=PK,h=HZ;let r=col[0]*k,g=col[1]*k,b=col[2]*k;if(GRD){const l=.3*r+.59*g+.11*b;r=(l+(r-l)*GRD.s)*GRD.t[0];g=(l+(g-l)*GRD.s)*GRD.t[1];b=(b*0+l+(b-l)*GRD.s)*GRD.t[2]}PG.fillStyle=`rgb(${(r*(1-h)+HC[0]*h)|0},${(g*(1-h)+HC[1]*h)|0},${(b*(1-h)+HC[2]*h)|0})`;return true}
+ if(PM==='c'){const k=PK,h=HZ;let r=col[0]*k,g=col[1]*k,b=col[2]*k;if(GRD){const l=.3*r+.59*g+.11*b;r=(l+(r-l)*GRD.s)*GRD.t[0];g=(l+(g-l)*GRD.s)*GRD.t[1];b=(l+(b-l)*GRD.s)*GRD.t[2]}PG.fillStyle=`rgb(${(r*(1-h)+HC[0]*h)|0},${(g*(1-h)+HC[1]*h)|0},${(b*(1-h)+HC[2]*h)|0})`;return true}
  if(PM==='d'){PG.fillStyle=gray(PZ);return true}
  if(em){PG.fillStyle=css(em);return true}return false}
 const R=(x,y,w,h,col,em)=>{if(sty(col,em))PG.fillRect(x,y,w,h)};
@@ -393,7 +393,7 @@ function build(low){
    for(let y=Math.floor(cy)+1;y<H;y++){const z=camH*fpx/(y-cy+.5),hz=1-Math.exp(-z/sc.hazeL);
     const x0=(-pw-cam.x-z*syw)/cyw,x1=(pw-cam.x-z*syw)/cyw;const p0=cx+x0*fpx/z,p1=cx+x1*fpx/z;
     cg.fillStyle=`rgb(${pc[0]*(1-hz)+sc.haze[0]*hz|0},${pc[1]*(1-hz)+sc.haze[1]*hz|0},${pc[2]*(1-hz)+sc.haze[2]*hz|0})`;cg.fillRect(p0,y,p1-p0,1.5)}
-   for(let zz=0;zz<70;zz+=1){const Z=cam.z+zz+((cam.z%1)?0:0);line(proj(-pw,Z),proj(pw,Z),Math.max(.6,fpx*.03/Math.max(1,rot(0,Z)[1])),'rgba(0,0,0,.16)')}
+   for(let zz=0;zz<70;zz+=1){const Z=cam.z+zz;line(proj(-pw,Z),proj(pw,Z),Math.max(.6,fpx*.03/Math.max(1,rot(0,Z)[1])),'rgba(0,0,0,.16)')}
    for(let zz=0;zz<70;zz+=3){const Z=Math.floor(cam.z)+zz;line(proj(0,Z),proj(0,Z+1.4),Math.max(.7,fpx*.05/Math.max(1,rot(0,Z)[1])),'rgba(255,255,255,.35)')}}
   else {for(let zz=0;zz<40;zz+=1.5){const Z=Math.floor(cam.z)+zz;line(proj(-30,Z),proj(30,Z),Math.max(.6,fpx*.02/Math.max(1,rot(0,Z)[1])),'rgba(0,0,0,.10)')}}
   if(sc.id==='park'||sc.id==='overcast'){const r=rng(3);cg.lineCap='round';for(let i=0;i<900;i++){const X=cam.x+(r()-.5)*40,Z=cam.z+1+Math.pow(r(),2)*70;if(Math.abs(X)<1.5)continue;const p=proj(X,Z);if(!p||p[0]<0||p[0]>W||p[1]>H)continue;const u=fpx/rot(X,Z)[1];cg.strokeStyle=`rgba(${60+r()*50|0},${110+r()*60|0},${40+r()*30|0},.8)`;cg.lineWidth=Math.max(.7,u*.02);cg.beginPath();cg.moveTo(p[0],p[1]);cg.lineTo(p[0]+(r()-.5)*u*.1,p[1]-u*(.08+r()*.1));cg.stroke()}}
@@ -404,7 +404,7 @@ function build(low){
  const dObj=o=>rot(o.x,o.z)[1];const zS=subjDepth();
  const drawObj=(o,g,mode,k)=>{const rr=rot(o.x,o.z),z=rr[1];if(z<.6)return;const u=fpx/z,px=cx+u*rr[0],py=cy+u*camH;const ext=((o.w||(o.r||1)*2)+2)*u;if(px+ext<0||px-ext>W)return;
   PM=mode;PG=g;PZ=z;PK=k;HZ=sc.hazeL>1e8?0:1-Math.exp(-z/sc.hazeL);g.save();g.translate(px,py);g.scale(u,-u);DR[o.t](o,z);g.restore()};
- const bg=objs.filter(o=>dObj(o)>=zS||!['tree','bush','lamp','bench','plant','stool','softbox','reflector','cartail','bulb','neon','building','backdrop'].includes(o.t)).sort((p,q)=>dObj(q)-dObj(p));
+ const bg=objs.filter(o=>dObj(o)>=zS).sort((p,q)=>dObj(q)-dObj(p));
  const fgl=objs.filter(o=>dObj(o)<zS).sort((p,q)=>dObj(q)-dObj(p));
  for(const o of bg){drawObj(o,cg,'c',kObj);drawObj(o,dg,'d',1);drawObj(o,eg,'e',1)}
  /* extract BG */
@@ -414,9 +414,9 @@ function build(low){
  for(let i=0,p=0;i<n;i++,p+=4){const ea=ei[p+3]/255;
   bgA[i*3]=LUT[ci[p]]*illum[0]+LUT[ei[p]]*ea*EG;bgA[i*3+1]=LUT[ci[p+1]]*illum[1]+LUT[ei[p+1]]*ea*EG;bgA[i*3+2]=LUT[ci[p+2]]*illum[2]+LUT[ei[p+2]]*ea*EG;Zb[i]=di[p]}
  /* blur stack */
- const stack=[bgA],tA=fa('tA',n*3),tB=fa('tB',n*3);
+ const stack=[bgA],tB=fa('tB',n*3);
  const sc2=W/720;
- for(let l=1;l<LV.length;l++){const out=fa('bg'+l,n*3);out.set(bgA);const r=blurD(out,tB,W,H,3,LV[l]*sc2,false);stack.push(r===out?out:out)}
+ for(let l=1;l<LV.length;l++){const out=fa('bg'+l,n*3);out.set(bgA);const r=blurD(out,tB,W,H,3,LV[l]*sc2,false);stack.push(out)}
  /* layers (RGBA premult) */
  const mkLayer=(o,k)=>{const lc=mk('l',W,H),lg=lc.getContext('2d',{willReadFrequently:true});lg.setTransform(1,0,0,1,0,0);lg.clearRect(0,0,W,H);
   drawObj(o,lg,'c',k);const id=lg.getImageData(0,0,W,H).data;const d=new Float32Array(n*4);
@@ -453,7 +453,7 @@ function compose(){
  const fpx=W*f/36,tA=fa('lA',n*4),tB=fa('lB',n*4);
  for(const Ly of C.layers){
   let Lm=0;if(Ly.subj&&S.moving)Lm=Math.min(subjV()*t*fpx/Ly.z,W*.3);
-  const D=Math.min(Dz(Ly.z),maxD);
+  const D=Dz(Ly.z);
   if(Lm<1.3&&D<1.3){compo(out,Ly.d,n);continue}
   tA.set(Ly.d);let A=tA,B=tB;
   if(Lm>=1.3){const r=rad(Lm);boxH(A,B,W,H,4,r,true);const x=A;A=B;B=x}
@@ -513,7 +513,6 @@ function placeFbox(){const fb=$('#fbox'),C=cache;if(!C)return;
 /* ================= stage views ================= */
 const stage=$('#stage'),scv=$('#stageCv');let sg=scv.getContext('2d'),SW=0,SH=0,dpr=1;
 function resizeStage(){const r=stage.getBoundingClientRect();dpr=Math.min(window.devicePixelRatio||1,2);SW=r.width;SH=r.height;scv.width=Math.round(SW*dpr);scv.height=Math.round(SH*dpr);stageDirty=true}
-let topT=null;
 const sunPos=()=>{const a=S.sunAz*Math.PI/180;return{x:9.5*Math.sin(a),z:11-9.5*Math.cos(a)}};
 const topScale=()=>clamp(SH/28,14,30);
 const TX=x=>SW/2+x*topScale(),TZ=z=>SH-(z+2.2)*topScale();
@@ -578,10 +577,10 @@ function drawAbove(g,mode){
  let gr=g.createLinearGradient(0,0,0,hzY);gr.addColorStop(0,css(sc.sky[0].map(v=>v*1.0)));gr.addColorStop(1,css(sc.sky[1]));g.fillStyle=gr;g.fillRect(0,0,SW,hzY+1);
  const gcol=sc.gnd;gr=g.createLinearGradient(0,hzY,0,SH);gr.addColorStop(0,css(gcol[1]));gr.addColorStop(1,css(gcol[0].map(v=>v*.9)));g.fillStyle=gr;g.fillRect(0,hzY,SW,SH-hzY);
  { // world-space floor matching the photo: ground colour by distance, haze, path strip
-  const lf=(1+Math.cos(sc.az*0+S.sunAz*Math.PI/180))/2,kG=1-sc.ds*.35*(1-lf),g0=sc.gnd[0],g1=sc.gnd[1];
+  const lf=(1+Math.cos(S.sunAz*Math.PI/180))/2,kG=1-sc.ds*.35*(1-lf),g0=sc.gnd[0],g1=sc.gnd[1];
   const colAt=z=>{const zz=Math.max(.6,z),t=clamp(1-Math.log(zz)/Math.log(220),0,1),hz=sc.hazeL>1e8?0:1-Math.exp(-zz/sc.hazeL);
    return [0,1,2].map(i=>lerp(g0[i],g1[i],1-t)*kG*(1-hz)+sc.haze[i]*hz)};
-  const zs=[];for(let z=cam.z-5;z<cam.z+8;z+=1)zs.push(z);for(let z=cam.z+8;z<cam.z+160;z*=1,z+=Math.max(2,(z-cam.z)*.12))zs.push(z);
+  const zs=[];for(let z=cam.z-5;z<cam.z+8;z+=1)zs.push(z);for(let z=cam.z+8;z<cam.z+160;z+=Math.max(2,(z-cam.z)*.12))zs.push(z);
   const strip=(x0,x1,za,zb,col)=>{const q=[P3(x0,0,za),P3(x1,0,za),P3(x1,0,zb),P3(x0,0,zb)];if(q.some(v=>!v))return;g.fillStyle=css(col);g.beginPath();g.moveTo(q[0][0],q[0][1]);for(let i=1;i<4;i++)g.lineTo(q[i][0],q[i][1]);g.closePath();g.fill()};
   for(let i=zs.length-2;i>=0;i--){const za=zs[i],zb=zs[i+1]+.05;strip(cam.x-90,cam.x+90,za,zb,colAt(Math.max(.6,(za+zb)/2-cam.z)))}
   if(sc.path){const pc=sc.path.map(v=>v*kG);for(let i=zs.length-2;i>=0;i--){const za=zs[i],zb=zs[i+1]+.05,zm=Math.max(.6,(za+zb)/2-cam.z),hz=1-Math.exp(-zm/sc.hazeL);
@@ -653,17 +652,7 @@ function camera3(g,P3,cam,f){
  g.fillStyle='#fff';g.font='600 11px system-ui';g.fillText(f+' mm',c0[0]+bw/2+8,c0[1]+4);
 }
 
-function drawCamView(g){
- g.fillStyle='#111';g.fillRect(0,0,SW,SH);const l=$('#lcd');if(!l.width)return;
- const ar=l.width/l.height;let w=SW,h=SW/ar;if(h>SH){h=SH;w=SH*ar}
- const x=(SW-w)/2,y=(SH-h)/2;g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(l,x,y,w,h);
- camRect={x,y,w,h};
- // focus brackets
- const fb=$('#fbox');const p={x:parseFloat(fb.style.left)/100,y:parseFloat(fb.style.top)/100};
- const fx=x+p.x*w,fy=y+p.y*h,r=22;g.strokeStyle='#5dff9b';g.lineWidth=2.5;g.beginPath();
- for(const[sx,sy]of[[-1,-1],[1,-1],[1,1],[-1,1]]){g.moveTo(fx+sx*r,fy+sy*r*.4);g.lineTo(fx+sx*r,fy+sy*r);g.lineTo(fx+sx*r*.4,fy+sy*r)}g.stroke();
-}
-let camRect={x:0,y:0,w:1,h:1},stageDirty=true;
+let stageDirty=true;
 function drawStage(){const g=sg;g.setTransform(dpr,0,0,dpr,0,0);
  if(S.view==='top')drawTop(g);else drawAbove(g,S.view)}
 
@@ -704,9 +693,7 @@ scv.addEventListener('pointerup',e=>{if(!drag)return;const p=pos(e);
   else if(drag.kind==='tap'){const s=topScale();let best=null,bd=1e9;for(const o of sceneObjs(SC())){const d=Math.hypot(p.x-TX(o.x),p.y-TZ(o.z));if(d<bd&&d<(o.r?o.r*s:24)+10){bd=d;best=o}}
     if(best&&dep(best.x,best.z)>.7)setFocusAt(dep(best.x,best.z),false);else if(p.y<TZ(S.cam.z+1)){const wx=(p.x-SW/2)/s,wz=(SH-p.y)/s-2.2;setFocusAt(clamp(dep(wx,wz),1,60),false)}}
   else if(drag.kind==='tapA'){let best=null,bd=1e9;for(const h of aboveHits){const d=Math.hypot(p.x-h.x,p.y-(h.y-h.u*1.2));if(d<bd&&d<Math.max(40,h.u*1.5)){bd=d;best=h}}
-    if(best){if(best.o.t===subjT())setFocusAt(subjDepth(),true);else setFocusAt(dep(best.o.x,best.o.z),false)}}
-  else if(drag.kind==='tapC'){camTap((p.x-camRect.x)/camRect.w,(p.y-camRect.y)/camRect.h)}}
- else if(drag.kind==='cam'||drag.kind==='subj'||drag.kind==='sun'){}
+    if(best){if(best.o.t===subjT())setFocusAt(subjDepth(),true);else setFocusAt(dep(best.o.x,best.o.z),false)}}}
  drag=null;stageDirty=true});
 
 function camTap(nx,ny){if(nx<0||nx>1||ny<0||ny>1||!cache)return;const C=cache;const x=Math.floor(nx*(C.W-1)),y=Math.floor(ny*(C.H-1)),i=y*C.W+x;
@@ -748,22 +735,8 @@ const cmpSet=e=>{const r=cmp.getBoundingClientRect(),x=e.clientX-r.left-r.width/
 cmp.addEventListener('pointerdown',e=>{cmp.setPointerCapture(e.pointerId);cdrag=true;cmpSet(e)});
 cmp.addEventListener('pointermove',e=>{if(cdrag)cmpSet(e)});cmp.addEventListener('pointerup',()=>cdrag=false);
 
-/* ================= knobs ================= */
+/* ================= wheels: redraw list ================= */
 const knobs=[];
-function makeKnob(el,list,getI,setI,fmt){
- const ticks=Array.from({length:24},(_,i)=>{const a=i*15*Math.PI/180;return `<line x1="${33+Math.sin(a)*27}" y1="${33-Math.cos(a)*27}" x2="${33+Math.sin(a)*(i%6?29.5:31)}" y2="${33-Math.cos(a)*(i%6?29.5:31)}" stroke="${i%6?'#6d6e76':'#c9c9d0'}" stroke-width="${i%6?1.4:2.2}"/>`}).join('');
- el.innerHTML=`<svg viewBox="0 0 66 66"><circle cx="33" cy="33" r="24" fill="#303137" stroke="#4d4e56" stroke-width="2"/><g class="rot" style="transform-origin:33px 33px">${ticks}</g><path d="M33 3 l-4 -3 h8z" fill="#ff6b5a"/></svg><div class="v"></div>`;
- const rot=el.querySelector('.rot'),v=el.querySelector('.v');
- const upd=()=>{const i=getI();v.textContent=fmt(list[i]);rot.style.transform=`rotate(${-i*15}deg)`;el.setAttribute('aria-valuetext',fmt(list[i]))};
- const step=d=>{const i=clamp(getI()+d,0,list.length-1);if(i!==getI()){setI(i);upd();invComp()}};
- let st=null;
- el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);const r=el.getBoundingClientRect();st={cx:r.left+r.width/2,cy:r.top+r.height/2,last:Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2)),acc:0,moved:false,x:e.clientX}});
- el.addEventListener('pointermove',e=>{if(!st)return;const a=Math.atan2(e.clientY-st.cy,e.clientX-st.cx);let d=a-st.last;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;st.last=a;st.acc+=d*180/Math.PI;
-  const q=Math.trunc(st.acc/15);if(q){st.moved=true;st.acc-=q*15;step(q)}if(Math.abs(e.clientX-st.x)>6)st.moved=st.moved||false});
- el.addEventListener('pointerup',e=>{if(st&&!st.moved)step(e.clientX>st.cx?1:-1);st=null});
- el.addEventListener('wheel',e=>{e.preventDefault();step(e.deltaY<0?1:-1)},{passive:false});
- el.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowRight'){step(1);e.preventDefault()}if(e.key==='ArrowDown'||e.key==='ArrowLeft'){step(-1);e.preventDefault()}});
- knobs.push(upd);upd();return upd}
 function syncKnobs(){knobs.forEach(k=>k())}
 
 /* ================= vertical wheels ================= */
