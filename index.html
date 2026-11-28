@@ -175,14 +175,16 @@ const I={
   scenes:['Park · midday','Park · overcast','Street · dusk','Studio · lamp','Night · city'],
   over:'Overexposed by {x} stops — highlights clip',under:'Underexposed by {x} stops — shadows sink',ok:'Balanced — well exposed',
   sceneLight:'Scene light',camSet:'Camera setting',later:'Comes in a later version',inFocus:'In focus',fov:'field of view',
-  cyclist:'cyclist · tap = focus',model:'model · tap = focus',sunLbl:'light · drag',lightBtn:'☀ Light',az:'Sun direction',front:'front light',side:'side light',back:'backlight',cc:'Camera'},
+  cyclist:'cyclist · tap = focus',model:'model · tap = focus',sunLbl:'light · drag',lightBtn:'☀ Light',az:'Sun direction',front:'front light',side:'side light',back:'backlight',cc:'Camera',
+  focusAt:'Focus ',balanced:'Exposure balanced',cantBalance:'Cannot fully balance — change the aperture',subjLbl:'subject'},
  cs:{mode:'Pískoviště ▾',level:'Úroveň: Začátečník ▾',light:'Světlo',dragSun:'přetáhni slunce',intensity:'Intenzita',colour:'Barva',
   manual:'jen manuál',aperture:'clona',shutter:'závěrka',wb:'Vyvážení bílé',zoom:'zoom kroužek',balance:'Váha expozice',
   views:['Shora','Nad foťákem','Z výšky foťáku'],balHint:'klepni pro vyvážení',tapFocus:'klepnutí = zaostřit',handheld:'Z ruky',tripod:'Stativ',moving:'Objekt se pohybuje',still:'Objekt stojí',
   scenes:['Park · poledne','Park · zataženo','Ulice · soumrak','Studio · lampa','Noc · město'],
   over:'Přeexponováno o {x} EV — světla vypálená',under:'Podexponováno o {x} EV — stíny černají',ok:'Vyváženo — správná expozice',
   sceneLight:'Světlo scény',camSet:'Nastavení foťáku',later:'Přijde v pozdější verzi',inFocus:'Ostře',fov:'zorný úhel',
-  cyclist:'cyklista · klepnutí = zaostřit',model:'modelka · klepnutí = zaostřit',sunLbl:'světlo · přetáhni',lightBtn:'☀ Světlo',az:'Směr slunce',front:'čelní světlo',side:'boční světlo',back:'protisvětlo',cc:'Foťák'}
+  cyclist:'cyklista · klepnutí = zaostřit',model:'modelka · klepnutí = zaostřit',sunLbl:'světlo · přetáhni',lightBtn:'☀ Světlo',az:'Směr slunce',front:'čelní světlo',side:'boční světlo',back:'protisvětlo',cc:'Foťák',
+  focusAt:'Zaostřeno na ',balanced:'Expozice vyvážena',cantBalance:'Nejde plně vyvážit — změň clonu',subjLbl:'objekt'}
 };
 let lang='en';
 const T=k=>I[lang][k]??k;
@@ -673,7 +675,7 @@ function frame(now){
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),1800)}
 
 function setFocusAt(d,subj){S.focus=subj?{mode:'subj',d}:{mode:'dist',d};invComp();pulseFocus(d)}
-function pulseFocus(d){const fb=$('#fbox');try{fb.animate([{transform:'translate(-50%,-50%) scale(2.1)',opacity:.2},{transform:'translate(-50%,-50%) scale(1)',opacity:1}],{duration:280,easing:'ease-out'})}catch(e){}toast((lang==='cs'?'Zaostřeno na ':'Focus ')+fmtM(d)+' m')}
+function pulseFocus(d){const fb=$('#fbox');try{fb.animate([{transform:'translate(-50%,-50%) scale(2.1)',opacity:.2},{transform:'translate(-50%,-50%) scale(1)',opacity:1}],{duration:280,easing:'ease-out'})}catch(e){}toast(T('focusAt')+fmtM(d)+' m')}
 
 /* stage pointer */
 let drag=null;
@@ -728,7 +730,7 @@ document.querySelectorAll('#langSeg button').forEach(b=>b.onclick=()=>{lang=b.da
 /* compass */
 const cmp=$('#compass');
 function drawCompass(){const g=cmp.getContext('2d'),W=168,c=84;g.clearRect(0,0,W,W);g.fillStyle='#e9e6de';g.beginPath();g.arc(c,c,76,0,6.3);g.fill();g.strokeStyle='#bdb9ae';g.lineWidth=2;g.stroke();
- g.fillStyle='#6c6c72';g.font='600 18px system-ui';g.textAlign='center';g.fillText('▲',c,34);g.font='11px system-ui';g.fillText(lang==='cs'?'objekt':'subject',c,52);
+ g.fillStyle='#6c6c72';g.font='600 18px system-ui';g.textAlign='center';g.fillText('▲',c,34);g.font='11px system-ui';g.fillText(T('subjLbl'),c,52);
  g.fillStyle='#2a2b2f';g.fillRect(c-9,c+34,18,14);g.fillRect(c-4,c+26,8,10);
  const a=S.sunAz*Math.PI/180,sx=c+Math.sin(a)*58,sy=c+Math.cos(a)*58;
  g.strokeStyle='rgba(240,170,20,.8)';g.setLineDash([5,4]);g.lineWidth=2.5;g.beginPath();g.moveTo(sx,sy);g.lineTo(c,c-6);g.stroke();g.setLineDash([]);
@@ -777,7 +779,7 @@ function balance(){
  if(need<=SHS[0]*1.26&&need>=SHS[SHS.length-1]/1.26)S.si=nearest(SHS,need);
  else{const slow=need>SHS[0];S.si=slow?0:SHS.length-1;const t=SHS[S.si];S.ii=nearest(ISOS,100*Math.pow(2,lg(S.N*S.N/t)-ev))}
  syncExp();syncKnobs();invComp();
- const d=Math.abs(ev-EVcam());toast(d<.4?(lang==='cs'?'Expozice vyvážena':'Exposure balanced'):(lang==='cs'?'Nejde plně vyvážit — změň clonu':'Cannot fully balance — change the aperture'))}
+ const d=Math.abs(ev-EVcam());toast(T(d<.4?'balanced':'cantBalance'))}
 $('#scale').addEventListener('click',balance);
 
 /* ================= zoom ring ================= */
