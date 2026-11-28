@@ -2,6 +2,17 @@
 
 Newest first. The original log with all screenshots lives in Claude.ai (link in the README); this is the copy for the repository. Prototype entries are for `index.html`; wireframe entries are for `docs/wireframe/`.
 
+## Prototype v5.1 – Code cleanup (no visual change)
+
+- Removed dead code: `makeKnob`, `drawCamView`, `camRect`, an unreachable click branch, unused scene fields (`top`, `em`) and a few arithmetic no-ops.
+- Floor colour, haze and path width now come from shared helpers (`groundK`, `groundCol`, `pathCol`, `PATH_W`) used by the photo, the 3D views and the top map, so the three cannot drift apart.
+- Toast and compass strings that were hardcoded per language now live in the `I` dictionary.
+- Tools: Playwright launch falls back to the pre-installed Chromium (`tools/_pw.py`); new `tools/run_all.sh` and `tools/compare.py`.
+- Proof: 28 screenshots from all six tool scripts were taken before and after each step; all are pixel-identical, and the scripted interaction results (zoom, wheels, camera drag, focus) are unchanged.
+
+![Top view after cleanup](screenshots/v5c_top.png)
+![Long lens wide open, after cleanup (identical to before)](screenshots/v5c_bokeh.png)
+
 ## Prototype v5 – Floors match the photo
 
 - Above-camera and camera-height views draw the same floor as the photo: ground colour by distance, haze, path strip. Grid is much fainter.

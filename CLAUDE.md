@@ -31,8 +31,6 @@ Sections in the file, in order (search for the `/* ====` banners):
 | knobs / vertical wheels / zoom ring | the three wheels (`makeWheel`) and the zoom ring |
 | init | start-up |
 
-`makeKnob` and `drawCamView` are left over from earlier versions and unused; remove them when convenient.
-
 ## Physics model (keep consistent)
 
 - `EV_cam = log2(N²/t) − log2(ISO/100)`; scene EV is `scene.ev + lightEV`; difference `Δ = EV_scene − EV_cam`; image gain `2^Δ`.
@@ -51,7 +49,7 @@ The camera auto-aims at the subject (`camYaw`). Depth in the depth canvas is `25
 
 ## Scenes and floors
 
-Each scene in `SCENES[]` has `ev`, `K`, `sky`, `gnd`, `path`, haze values, a shadow strength `ds`, and optional grading (`sat`, `tint`, used by overcast). The ground colour, haze and path strip are drawn in three places that must stay in step:
+Each scene in `SCENES[]` has `ev`, `K`, `sky`, `gnd`, `path`, haze values, a shadow strength `ds`, and optional grading (`sat`, `tint`, used by overcast). The ground colour, haze and path strip come from shared helpers (`groundK`, `groundCol`, `pathCol`, `PATH_W`) and are drawn in three places that must stay in step:
 
 1. `build()` – the photo (ground rows, path strip).
 2. `drawAbove()` – the 3D views (world-space floor bands plus the path strip).
@@ -63,7 +61,7 @@ The studio scene uses a standing **model** as subject (`subjT()` returns `'model
 
 ## Testing
 
-`tools/` has Playwright scripts (`pip install playwright && playwright install chromium`). The page exposes `window.__sim` (state `S`, `SCENES`, `build`, `compose`, `invGeo`, `invComp`, `setFocal`, …) for tests. Run them from the repo root and look at the screenshots in `shots/` (git-ignored). The tools were last run in the chat environment before being moved here, with paths made relative; re-run them once to confirm.
+`tools/` has Playwright scripts (`pip install playwright && playwright install chromium`). The page exposes `window.__sim` (state `S`, `SCENES`, `build`, `compose`, `invGeo`, `invComp`, `setFocal`, …) for tests. Run them from the repo root and look at the screenshots in `shots/` (git-ignored). `tools/_pw.py` holds paths and browser launch (set `PHOTO_SIM_CHROMIUM` for a custom browser, `PHOTO_SIM_SHOTS` for the output folder). To prove a refactor changed nothing: `tools/run_all.sh before`, edit, `tools/run_all.sh after`, then `python3 tools/compare.py before after` (output is deterministic, so any difference is real).
 
 ## Known gaps and ideas
 
