@@ -1,12 +1,9 @@
-import pathlib
-ROOT=pathlib.Path(__file__).resolve().parents[1]
-URL=ROOT.joinpath('index.html').as_uri()
-SHOTS=ROOT/'shots'; SHOTS.mkdir(exist_ok=True)
+from _pw import ROOT, URL, SHOTS, launch
 import sys
 from playwright.sync_api import sync_playwright
 out=sys.argv[1] if len(sys.argv)>1 else "p1"
 with sync_playwright() as p:
-    b = p.chromium.launch(args=["--no-sandbox"])
+    b = launch(p)
     pg = b.new_page(viewport={"width":1180,"height":820}); errs=[]
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.on("console", lambda m: errs.append("console:"+m.text) if m.type=="error" else None)
