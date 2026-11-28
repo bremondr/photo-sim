@@ -1,0 +1,475 @@
+<title>Photo Simulator wireframe</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Shared tokens and controls for the ux-design-loop templates (wireframe, workflow, prototype). */
+:root {
+  --bg: #f3f4f2; --paper: #fbfbf9; --grid: #e3e5e1; --ink: #1d2320; --ink-2: #5b655f; --line: #9aa39d; --focus: #1f5fd6;
+  --keep: #2f7d5b; --keep-bg: #e3f1ea; --maybe: #a8680d; --maybe-bg: #f8ecd3; --drop: #b24545; --drop-bg: #f6e1e0; --later: #4a5fb0; --later-bg: #e4e8f6;
+  --c1: #4a6a8a; --c2: #1f7a8c; --c3: #8a5a14; --c4: #6b4fa3; --c5: #5b6b2f; --c6: #a23d78; --c7: #2f7d5b; --c8: #7a6a1c;
+  --font-ui: "Inter", system-ui, sans-serif; --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #151917; --paper: #1c211e; --grid: #272e2a; --ink: #e6ebe7; --ink-2: #9aa59e; --line: #5d6761; --focus: #7aa5ff;
+    --keep: #5fc194; --keep-bg: #1b3328; --maybe: #e2a548; --maybe-bg: #3a2c12; --drop: #e27a7a; --drop-bg: #3a1f1f; --later: #8da2f0; --later-bg: #232c4d;
+    --c1: #8fb2d6; --c2: #55c0d2; --c3: #d9a54e; --c4: #a98ee0; --c5: #b4c47a; --c6: #e08cbc; --c7: #5fc194; --c8: #d8c25a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #151917; --paper: #1c211e; --grid: #272e2a; --ink: #e6ebe7; --ink-2: #9aa59e; --line: #5d6761; --focus: #7aa5ff;
+  --keep: #5fc194; --keep-bg: #1b3328; --maybe: #e2a548; --maybe-bg: #3a2c12; --drop: #e27a7a; --drop-bg: #3a1f1f; --later: #8da2f0; --later-bg: #232c4d;
+  --c1: #8fb2d6; --c2: #55c0d2; --c3: #d9a54e; --c4: #a98ee0; --c5: #b4c47a; --c6: #e08cbc; --c7: #5fc194; --c8: #d8c25a;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-ui); font-size: 14px; line-height: 1.45;
+  padding-block: 20px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 1480px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+header { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: end; justify-content: space-between; }
+h1 { font-size: 20px; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+.sub { color: var(--ink-2); margin: 2px 0 0; max-width: 70ch; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+button, select, input, textarea { font: inherit; color: var(--ink); }
+button { background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 5px 10px; cursor: pointer; }
+button:hover { border-color: var(--ink); }
+button:disabled { opacity: .4; cursor: default; }
+button:focus-visible, textarea:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+input, select, textarea { background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 5px 7px; width: 100%; }
+textarea { min-height: 64px; resize: vertical; }
+.status { font-family: var(--font-mono); font-size: 12px; color: var(--ink-2); }
+.muted { color: var(--ink-2); font-size: 13px; margin: 0; }
+.panel { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.panel h2 { font-size: 12px; margin: 0; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); font-family: var(--font-mono); font-weight: 500; }
+.panel h3 { font-size: 16px; margin: 0; }
+.fld { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.fld > span { font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); }
+.tag { font-family: var(--font-mono); font-size: 10px; font-weight: 500; padding: 0 5px; border-radius: 2px; border: 1px solid currentColor; flex: none; white-space: nowrap; }
+.ph-c1 { color: var(--c1); } .ph-c2 { color: var(--c2); } .ph-c3 { color: var(--c3); } .ph-c4 { color: var(--c4); }
+.ph-c5 { color: var(--c5); } .ph-c6 { color: var(--c6); } .ph-c7 { color: var(--c7); } .ph-c8 { color: var(--c8); }
+.ph-none { color: var(--ink-2); }
+/* mock body helpers used inside block html */
+.row { display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; }
+.ts { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-2); flex: none; }
+.q { color: var(--ink); }
+.chip { display: inline-block; border: 1px solid var(--line); border-radius: 9px; padding: 0 7px; font-size: 10.5px; color: var(--ink); }
+.card { border: 1px solid var(--line); border-radius: 3px; padding: 4px 6px; background: var(--bg); color: var(--ink); }
+.ln { height: 7px; border-radius: 3px; background: var(--grid); }
+.ln.s { width: 55%; } .ln.m { width: 80%; }
+.ph { flex: 1; background: var(--grid); display: grid; place-items: center; color: var(--ink-2); border-radius: 2px; min-height: 40px; }
+.btnlike { border: 1.5px solid var(--ink); border-radius: 4px; padding: 5px 12px; color: var(--ink); font-weight: 600; display: inline-block; }
+.dotc { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; background: var(--ink-2); }
+
+/* Layout concept: a paper-grid wireframe stage; blocks are draggable, carry a keep / later / maybe / drop decision and a phase, with an inspector beside it. */
+.legend { font-size: 12px; color: var(--ink-2); }
+.main { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
+@media (max-width: 960px) { .main { grid-template-columns: minmax(0, 1fr); } }
+.stagebox { border: 1px solid var(--line); border-radius: 6px; background: var(--paper); overflow-x: auto; overflow-y: hidden; }
+.scaler { position: relative; }
+.stage { position: absolute; left: 0; top: 0; transform-origin: 0 0;
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 20px 20px; }
+.tray { position: absolute; left: 0; border-top: 2px solid var(--ink); background-color: var(--bg); opacity: .9; pointer-events: none;
+  background-image: repeating-linear-gradient(135deg, transparent 0 10px, var(--grid) 10px 11px); }
+.tray span { position: absolute; left: 12px; top: 8px; font-family: var(--font-mono); font-size: 12px; color: var(--ink-2); background: var(--bg); padding: 0 6px; }
+.blk { position: absolute; background: var(--paper); border: 1.5px solid var(--line); border-radius: 3px; display: flex; flex-direction: column; overflow: hidden; touch-action: none; cursor: grab; user-select: none; }
+.blk[hidden] { display: none; }
+.blk.parked { background: var(--bg); }
+.blk.dragging { cursor: grabbing; box-shadow: 0 6px 18px rgba(0,0,0,.22); z-index: 50; }
+.blk.sel { outline: 2px solid var(--focus); outline-offset: 2px; z-index: 40; }
+.blk.d-keep { border-color: var(--keep); }
+.blk.d-maybe { border-style: dashed; border-color: var(--maybe); }
+.blk.d-later { border-style: dashed; border-color: var(--later); border-width: 2px; }
+.blk.d-drop { border-style: dotted; border-color: var(--drop); opacity: .55; background-image: repeating-linear-gradient(135deg, transparent 0 8px, var(--drop-bg) 8px 9px); }
+.bh { display: flex; align-items: center; gap: 6px; padding: 4px 6px; border-bottom: 1px solid var(--line); background: var(--bg); font-size: 11.5px; font-weight: 600; flex: none; }
+.bh .t { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.badge { border: 0; padding: 0 6px; font-size: 11px; border-radius: 9px; flex: none; line-height: 18px; background: var(--grid); color: var(--ink-2); }
+.d-keep .badge { background: var(--keep-bg); color: var(--keep); }
+.d-maybe .badge { background: var(--maybe-bg); color: var(--maybe); }
+.d-later .badge { background: var(--later-bg); color: var(--later); }
+.d-drop .badge { background: var(--drop-bg); color: var(--drop); }
+.bb { padding: 8px; flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 5px; font-size: 11.5px; color: var(--ink-2); }
+.rz { position: absolute; right: 0; bottom: 0; width: 16px; height: 16px; cursor: nwse-resize; touch-action: none;
+  background: linear-gradient(135deg, transparent 50%, var(--line) 50% 60%, transparent 60% 72%, var(--line) 72% 82%, transparent 82%); }
+.side { display: flex; flex-direction: column; gap: 14px; position: sticky; top: 12px; }
+.meta { display: flex; gap: 6px; flex-wrap: wrap; }
+.dec { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.dec button { padding: 5px 1px; font-size: 11px; }
+.dec button[aria-pressed="true"].k { background: var(--keep); border-color: var(--keep); color: #fff; }
+.dec button[aria-pressed="true"].l { background: var(--later); border-color: var(--later); color: #fff; }
+.dec button[aria-pressed="true"].m { background: var(--maybe); border-color: var(--maybe); color: #fff; }
+.dec button[aria-pressed="true"].x { background: var(--drop); border-color: var(--drop); color: #fff; }
+.dec button[aria-pressed="true"].u { background: var(--ink-2); border-color: var(--ink-2); color: var(--paper); }
+.question { background: var(--maybe-bg); color: var(--ink); border-radius: 4px; padding: 6px 8px; font-size: 13px; }
+.sum { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.sum div { display: flex; gap: 6px; flex-wrap: wrap; align-items: baseline; }
+.sum b { min-width: 74px; }
+.sum button { padding: 1px 7px; font-size: 12px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.tab { padding: 7px 14px; font-weight: 600; display: inline-flex; flex-direction: column; align-items: flex-start; line-height: 1.2; }
+.tab small { font-weight: 400; font-size: 10.5px; opacity: .75; font-family: var(--font-mono); }
+.ctx { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 10px 14px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 6px 18px; font-size: 13px; }
+.ctx b { display: block; font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); font-weight: 500; }
+.phrow { display: grid; grid-template-columns: 52px 1fr; gap: 4px 6px; align-items: center; margin-bottom: 8px; }
+.phrow input:nth-of-type(2) { grid-column: 2; }
+.phrow .cnt { grid-column: 1; grid-row: 2; font-family: var(--font-mono); color: var(--ink-2); text-align: center; }
+.snapadd { display: flex; gap: 6px; }
+.snaprow { display: flex; gap: 8px; justify-content: space-between; align-items: center; font-size: 12.5px; margin-top: 6px; }
+.mini { font-size: 11px; padding: 1px 6px; }
+
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1 id="title"></h1>
+      <p class="sub" id="subtitle"></p>
+    </div>
+    <div class="controls">
+      <button id="reset" type="button"></button>
+      <span class="status" id="status" role="status"></span>
+    </div>
+  </header>
+  <div class="tabs" id="tabs" role="group" aria-label="Screens"></div>
+  <div class="ctx" id="ctx" hidden></div>
+  <div class="legend" id="legend"></div>
+  <div class="main">
+    <div class="stagebox" id="stagebox"><div class="scaler" id="scaler"><div class="stage" id="stage"></div></div></div>
+    <aside class="side">
+      <section class="panel" id="inspector" aria-live="polite"></section>
+      <section class="panel"><h2 id="t-decisions"></h2><div class="sum" id="summary"></div></section>
+      <section class="panel" id="phasepanel"><h2 id="t-phases"></h2><div id="phases"></div></section>
+      <section class="panel">
+        <h2 id="t-snaps"></h2>
+        <div class="snapadd"><input id="snapname" type="text" aria-label="Snapshot name"><button id="snapsave" type="button"></button></div>
+        <div id="snaplist"></div>
+      </section>
+    </aside>
+  </div>
+</div>
+<script>
+window.UXL_DATA = {"title": "Photo Simulator wireframe", "subtitle": "Concept: a simulated camera standing in a scene. Based on the spec sheet. Drag blocks, resize from the corner, decide keep / later / maybe / drop, set a phase, and park what you do not want on a screen in the area below it. P1 and P2 ideas start parked.", "lang": "en", "stage": {"w": 1180, "h": 820, "grid": 10, "park": 900}, "storage": {"doc": "wireframe/main"}, "phases": [{"id": "p0", "label": "P0 first prototype", "milestone": "Prototype 1", "color": "c7"}, {"id": "p1", "label": "P1 next", "milestone": "Prototype 2", "color": "c2"}, {"id": "p2", "label": "P2 later", "milestone": "", "color": "c5"}], "tabs": [{"id": "sandbox", "label": "Sandbox", "kind": "page", "variant": "tablet", "viewport": {"w": 1180, "h": 820}, "context": [{"k": "Concept", "v": "A camera standing in a scene: move the camera and the light in the scene, turn the dials on the camera, the photo appears on its screen"}, {"k": "Device", "v": "iPad landscape, touch first"}], "blocks": [{"id": "sb_top", "title": "Top bar", "tag": "New", "phase": "p0", "g": [10, 10, 1160, 60], "desc": "Mode (Sandbox, Lessons, Challenges), level, the camera chip that opens the camera picker, Photo/3D switch, language, menu to lessons and settings.", "q": "Which of these belong in the top bar and which in the settings drawer?", "html": "<div class=\"row\"><span class=\"chip\">Sandbox ▾<\/span><span class=\"chip\">Level: Beginner ▾<\/span><span class=\"chip\">Camera: Full frame · 85 mm ▾<\/span><span class=\"chip\">Photo | 3D<\/span><span class=\"chip\">EN | CS<\/span><span class=\"chip\">☰<\/span><\/div>"}, {"id": "sb_stage", "title": "Scene stage", "tag": "New", "phase": "p0", "g": [10, 80, 760, 730], "desc": "The scene seen from above with several scenes to choose from (light conditions are part of the scene choice). Camera on a tripod, subjects at their distances, the light as a draggable object; tap the light to adjust direction, size, intensity and colour. Field-of-view cone, focus line, in-focus zone and distances are drawn in the scene. Zooming widens or narrows the field-of-view cone, and the camera drawn in the scene follows the chosen lens (long barrel for a tele zoom, short for a wide prime). Three views, switched in the corner: from the top, behind and slightly above the camera, and from the camera (see the Stage views tab). No free 3D rotation for now. Tap a subject to focus.", "q": "Which view is the default? Which scenes first (park midday, overcast, street dusk, studio lamp, night city)?", "html": "<div style=\"flex:1;position:relative;min-height:560px;border-radius:4px;overflow:hidden;background:linear-gradient(#cfe3f2 0%,#e8f0e2 50%,#b7c8a0 50%,#a6b98f 100%)\"><div style=\"position:absolute;left:8%;top:7%;width:24px;height:24px;border-radius:50%;background:#f3c240;box-shadow:0 0 0 7px rgba(243,194,64,.28)\"><\/div><span style=\"position:absolute;left:8%;top:21%;font-size:10px;color:#6a5a1c\">light · drag<\/span><div style=\"position:absolute;left:14%;top:26%;width:70px;height:46px;background:#9aa7b3;border-radius:2px\"><\/div><div style=\"position:absolute;left:78%;top:24%;width:30px;height:30px;border-radius:50%;background:#6f9a63\"><\/div><div style=\"position:absolute;left:22%;top:8%;width:56%;height:82%;background:rgba(50,100,200,.13);clip-path:polygon(50% 100%,0 0,100% 0)\"><\/div><div style=\"position:absolute;left:33%;width:34%;top:40%;height:24%;background:rgba(40,160,90,.30);border-top:2px dashed #2a8a5a;border-bottom:2px dashed #2a8a5a\"><\/div><span style=\"position:absolute;left:68%;top:41%;font-size:10px;color:#1d6a43\">in focus 3.2–7.8 m<\/span><div style=\"position:absolute;left:47%;top:50%;width:26px;height:26px;border-radius:50%;background:#d8704a;border:2px solid #fff\"><\/div><span style=\"position:absolute;left:47%;top:60%;font-size:10px\">cyclist · tap = focus<\/span><div style=\"position:absolute;left:30%;top:68%;width:22px;height:22px;border-radius:50%;background:#7a6fb0\"><\/div><div style=\"position:absolute;left:46%;top:86%;width:42px;height:24px;background:#222;border-radius:4px\"><\/div><div style=\"position:absolute;left:calc(46% + 10px);top:calc(86% - 34px);width:22px;height:36px;background:#333;border:2px solid #111;border-radius:3px 3px 0 0\"><\/div><div style=\"position:absolute;left:calc(46% + 7px);top:calc(86% - 39px);width:28px;height:6px;background:#9bb7d4;border-radius:2px\"><\/div><span style=\"position:absolute;left:30%;top:94%;font-size:10px\">camera with 70–200 zoom lens (barrel extends when zooming) · drag to move<\/span><div style=\"position:absolute;left:8px;top:6px;display:flex;gap:4px;flex-wrap:wrap\"><span class=\"chip\" style=\"background:#fff\">Park · midday<\/span><span class=\"chip\" style=\"background:#fff\">Park · overcast<\/span><span class=\"chip\" style=\"background:#fff\">Street · dusk<\/span><span class=\"chip\" style=\"background:#fff\">Studio · lamp<\/span><span class=\"chip\" style=\"background:#fff\">Night · city<\/span><\/div><div style=\"position:absolute;right:8px;bottom:8px;display:flex;gap:4px\"><span class=\"chip\" style=\"background:#222;color:#fff\">▣ from top<\/span><span class=\"chip\" style=\"background:#fff\">◩ above camera<\/span><span class=\"chip\" style=\"background:#fff\">◉ from camera<\/span><\/div><div style=\"position:absolute;right:8px;top:34px;width:176px;background:#fff;border:1px solid #888;border-radius:4px;padding:6px;font-size:10px;line-height:1.5\"><b>Light: sun<\/b><br>direction · drag light<br>size ▬●▬▬ (hard ↔ soft)<br>intensity EV 12<br>colour 5600 K<\/div><\/div>"}, {"id": "sb_camera", "title": "Camera: screen, controls and zoom", "tag": "New", "phase": "p0", "g": [780, 80, 390, 480], "desc": "One camera body: the photo on the back screen (HUD, histogram, exposure meter scale, clipping marks, focus point) with the controls directly below it as part of the same object. Manual only for now: mode dial locked on M, three dial wheels for aperture, shutter and ISO with 1/3-stop clicks, and a zoom ring drawn like a lens ring with focal-length marks that changes the focal length within the chosen lens's range; fixed on primes. Camera shake would later show as movement of the screen image.", "q": "Ring dragged sideways as drawn, or a round ring around the lens graphic; also pinch on the stage? Should the controls be drawn on the screen edge like a touch camera UI?", "html": "<div style=\"flex:1;display:flex;flex-direction:column;gap:6px;background:#242424;border-radius:16px;padding:8px\"><div style=\"flex:1;position:relative;min-height:190px;background:#171717;border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:5px\"><div style=\"flex:1;position:relative;border-radius:4px;background:linear-gradient(#9db8c9,#b9c7a8);display:grid;place-items:center;color:#35424c;font-size:11px\">photo as the camera sees it<span style=\"position:absolute;left:6px;top:5px;font:600 10px monospace;color:#fff;text-shadow:0 0 3px #000\">f/2.8 · 1/250 · ISO 400<\/span><div style=\"position:absolute;left:46%;top:44%;width:26px;height:20px;border:2px solid #fff\"><\/div><div style=\"position:absolute;right:6px;bottom:6px;display:flex;align-items:flex-end;gap:2px;background:rgba(0,0,0,.5);padding:4px;border-radius:3px\"><div style=\"width:5px;background:#ddd;height:6px\"><\/div><div style=\"width:5px;background:#ddd;height:10px\"><\/div><div style=\"width:5px;background:#ddd;height:18px\"><\/div><div style=\"width:5px;background:#ddd;height:26px\"><\/div><div style=\"width:5px;background:#ddd;height:30px\"><\/div><div style=\"width:5px;background:#ddd;height:24px\"><\/div><div style=\"width:5px;background:#ddd;height:16px\"><\/div><div style=\"width:5px;background:#ddd;height:12px\"><\/div><div style=\"width:5px;background:#ddd;height:8px\"><\/div><div style=\"width:5px;background:#ddd;height:5px\"><\/div><\/div><\/div><div style=\"font:10px monospace;color:#bbb\">meter  −3 ··· −1 ··· 0 ··· +1 ··· +3  ▲<\/div><\/div><div style=\"flex:none;display:flex;gap:14px;align-items:center;justify-content:center;background:#2b2b2b;border-radius:10px;padding:8px;min-height:90px\"><div style=\"text-align:center\"><div style=\"width:60px;height:60px;border-radius:50%;border:3px solid #666;display:grid;place-items:center;font-weight:700;color:#999\">M 🔒<\/div><div style=\"font-size:9px;color:#aaa\">manual only<\/div><\/div><div style=\"text-align:center\"><div style=\"width:54px;height:54px;border-radius:50%;border:4px dotted #aaa;display:grid;place-items:center;font:600 11px monospace;color:#eee\">f/2.8<\/div><div style=\"font-size:9px;color:#aaa\">aperture<\/div><\/div><div style=\"text-align:center\"><div style=\"width:54px;height:54px;border-radius:50%;border:4px dotted #aaa;display:grid;place-items:center;font:600 11px monospace;color:#eee\">1/250<\/div><div style=\"font-size:9px;color:#aaa\">shutter<\/div><\/div><div style=\"text-align:center\"><div style=\"width:54px;height:54px;border-radius:50%;border:4px dotted #aaa;display:grid;place-items:center;font:600 11px monospace;color:#eee\">ISO 400<\/div><div style=\"font-size:9px;color:#aaa\">ISO<\/div><\/div><\/div><div style=\"display:flex;align-items:center;gap:8px;background:#2b2b2b;border-radius:10px;padding:7px 10px;color:#ddd;font:10px monospace\"><span>zoom ring<\/span><div style=\"flex:1;position:relative;height:32px;border-radius:7px;border:2px solid #666;background:repeating-linear-gradient(90deg,#3c3c3c 0 3px,#1f1f1f 3px 6px)\"><span style=\"position:absolute;left:calc(2% - 0px);top:8px;font:600 10px monospace;color:#fff;background:#222;padding:0 2px\">70<\/span><span style=\"position:absolute;left:calc(11.5% - 0px);top:8px;font:600 10px monospace;color:#fff;background:#222;padding:0 2px\">85<\/span><span style=\"position:absolute;left:calc(23% - 0px);top:8px;font:600 10px monospace;color:#fff;background:#222;padding:0 2px\">100<\/span><span style=\"position:absolute;left:calc(50% - 0px);top:8px;font:600 10px monospace;color:#fff;background:#222;padding:0 2px\">135<\/span><span style=\"position:absolute;left:calc(92% - 8px);top:8px;font:600 10px monospace;color:#fff;background:#222;padding:0 2px\">200<\/span><div style=\"position:absolute;left:11.5%;top:-7px;width:3px;height:44px;background:#e24a3a\"><\/div><\/div><span class=\"chip\" style=\"background:#fff;color:#222\">85 mm<\/span><\/div><\/div>"}, {"id": "sb_scale", "title": "Exposure balance scale", "tag": "New", "phase": "p0", "g": [780, 570, 390, 120], "desc": "Scene light on one side, aperture, time and ISO on the other; the scale tips with over- or underexposure.", "q": "Scale replaces the triangle entirely, or shown next to a classic triangle for comparison?", "html": "<div style=\"flex:1;position:relative;min-height:110px\"><div style=\"position:absolute;left:8%;right:8%;top:42%;height:5px;background:#777;border-radius:3px;transform:rotate(-5deg)\"><\/div><div style=\"position:absolute;left:46%;top:44%;width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:26px solid #888\"><\/div><span class=\"card\" style=\"position:absolute;left:4%;top:10%\">scene light<br>EV 12<\/span><span class=\"card\" style=\"position:absolute;right:4%;top:22%\">f/2.8 · 1/250<br>ISO 400<\/span><span class=\"ts\" style=\"position:absolute;left:30%;bottom:2px\">+0.3 stop: slightly bright<\/span><\/div>"}, {"id": "sb_explain", "title": "Explain panel", "tag": "New", "phase": "p0", "g": [780, 700, 390, 110], "desc": "One plain sentence about what just changed and why; tap for the formula and values behind it.", "q": "Always visible, or only on request in Enthusiast and Advanced?", "html": "<div class=\"card\">You opened the aperture 1 stop: the photo is 1 stop brighter and the green focus zone got shorter.<\/div><div class=\"row\"><span class=\"chip\">show formula ▸<\/span><span class=\"chip\">glossary<\/span><\/div>"}, {"id": "sb_noise", "title": "Noise inspector", "tag": "New", "phase": "p1", "g": [10, 830, 280, 90], "desc": "Zoom to a 100 percent crop to see noise at current ISO and sensor.", "q": "Separate tool or part of the camera screen zoom?", "html": "<div class=\"ph\">100% crop<\/div>"}, {"id": "sb_shake", "title": "Shake and safe shutter", "tag": "New", "phase": "p1", "g": [300, 830, 280, 90], "desc": "Camera shake simulated as movement of the back-screen image, with a safe-shutter hint.", "q": "How should the hint appear?", "html": "<div class=\"row\"><span class=\"chip\">handheld ▾<\/span><span class=\"chip\">safe ≥ 1/100<\/span><\/div>"}, {"id": "sb_sensors", "title": "Sensor comparison", "tag": "New", "phase": "p1", "g": [590, 830, 280, 90], "desc": "Same field of view and aperture shown across sensor presets side by side.", "q": "Side-by-side tiles or flip between?", "html": "<div class=\"row\"><span class=\"chip\">FF<\/span><span class=\"chip\">APS-C<\/span><span class=\"chip\">M4/3<\/span><span class=\"chip\">phone<\/span><\/div>"}, {"id": "sb_paths", "title": "Equal-exposure paths", "tag": "New", "phase": "p1", "g": [880, 830, 290, 90], "desc": "Other aperture/shutter/ISO combinations that give the same brightness and what each one costs.", "q": "Table, or draggable path on the scale?", "html": "<div class=\"card\">f/2.8 · 1/250 · 400 → f/5.6 · 1/60 · 400<\/div>"}, {"id": "sb_guides", "title": "Composition guides", "tag": "New", "phase": "p1", "g": [10, 930, 280, 90], "desc": "Thirds, centre, leading lines, golden ratio overlays on the camera screen.", "q": "Which guides in the first version?", "html": "<div class=\"row\"><span class=\"chip\">thirds<\/span><span class=\"chip\">centre<\/span><span class=\"chip\">golden<\/span><\/div>"}, {"id": "sb_meter", "title": "Metering modes", "tag": "Idea", "phase": "p2", "g": [300, 930, 280, 90], "desc": "Spot, centre-weighted, matrix; shows how the meter reads a backlit scene.", "q": "Worth it before auto modes are proven?", "html": "<div class=\"row\"><span class=\"chip\">spot<\/span><span class=\"chip\">centre<\/span><span class=\"chip\">matrix<\/span><\/div>"}, {"id": "sb_bokeh", "title": "Bokeh shape", "tag": "Idea", "phase": "p2", "g": [590, 930, 280, 90], "desc": "Round or polygon aperture, highlights as discs.", "q": "Cosmetic only, or a lesson?", "html": "<div class=\"row\"><span class=\"chip\">round<\/span><span class=\"chip\">hexagon<\/span><\/div>"}, {"id": "sb_orbit", "title": "Free 3D orbit", "tag": "Idea", "phase": "p2", "g": [10, 1030, 280, 90], "desc": "Rotate the scene freely in 3D instead of the three fixed views.", "q": "Only if the three views turn out too limiting?", "html": "<div class=\"row\"><span class=\"chip\">orbit<\/span><span class=\"chip\">tilt<\/span><span class=\"chip\">reset view<\/span><\/div>"}, {"id": "sb_long", "title": "Long exposure scenes", "tag": "Idea", "phase": "p2", "g": [880, 930, 290, 90], "desc": "Tripod scenes with water or lights for slow shutters.", "q": "Needs its own scene; when?", "html": "<div class=\"ph\">water · lights<\/div>"}]}, {"id": "camera", "label": "Choose camera", "kind": "modal", "variant": "tablet", "trigger": "Tap the camera chip in the top bar", "viewport": {"w": 640, "h": 500}, "context": [{"k": "Goal", "v": "Pick sensor size and lens; the stage and photo update behind it"}], "blocks": [{"id": "cm_sensor", "title": "Camera and sensor", "tag": "New", "phase": "p0", "g": [10, 10, 610, 140], "desc": "Choose the camera body by sensor size: medium format, full frame, APS-C, Micro Four Thirds, 1-inch, phone. Shows crop factor and what it means for depth of field and noise.", "q": "Pictures of camera bodies, or just sensor sizes drawn to scale?", "html": "<div class=\"row\"><span class=\"chip\">Medium format<\/span><span class=\"chip\">Full frame ✓<\/span><span class=\"chip\">APS-C<\/span><span class=\"chip\">M4/3<\/span><span class=\"chip\">1-inch<\/span><span class=\"chip\">Phone<\/span><\/div><div class=\"row\"><span class=\"ts\">36 × 24 mm<\/span><span class=\"ts\">crop 1.0<\/span><span class=\"ts\">reference<\/span><\/div>"}, {"id": "sb_lens", "title": "Lens", "tag": "New", "phase": "p0", "g": [10, 160, 610, 160], "desc": "Lens barrel with the iris drawn to scale; presets from wide zoom to 100-400 tele and macro; limits the aperture range. The camera in the scene is redrawn to match: barrel length, zoom extension, size of the front element.", "q": "Lens list as chips or a carousel of lens pictures?", "html": "<div style=\"flex:1;display:flex;gap:12px;align-items:center;min-height:90px\"><div style=\"width:74px;height:74px;border-radius:50%;background:#1d1d1d;display:grid;place-items:center;flex:none\"><div style=\"width:52px;height:52px;border-radius:50%;background:#333;display:grid;place-items:center\"><div style=\"width:26px;height:26px;border-radius:50%;background:#9bb7d4\"><\/div><\/div><\/div><div><div class=\"row\"><span class=\"chip\">85 mm portrait ▾<\/span><span class=\"chip\">f/1.4–16<\/span><\/div><div class=\"row\" style=\"margin-top:4px\"><span class=\"chip\">Full frame 36×24 ▾<\/span><span class=\"chip\">keep FOV ☐<\/span><\/div><div class=\"ts\" style=\"margin-top:4px\">iris opening shown to scale<\/div><\/div><\/div>"}, {"id": "cm_focal", "title": "Focal length and framing", "tag": "New", "phase": "p0", "g": [10, 330, 610, 80], "desc": "Zoom range of the chosen lens and the toggle keep focal length or keep field of view when the sensor changes. The zoom control itself is on the camera.", "q": "Keep-FOV toggle here, or only in the sensor comparison idea?", "html": "<div class=\"row\"><span class=\"ts\">zoom range 70–200 mm<\/span><\/div><div class=\"row\"><span class=\"chip\">keep same FOV ☐<\/span><\/div>"}, {"id": "cm_done", "title": "Apply", "tag": "New", "phase": "p0", "g": [10, 420, 610, 60], "desc": "Use this camera, or cancel; the scene keeps its place.", "q": "Apply immediately on each choice, or with a button?", "html": "<div class=\"row\"><span class=\"btnlike\">use this camera<\/span><span class=\"btnlike\">cancel<\/span><\/div>"}]}, {"id": "views", "label": "Stage views", "kind": "state", "variant": "tablet", "viewport": {"w": 1180, "h": 440}, "context": [{"k": "Goal", "v": "Three fixed views of the scene instead of free 3D movement"}], "blocks": [{"id": "sv_top", "title": "From the top", "tag": "New", "phase": "p0", "g": [10, 10, 380, 340], "desc": "Shows distances and the focus zone best; camera drawn with its lens; drag camera and light.", "q": "Is this the default view?", "html": "<div style=\"flex:1;position:relative;min-height:250px;border-radius:4px;overflow:hidden;background:linear-gradient(#cfe3f2 0%,#e8f0e2 50%,#b7c8a0 50%,#a6b98f 100%)\"><div style=\"position:absolute;left:8%;top:7%;width:24px;height:24px;border-radius:50%;background:#f3c240;box-shadow:0 0 0 7px rgba(243,194,64,.28)\"><\/div><span style=\"position:absolute;left:8%;top:21%;font-size:10px;color:#6a5a1c\">light · drag<\/span><div style=\"position:absolute;left:14%;top:26%;width:70px;height:46px;background:#9aa7b3;border-radius:2px\"><\/div><div style=\"position:absolute;left:78%;top:24%;width:30px;height:30px;border-radius:50%;background:#6f9a63\"><\/div><div style=\"position:absolute;left:22%;top:8%;width:56%;height:82%;background:rgba(50,100,200,.13);clip-path:polygon(50% 100%,0 0,100% 0)\"><\/div><div style=\"position:absolute;left:33%;width:34%;top:40%;height:24%;background:rgba(40,160,90,.30);border-top:2px dashed #2a8a5a;border-bottom:2px dashed #2a8a5a\"><\/div><span style=\"position:absolute;left:68%;top:41%;font-size:10px;color:#1d6a43\">in focus 3.2–7.8 m<\/span><div style=\"position:absolute;left:47%;top:50%;width:26px;height:26px;border-radius:50%;background:#d8704a;border:2px solid #fff\"><\/div><span style=\"position:absolute;left:47%;top:60%;font-size:10px\">cyclist · tap = focus<\/span><div style=\"position:absolute;left:30%;top:68%;width:22px;height:22px;border-radius:50%;background:#7a6fb0\"><\/div><div style=\"position:absolute;left:46%;top:86%;width:42px;height:24px;background:#222;border-radius:4px\"><\/div><div style=\"position:absolute;left:calc(46% + 10px);top:calc(86% - 34px);width:22px;height:36px;background:#333;border:2px solid #111;border-radius:3px 3px 0 0\"><\/div><div style=\"position:absolute;left:calc(46% + 7px);top:calc(86% - 39px);width:28px;height:6px;background:#9bb7d4;border-radius:2px\"><\/div><span style=\"position:absolute;left:30%;top:94%;font-size:10px\">camera with 70–200 zoom lens (barrel extends when zooming) · drag to move<\/span><\/div>"}, {"id": "sv_above", "title": "Behind and slightly above the camera", "tag": "New", "phase": "p0", "g": [400, 10, 380, 340], "desc": "Looks like standing behind the camera: perspective ground, depth reads naturally, camera seen from behind with its lens.", "q": "Can the camera and light still be dragged here?", "html": "<div style=\"flex:1;position:relative;min-height:250px;border-radius:4px;overflow:hidden;background:linear-gradient(#cfe3f2 0%,#e8f0e2 38%,#b9caa2 38%,#a4b78d 100%)\"><div style=\"position:absolute;left:8%;top:6%;width:22px;height:22px;border-radius:50%;background:#f3c240;box-shadow:0 0 0 6px rgba(243,194,64,.28)\"><\/div><div style=\"position:absolute;left:16%;top:26%;width:54px;height:32px;background:#9aa7b3\"><\/div><div style=\"position:absolute;left:76%;top:26%;width:22px;height:22px;border-radius:50%;background:#6f9a63\"><\/div><div style=\"position:absolute;left:18%;top:38%;width:64%;height:58%;background:rgba(50,100,200,.13);clip-path:polygon(50% 100%,0 0,100% 0)\"><\/div><div style=\"position:absolute;left:30%;top:52%;width:40%;height:18%;background:rgba(40,160,90,.32);clip-path:polygon(8% 0,92% 0,100% 100%,0 100%)\"><\/div><span style=\"position:absolute;left:72%;top:53%;font-size:10px;color:#1d6a43\">in focus zone<\/span><div style=\"position:absolute;left:47%;top:55%;width:22px;height:22px;border-radius:50%;background:#d8704a;border:2px solid #fff\"><\/div><div style=\"position:absolute;left:32%;top:74%;width:30px;height:30px;border-radius:50%;background:#7a6fb0\"><\/div><div style=\"position:absolute;left:calc(50% - 33px);top:86%;width:66px;height:34px;background:#222;border-radius:6px\"><\/div><div style=\"position:absolute;left:calc(50% - 15px);top:calc(86% - 24px);width:30px;height:30px;background:#333;border:2px solid #111;border-radius:4px 4px 0 0\"><\/div><span style=\"position:absolute;left:8px;bottom:6px;font-size:10px\">behind and slightly above the camera<\/span><\/div>"}, {"id": "sv_cam", "title": "From the camera", "tag": "New", "phase": "p0", "g": [790, 10, 380, 340], "desc": "What the camera sees, unprocessed, with the focus zone and distances overlaid and the photo frame marked.", "q": "Needed next to the camera screen, or only as a toggle for learning DoF?", "html": "<div style=\"flex:1;position:relative;min-height:250px;border-radius:4px;overflow:hidden;background:linear-gradient(#cfe3f2 0%,#e8f0e2 46%,#b9caa2 46%,#a4b78d 100%)\"><div style=\"position:absolute;left:8%;top:8%;width:22px;height:22px;border-radius:50%;background:#f3c240;box-shadow:0 0 0 6px rgba(243,194,64,.28)\"><\/div><div style=\"position:absolute;left:10%;top:20%;width:100px;height:90px;background:#9aa7b3\"><\/div><div style=\"position:absolute;left:76%;top:22%;width:44px;height:44px;border-radius:50%;background:#6f9a63\"><\/div><div style=\"position:absolute;left:0;right:0;top:58%;height:18%;background:rgba(40,160,90,.28);border-top:2px dashed #2a8a5a;border-bottom:2px dashed #2a8a5a\"><\/div><span style=\"position:absolute;left:6px;top:58%;font:10px monospace;color:#1d6a43\">near 3.2 m<\/span><span style=\"position:absolute;left:6px;top:73%;font:10px monospace;color:#1d6a43\">far 7.8 m<\/span><div style=\"position:absolute;left:46%;top:56%;width:44px;height:44px;border-radius:50%;background:#d8704a;border:3px solid #fff\"><\/div><div style=\"position:absolute;left:24%;top:80%;width:52px;height:52px;border-radius:50%;background:#7a6fb0\"><\/div><div style=\"position:absolute;left:8%;right:8%;top:8%;bottom:8%;border:1px dashed rgba(255,255,255,.9)\"><\/div><span style=\"position:absolute;right:10px;bottom:10px;font-size:10px\">through the camera · dashed = photo frame<\/span><\/div>"}, {"id": "sv_switch", "title": "View switch", "tag": "New", "phase": "p0", "g": [10, 360, 1160, 60], "desc": "Three chips in the stage corner; the choice is remembered. Camera and light stay where they are when switching.", "q": "Remember per scene or globally?", "html": "<div class=\"row\"><span class=\"chip\">▣ from top<\/span><span class=\"chip\">◩ above camera<\/span><span class=\"chip\">◉ from camera<\/span><\/div><div class=\"row\"><span class=\"ts\">no free 3D rotation for now<\/span><\/div>"}]}, {"id": "light", "label": "Scene and light", "kind": "drawer", "variant": "tablet", "trigger": "Tap 'more' on the quick strip or the Light tab", "viewport": {"w": 420, "h": 820}, "context": [{"k": "Goal", "v": "Light as the fourth variable: brightness, direction, softness, colour"}], "blocks": [{"id": "lt_scene", "title": "Scene and image mode", "tag": "New", "phase": "p0", "g": [10, 10, 400, 110], "desc": "Scene list with thumbnails and the Photo/3D switch.", "q": "Show which lessons use each scene?", "html": "<div class=\"row\"><span class=\"chip\">Park (3D)<\/span><span class=\"chip\">Street (3D)<\/span><span class=\"chip\">Studio (3D)<\/span><\/div><div class=\"row\"><span class=\"chip\">Photo<\/span><span class=\"chip\">3D<\/span><\/div>"}, {"id": "lt_ev", "title": "Scene brightness", "tag": "New", "phase": "p0", "g": [10, 130, 400, 110], "desc": "Presets from night to bright sun with the EV value; slider for fine control.", "q": "EV shown as a number for everybody, or only from Enthusiast?", "html": "<div class=\"row\"><span class=\"chip\">night<\/span><span class=\"chip\">indoor<\/span><span class=\"chip\">overcast<\/span><span class=\"chip\">shade<\/span><span class=\"chip\">sun<\/span><\/div><div class=\"row\"><span class=\"ts\">EV 12<\/span><\/div>"}, {"id": "lt_dir", "title": "Light direction", "tag": "New", "phase": "p0", "g": [10, 250, 400, 150], "desc": "Circular control around the subject: front, side, back, top; image updates live.", "q": "Dial, or drag the light in the top-down view?", "html": "<div class=\"ph\">◔ light position around subject<\/div>"}, {"id": "lt_soft", "title": "Hard versus soft", "tag": "New", "phase": "p0", "g": [10, 410, 400, 110], "desc": "Source size and distance sliders; shadow edges soften as the source gets larger relative to the subject.", "q": "Show a shadow sample next to the sliders?", "html": "<div class=\"row\"><span class=\"ts\">size ▬▬●▬<\/span><span class=\"ts\">distance ▬●▬▬<\/span><\/div><div class=\"card\">shadow edge preview<\/div>"}, {"id": "lt_wb", "title": "Light colour and white balance", "tag": "New", "phase": "p0", "g": [10, 530, 400, 140], "desc": "Illuminant temperature in kelvin, camera WB presets and kelvin/tint, mismatch shows as a cast.", "q": "Presets by name (daylight, tungsten) before kelvin numbers?", "html": "<div class=\"row\"><span class=\"chip\">light 3200 K<\/span><span class=\"chip\">camera WB: Auto ▾<\/span><span class=\"chip\">tint 0<\/span><\/div><div class=\"row\"><span class=\"chip\">daylight<\/span><span class=\"chip\">shade<\/span><span class=\"chip\">tungsten<\/span><span class=\"chip\">custom<\/span><\/div>"}, {"id": "lt_card", "title": "Grey-card picker", "tag": "New", "phase": "p1", "g": [10, 680, 400, 60], "desc": "Tap a neutral object in the image to correct the cast.", "q": "Where does the picker live: here or in the viewfinder?", "html": "<div class=\"row\"><span class=\"chip\">pick grey ◎<\/span><\/div>"}, {"id": "lt_inv", "title": "Inverse-square demo", "tag": "New", "phase": "p1", "g": [10, 750, 400, 60], "desc": "Move the light closer or farther and watch brightness fall with the square of distance.", "q": "Separate demo or a readout on the distance slider?", "html": "<div class=\"row\"><span class=\"ts\">2× distance → ¼ light<\/span><\/div>"}, {"id": "lt_mixed", "title": "Mixed light", "tag": "Idea", "phase": "p2", "g": [10, 830, 400, 80], "desc": "Two sources with different colour in one scene.", "q": "Later, with advanced lessons?", "html": "<div class=\"row\"><span class=\"chip\">window 6500 K<\/span><span class=\"chip\">lamp 2800 K<\/span><\/div>"}]}, {"id": "lesson", "label": "Lesson", "kind": "page", "variant": "tablet", "viewport": {"w": 1180, "h": 820}, "context": [{"k": "Goal", "v": "Constrained sandbox with narration; the physics model confirms each step"}], "blocks": [{"id": "ls_head", "title": "Lesson header", "tag": "New", "phase": "p0", "g": [10, 10, 1160, 60], "desc": "Lesson title, step n of N, progress bar, exit to sandbox.", "q": "Show the whole lesson list here or only the current one?", "html": "<div class=\"row\"><span class=\"chip\">Lesson 5: Background blur<\/span><span class=\"chip\">step 2 / 5<\/span><span class=\"chip\">▬▬▬▬▭▭<\/span><span class=\"chip\">exit ✕<\/span><\/div>"}, {"id": "ls_step", "title": "Step card", "tag": "New", "phase": "p0", "g": [10, 80, 320, 190], "desc": "Instruction, why it matters, hint. Locks every control except the ones this step needs.", "q": "How long can a step text be before it feels like reading, not doing?", "html": "<div class=\"card\">Open the aperture until the background is blurry.<\/div><div class=\"row\"><span class=\"chip\">hint<\/span><span class=\"chip\">glossary<\/span><\/div>"}, {"id": "ls_explain", "title": "Explain and formula", "tag": "New", "phase": "p0", "g": [10, 280, 320, 190], "desc": "What changed, why, and the formula behind it on tap.", "q": "Formula only from Enthusiast level?", "html": "<div class=\"card\">Blur grows with a bigger opening, longer lens and closer subject.<\/div><div class=\"row\"><span class=\"chip\">show formula ▸<\/span><\/div>"}, {"id": "ls_check", "title": "Live check", "tag": "New", "phase": "p0", "g": [10, 480, 320, 120], "desc": "Measured goal from the physics model, for example background blur against target; turns green when reached.", "q": "Show numbers or only a filling bar?", "html": "<div class=\"row\"><span class=\"ts\">background blur 14 px<\/span><span class=\"ts\">target ≥ 20 px<\/span><\/div><div class=\"ln m\"><\/div>"}, {"id": "ls_nav", "title": "Step navigation", "tag": "New", "phase": "p0", "g": [10, 610, 320, 60], "desc": "Back, next (enabled when the check passes), try in sandbox.", "q": "Allow skipping a step that is not completed?", "html": "<div class=\"row\"><span class=\"btnlike\">← back<\/span><span class=\"btnlike\">next →<\/span><\/div><div class=\"row\"><span class=\"chip\">sandbox<\/span><\/div>"}, {"id": "ls_stage", "title": "Scene stage", "tag": "Same as Sandbox", "phase": "p0", "g": [340, 80, 400, 330], "desc": "Same scene; only the overlays this lesson needs are shown (focus zone for lesson 5).", "q": "Hide unrelated overlays in lessons?", "html": "<div style=\"flex:1;position:relative;min-height:250px;border-radius:4px;overflow:hidden;background:linear-gradient(#cfe3f2 0%,#e8f0e2 50%,#b7c8a0 50%,#a6b98f 100%)\"><div style=\"position:absolute;left:8%;top:7%;width:24px;height:24px;border-radius:50%;background:#f3c240;box-shadow:0 0 0 7px rgba(243,194,64,.28)\"><\/div><span style=\"position:absolute;left:8%;top:21%;font-size:10px;color:#6a5a1c\">light · drag<\/span><div style=\"position:absolute;left:14%;top:26%;width:70px;height:46px;background:#9aa7b3;border-radius:2px\"><\/div><div style=\"position:absolute;left:78%;top:24%;width:30px;height:30px;border-radius:50%;background:#6f9a63\"><\/div><div style=\"position:absolute;left:22%;top:8%;width:56%;height:82%;background:rgba(50,100,200,.13);clip-path:polygon(50% 100%,0 0,100% 0)\"><\/div><div style=\"position:absolute;left:33%;width:34%;top:40%;height:24%;background:rgba(40,160,90,.30);border-top:2px dashed #2a8a5a;border-bottom:2px dashed #2a8a5a\"><\/div><span style=\"position:absolute;left:68%;top:41%;font-size:10px;color:#1d6a43\">in focus 3.2–7.8 m<\/span><div style=\"position:absolute;left:47%;top:50%;width:26px;height:26px;border-radius:50%;background:#d8704a;border:2px solid #fff\"><\/div><span style=\"position:absolute;left:47%;top:60%;font-size:10px\">cyclist · tap = focus<\/span><div style=\"position:absolute;left:30%;top:68%;width:22px;height:22px;border-radius:50%;background:#7a6fb0\"><\/div><div style=\"position:absolute;left:46%;top:86%;width:42px;height:24px;background:#222;border-radius:4px\"><\/div><div style=\"position:absolute;left:calc(46% + 10px);top:calc(86% - 34px);width:22px;height:36px;background:#333;border:2px solid #111;border-radius:3px 3px 0 0\"><\/div><div style=\"position:absolute;left:calc(46% + 7px);top:calc(86% - 39px);width:28px;height:6px;background:#9bb7d4;border-radius:2px\"><\/div><span style=\"position:absolute;left:30%;top:94%;font-size:10px\">camera with 70–200 zoom lens (barrel extends when zooming) · drag to move<\/span><\/div>"}, {"id": "ls_dock", "title": "Light dock (trimmed)", "tag": "Same as Sandbox", "phase": "p0", "g": [340, 420, 400, 80], "desc": "Only shown in lessons that use light.", "q": "Hide or grey out when not needed?", "html": "<div class=\"row\"><span class=\"chip\">sun<\/span><span class=\"chip\">shade<\/span><span class=\"chip\">indoor<\/span><\/div><div class=\"row\"><span class=\"chip\">EV 12<\/span><\/div>"}, {"id": "ls_lcd", "title": "Camera back screen", "tag": "Same as Sandbox", "phase": "p0", "g": [750, 80, 420, 280], "desc": "Photo with HUD and histogram, same as sandbox.", "q": "Same size as sandbox?", "html": "<div style=\"flex:1;position:relative;min-height:190px;background:#171717;border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:5px\"><div style=\"flex:1;position:relative;border-radius:4px;background:linear-gradient(#9db8c9,#b9c7a8);display:grid;place-items:center;color:#35424c;font-size:11px\">photo as the camera sees it<span style=\"position:absolute;left:6px;top:5px;font:600 10px monospace;color:#fff;text-shadow:0 0 3px #000\">f/2.8 · 1/250 · ISO 400<\/span><div style=\"position:absolute;left:46%;top:44%;width:26px;height:20px;border:2px solid #fff\"><\/div><div style=\"position:absolute;right:6px;bottom:6px;display:flex;align-items:flex-end;gap:2px;background:rgba(0,0,0,.5);padding:4px;border-radius:3px\"><div style=\"width:5px;background:#ddd;height:6px\"><\/div><div style=\"width:5px;background:#ddd;height:10px\"><\/div><div style=\"width:5px;background:#ddd;height:18px\"><\/div><div style=\"width:5px;background:#ddd;height:26px\"><\/div><div style=\"width:5px;background:#ddd;height:30px\"><\/div><div style=\"width:5px;background:#ddd;height:24px\"><\/div><div style=\"width:5px;background:#ddd;height:16px\"><\/div><div style=\"width:5px;background:#ddd;height:12px\"><\/div><div style=\"width:5px;background:#ddd;height:8px\"><\/div><div style=\"width:5px;background:#ddd;height:5px\"><\/div><\/div><\/div><div style=\"font:10px monospace;color:#bbb\">meter  −3 ··· −1 ··· 0 ··· +1 ··· +3  ▲<\/div><\/div>"}, {"id": "ls_body", "title": "Camera top plate (locked)", "tag": "Same as Sandbox", "phase": "p0", "g": [750, 370, 420, 140], "desc": "Only the dial this step uses is active; the others are dimmed with a lock.", "q": "Dimmed or hidden altogether?", "html": "<div style=\"flex:1;display:flex;gap:14px;align-items:center;justify-content:center;background:#2b2b2b;border-radius:10px;padding:8px;min-height:90px\"><div style=\"text-align:center\"><div style=\"width:60px;height:60px;border-radius:50%;border:3px solid #666;display:grid;place-items:center;font-weight:700;color:#999\">M 🔒<\/div><div style=\"font-size:9px;color:#aaa\">manual only<\/div><\/div><div style=\"text-align:center\"><div style=\"width:54px;height:54px;border-radius:50%;border:4px dotted #aaa;display:grid;place-items:center;font:600 11px monospace;color:#eee\">f/2.8<\/div><div style=\"font-size:9px;color:#aaa\">aperture<\/div><\/div><div style=\"text-align:center;opacity:.45\"><div style=\"width:54px;height:54px;border-radius:50%;border:4px dotted #555;display:grid;place-items:center;font:600 11px monospace;color:#eee\">1/250<\/div><div style=\"font-size:9px;color:#aaa\">shutter<\/div><\/div><div style=\"text-align:center;opacity:.45\"><div style=\"width:54px;height:54px;border-radius:50%;border:4px dotted #555;display:grid;place-items:center;font:600 11px monospace;color:#eee\">ISO 400<\/div><div style=\"font-size:9px;color:#aaa\">ISO<\/div><\/div><\/div>"}, {"id": "ls_lens", "title": "Lens (locked)", "tag": "Same as Sandbox", "phase": "p0", "g": [750, 520, 420, 100], "desc": "Lens and sensor, locked unless the lesson is about them.", "q": "Show at all in lessons 1 to 4?", "html": "<div style=\"flex:1;display:flex;gap:12px;align-items:center;min-height:70px\"><div style=\"width:74px;height:74px;border-radius:50%;background:#1d1d1d;display:grid;place-items:center;flex:none\"><div style=\"width:52px;height:52px;border-radius:50%;background:#333;display:grid;place-items:center\"><div style=\"width:26px;height:26px;border-radius:50%;background:#9bb7d4\"><\/div><\/div><\/div><div><div class=\"row\"><span class=\"chip\">85 mm portrait ▾<\/span><span class=\"chip\">f/1.4–16<\/span><\/div><div class=\"row\" style=\"margin-top:4px\"><span class=\"chip\">Full frame 36×24 ▾<\/span><span class=\"chip\">keep FOV ☐<\/span><\/div><div class=\"ts\" style=\"margin-top:4px\">iris opening shown to scale<\/div><\/div><\/div>"}, {"id": "ls_predict", "title": "Prediction prompt", "tag": "Idea", "phase": "p2", "g": [10, 830, 320, 90], "desc": "Before the image updates, learner guesses the effect (parked idea).", "q": "Add later; keep a slot in step text?", "html": "<div class=\"row\"><span class=\"chip\">brighter<\/span><span class=\"chip\">darker<\/span><span class=\"chip\">same<\/span><\/div>"}]}, {"id": "challenge", "label": "Challenge", "kind": "page", "variant": "tablet", "viewport": {"w": 1180, "h": 820}, "context": [{"k": "Goal", "v": "Match a target or meet constraints; feedback names the cause"}], "blocks": [{"id": "ch_head", "title": "Challenge header", "tag": "New", "phase": "p0", "g": [10, 10, 1160, 60], "desc": "Title, attempts, stars, exit.", "q": "Show best result from earlier attempts?", "html": "<div class=\"row\"><span class=\"chip\">Challenge: freeze the cyclist<\/span><span class=\"chip\">attempts 3<\/span><span class=\"chip\">★★☆<\/span><span class=\"chip\">exit ✕<\/span><\/div>"}, {"id": "ch_target", "title": "Target card", "tag": "New", "phase": "p0", "g": [10, 80, 320, 230], "desc": "Goal in words and as a target image or rule, with the allowed tolerance.", "q": "Target as picture, as rules, or both?", "html": "<div class=\"ph\">target photo<\/div><div class=\"card\">Freeze the cyclist at ISO 400 or lower.<\/div>"}, {"id": "ch_rules", "title": "Constraints checklist", "tag": "New", "phase": "p0", "g": [10, 320, 320, 190], "desc": "Live ✓/✗ list from the physics model: blur below x, ISO at most y, exposure within ±½ stop.", "q": "Always visible or revealed after the first attempt?", "html": "<div class=\"card\">✓ exposure within ½ stop<\/div><div class=\"card\">✗ ISO 800 > 400<\/div><div class=\"card\">✓ blur 1 px<\/div>"}, {"id": "ch_result", "title": "Result and cause", "tag": "New", "phase": "p0", "g": [10, 520, 320, 150], "desc": "After checking: stars and a sentence naming the cause of any failure.", "q": "How specific should the hint be?", "html": "<div class=\"card\">Not yet: ISO is too high. Open the aperture or add light instead.<\/div>"}, {"id": "ch_stage", "title": "Scene stage", "tag": "Same as Sandbox", "phase": "p0", "g": [340, 80, 400, 330], "desc": "Same scene; subject motion arrow shown for motion challenges.", "q": "Allow moving the camera in challenges?", "html": "<div style=\"flex:1;position:relative;min-height:250px;border-radius:4px;overflow:hidden;background:linear-gradient(#cfe3f2 0%,#e8f0e2 50%,#b7c8a0 50%,#a6b98f 100%)\"><div style=\"position:absolute;left:8%;top:7%;width:24px;height:24px;border-radius:50%;background:#f3c240;box-shadow:0 0 0 7px rgba(243,194,64,.28)\"><\/div><span style=\"position:absolute;left:8%;top:21%;font-size:10px;color:#6a5a1c\">light · drag<\/span><div style=\"position:absolute;left:14%;top:26%;width:70px;height:46px;background:#9aa7b3;border-radius:2px\"><\/div><div style=\"position:absolute;left:78%;top:24%;width:30px;height:30px;border-radius:50%;background:#6f9a63\"><\/div><div style=\"position:absolute;left:22%;top:8%;width:56%;height:82%;background:rgba(50,100,200,.13);clip-path:polygon(50% 100%,0 0,100% 0)\"><\/div><div style=\"position:absolute;left:33%;width:34%;top:40%;height:24%;background:rgba(40,160,90,.30);border-top:2px dashed #2a8a5a;border-bottom:2px dashed #2a8a5a\"><\/div><span style=\"position:absolute;left:68%;top:41%;font-size:10px;color:#1d6a43\">in focus 3.2–7.8 m<\/span><div style=\"position:absolute;left:47%;top:50%;width:26px;height:26px;border-radius:50%;background:#d8704a;border:2px solid #fff\"><\/div><span style=\"position:absolute;left:47%;top:60%;font-size:10px\">cyclist · tap = focus<\/span><div style=\"position:absolute;left:30%;top:68%;width:22px;height:22px;border-radius:50%;background:#7a6fb0\"><\/div><div style=\"position:absolute;left:46%;top:86%;width:42px;height:24px;background:#222;border-radius:4px\"><\/div><div style=\"position:absolute;left:calc(46% + 10px);top:calc(86% - 34px);width:22px;height:36px;background:#333;border:2px solid #111;border-radius:3px 3px 0 0\"><\/div><div style=\"position:absolute;left:calc(46% + 7px);top:calc(86% - 39px);width:28px;height:6px;background:#9bb7d4;border-radius:2px\"><\/div><span style=\"position:absolute;left:30%;top:94%;font-size:10px\">camera with 70–200 zoom lens (barrel extends when zooming) · drag to move<\/span><\/div>"}, {"id": "ch_bar", "title": "Actions", "tag": "New", "phase": "p0", "g": [340, 420, 400, 60], "desc": "Check result, hint, reset to start settings, next challenge.", "q": "Is a hint penalised with a star?", "html": "<div class=\"row\"><span class=\"btnlike\">check<\/span><span class=\"btnlike\">hint<\/span><span class=\"btnlike\">reset<\/span><span class=\"btnlike\">next →<\/span><\/div>"}, {"id": "ch_lcd", "title": "Camera back screen", "tag": "Same as Sandbox", "phase": "p0", "g": [750, 80, 420, 280], "desc": "Photo, HUD and histogram.", "q": "Show the target small in a corner for comparison?", "html": "<div style=\"flex:1;position:relative;min-height:190px;background:#171717;border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:5px\"><div style=\"flex:1;position:relative;border-radius:4px;background:linear-gradient(#9db8c9,#b9c7a8);display:grid;place-items:center;color:#35424c;font-size:11px\">photo as the camera sees it<span style=\"position:absolute;left:6px;top:5px;font:600 10px monospace;color:#fff;text-shadow:0 0 3px #000\">f/2.8 · 1/250 · ISO 400<\/span><div style=\"position:absolute;left:46%;top:44%;width:26px;height:20px;border:2px solid #fff\"><\/div><div style=\"position:absolute;right:6px;bottom:6px;display:flex;align-items:flex-end;gap:2px;background:rgba(0,0,0,.5);padding:4px;border-radius:3px\"><div style=\"width:5px;background:#ddd;height:6px\"><\/div><div style=\"width:5px;background:#ddd;height:10px\"><\/div><div style=\"width:5px;background:#ddd;height:18px\"><\/div><div style=\"width:5px;background:#ddd;height:26px\"><\/div><div style=\"width:5px;background:#ddd;height:30px\"><\/div><div style=\"width:5px;background:#ddd;height:24px\"><\/div><div style=\"width:5px;background:#ddd;height:16px\"><\/div><div style=\"width:5px;background:#ddd;height:12px\"><\/div><div style=\"width:5px;background:#ddd;height:8px\"><\/div><div style=\"width:5px;background:#ddd;height:5px\"><\/div><\/div><\/div><div style=\"font:10px monospace;color:#bbb\">meter  −3 ··· −1 ··· 0 ··· +1 ··· +3  ▲<\/div><\/div>"}, {"id": "ch_body", "title": "Camera top plate", "tag": "Same as Sandbox", "phase": "p0", "g": [750, 370, 420, 140], "desc": "All dials the challenge allows; others locked.", "q": "Which controls to lock in challenges?", "html": "<div style=\"flex:1;display:flex;gap:14px;align-items:center;justify-content:center;background:#2b2b2b;border-radius:10px;padding:8px;min-height:90px\"><div style=\"text-align:center\"><div style=\"width:60px;height:60px;border-radius:50%;border:3px solid #666;display:grid;place-items:center;font-weight:700;color:#999\">M 🔒<\/div><div style=\"font-size:9px;color:#aaa\">manual only<\/div><\/div><div style=\"text-align:center\"><div style=\"width:54px;height:54px;border-radius:50%;border:4px dotted #aaa;display:grid;place-items:center;font:600 11px monospace;color:#eee\">f/2.8<\/div><div style=\"font-size:9px;color:#aaa\">aperture<\/div><\/div><div style=\"text-align:center\"><div style=\"width:54px;height:54px;border-radius:50%;border:4px dotted #aaa;display:grid;place-items:center;font:600 11px monospace;color:#eee\">1/250<\/div><div style=\"font-size:9px;color:#aaa\">shutter<\/div><\/div><div style=\"text-align:center;opacity:.45\"><div style=\"width:54px;height:54px;border-radius:50%;border:4px dotted #555;display:grid;place-items:center;font:600 11px monospace;color:#eee\">ISO 400<\/div><div style=\"font-size:9px;color:#aaa\">ISO<\/div><\/div><\/div>"}]}, {"id": "progress", "label": "Lessons and progress", "kind": "drawer", "variant": "tablet", "trigger": "Tap the menu in the top bar", "viewport": {"w": 460, "h": 820}, "context": [{"k": "Storage", "v": "Progress saved in the browser only"}], "blocks": [{"id": "pg_level", "title": "Level", "tag": "New", "phase": "p0", "g": [10, 10, 440, 90], "desc": "Beginner, Enthusiast, Advanced; changes which controls and wording are shown.", "q": "Ask at first start or default to Beginner?", "html": "<div class=\"row\"><span class=\"chip\">Beginner<\/span><span class=\"chip\">Enthusiast<\/span><span class=\"chip\">Advanced<\/span><\/div>"}, {"id": "pg_lessons", "title": "Lessons", "tag": "New", "phase": "p0", "g": [10, 110, 440, 330], "desc": "Ten lessons with progress ticks; P1 lessons marked.", "q": "Show all lessons or only the next three?", "html": "<div class=\"card\">1 Letting light in ✓<\/div><div class=\"card\">2 Time and motion ✓<\/div><div class=\"card\">3 Sensitivity and noise<\/div><div class=\"card\">… 10 Framing (later)<\/div><div class=\"ln m\"><\/div>"}, {"id": "pg_chal", "title": "Challenges", "tag": "New", "phase": "p0", "g": [10, 450, 440, 160], "desc": "Six challenges with stars.", "q": "Unlock after the matching lesson?", "html": "<div class=\"card\">Rescue the dark room ★★★<\/div><div class=\"card\">Freeze the cyclist ★★☆<\/div><div class=\"card\">Portrait blur ☆☆☆<\/div>"}, {"id": "pg_settings", "title": "Settings", "tag": "New", "phase": "p0", "g": [10, 620, 440, 130], "desc": "Language EN/CS, units metres/feet, theme, reset progress.", "q": "Anything else needed?", "html": "<div class=\"row\"><span class=\"chip\">EN<\/span><span class=\"chip\">CS<\/span><\/div><div class=\"row\"><span class=\"chip\">m<\/span><span class=\"chip\">ft<\/span><\/div><div class=\"row\"><span class=\"chip\">auto theme<\/span><\/div><div class=\"row\"><span class=\"chip\">reset progress<\/span><\/div>"}, {"id": "pg_gloss", "title": "Glossary", "tag": "New", "phase": "p1", "g": [10, 760, 440, 50], "desc": "Photography terms in both languages.", "q": "Own page or only popovers?", "html": "<div class=\"row\"><span class=\"chip\">search term…<\/span><\/div>"}]}, {"id": "phone", "label": "Phone portrait", "kind": "page", "variant": "mobile", "viewport": {"w": 390, "h": 844}, "context": [{"k": "Device", "v": "Phone portrait, one hand"}], "blocks": [{"id": "ph_top", "title": "Top bar", "tag": "Same as Sandbox", "phase": "p0", "g": [10, 10, 370, 50], "desc": "Mode, scene, menu.", "q": "Which items collapse into the menu?", "html": "<div class=\"row\"><span class=\"chip\">Sandbox ▾<\/span><span class=\"chip\">Park ▾<\/span><span class=\"chip\">Photo|3D<\/span><span class=\"chip\">☰<\/span><\/div>"}, {"id": "ph_lcd", "title": "Camera back screen", "tag": "Same as Sandbox", "phase": "p0", "g": [10, 70, 370, 270], "desc": "The photo on the camera screen with HUD and histogram; tap to focus. This is the hero on a phone.", "q": "Landscape rotation to a full-screen photo?", "html": "<div style=\"flex:1;position:relative;min-height:190px;background:#171717;border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:5px\"><div style=\"flex:1;position:relative;border-radius:4px;background:linear-gradient(#9db8c9,#b9c7a8);display:grid;place-items:center;color:#35424c;font-size:11px\">photo as the camera sees it<span style=\"position:absolute;left:6px;top:5px;font:600 10px monospace;color:#fff;text-shadow:0 0 3px #000\">f/2.8 · 1/250 · ISO 400<\/span><div style=\"position:absolute;left:46%;top:44%;width:26px;height:20px;border:2px solid #fff\"><\/div><div style=\"position:absolute;right:6px;bottom:6px;display:flex;align-items:flex-end;gap:2px;background:rgba(0,0,0,.5);padding:4px;border-radius:3px\"><div style=\"width:5px;background:#ddd;height:6px\"><\/div><div style=\"width:5px;background:#ddd;height:10px\"><\/div><div style=\"width:5px;background:#ddd;height:18px\"><\/div><div style=\"width:5px;background:#ddd;height:26px\"><\/div><div style=\"width:5px;background:#ddd;height:30px\"><\/div><div style=\"width:5px;background:#ddd;height:24px\"><\/div><div style=\"width:5px;background:#ddd;height:16px\"><\/div><div style=\"width:5px;background:#ddd;height:12px\"><\/div><div style=\"width:5px;background:#ddd;height:8px\"><\/div><div style=\"width:5px;background:#ddd;height:5px\"><\/div><\/div><\/div><div style=\"font:10px monospace;color:#bbb\">meter  −3 ··· −1 ··· 0 ··· +1 ··· +3  ▲<\/div><\/div>"}, {"id": "ph_stage", "title": "Scene mini-map", "tag": "Same as Sandbox", "phase": "p0", "g": [10, 350, 370, 100], "desc": "Small top-down scene; tap to enlarge to the full stage and move the camera or light.", "q": "Strip, or a full-screen tab next to the camera screen?", "html": "<div style=\"flex:1;position:relative;min-height:60px;border-radius:4px;overflow:hidden;background:linear-gradient(#cfe3f2 0%,#e8f0e2 50%,#b7c8a0 50%,#a6b98f 100%)\"><div style=\"position:absolute;left:8%;top:7%;width:24px;height:24px;border-radius:50%;background:#f3c240;box-shadow:0 0 0 7px rgba(243,194,64,.28)\"><\/div><span style=\"position:absolute;left:8%;top:21%;font-size:10px;color:#6a5a1c\">light · drag<\/span><div style=\"position:absolute;left:14%;top:26%;width:70px;height:46px;background:#9aa7b3;border-radius:2px\"><\/div><div style=\"position:absolute;left:78%;top:24%;width:30px;height:30px;border-radius:50%;background:#6f9a63\"><\/div><div style=\"position:absolute;left:22%;top:8%;width:56%;height:82%;background:rgba(50,100,200,.13);clip-path:polygon(50% 100%,0 0,100% 0)\"><\/div><div style=\"position:absolute;left:33%;width:34%;top:40%;height:24%;background:rgba(40,160,90,.30);border-top:2px dashed #2a8a5a;border-bottom:2px dashed #2a8a5a\"><\/div><span style=\"position:absolute;left:68%;top:41%;font-size:10px;color:#1d6a43\">in focus 3.2–7.8 m<\/span><div style=\"position:absolute;left:47%;top:50%;width:26px;height:26px;border-radius:50%;background:#d8704a;border:2px solid #fff\"><\/div><span style=\"position:absolute;left:47%;top:60%;font-size:10px\">cyclist · tap = focus<\/span><div style=\"position:absolute;left:30%;top:68%;width:22px;height:22px;border-radius:50%;background:#7a6fb0\"><\/div><div style=\"position:absolute;left:46%;top:86%;width:42px;height:24px;background:#222;border-radius:4px\"><\/div><div style=\"position:absolute;left:calc(46% + 10px);top:calc(86% - 34px);width:22px;height:36px;background:#333;border:2px solid #111;border-radius:3px 3px 0 0\"><\/div><div style=\"position:absolute;left:calc(46% + 7px);top:calc(86% - 39px);width:28px;height:6px;background:#9bb7d4;border-radius:2px\"><\/div><span style=\"position:absolute;left:30%;top:94%;font-size:10px\">camera with 70–200 zoom lens (barrel extends when zooming) · drag to move<\/span><\/div>"}, {"id": "ph_plate", "title": "Camera top plate", "tag": "Same as Sandbox", "phase": "p0", "g": [10, 460, 370, 130], "desc": "Mode dial and three wheels in one row.", "q": "Wheels or sliders for thumb use?", "html": "<div style=\"flex:1;display:flex;gap:14px;align-items:center;justify-content:center;background:#2b2b2b;border-radius:10px;padding:8px;min-height:90px\"><div style=\"text-align:center\"><div style=\"width:60px;height:60px;border-radius:50%;border:3px solid #666;display:grid;place-items:center;font-weight:700;color:#999\">M 🔒<\/div><div style=\"font-size:9px;color:#aaa\">manual only<\/div><\/div><div style=\"text-align:center\"><div style=\"width:54px;height:54px;border-radius:50%;border:4px dotted #aaa;display:grid;place-items:center;font:600 11px monospace;color:#eee\">f/2.8<\/div><div style=\"font-size:9px;color:#aaa\">aperture<\/div><\/div><div style=\"text-align:center\"><div style=\"width:54px;height:54px;border-radius:50%;border:4px dotted #aaa;display:grid;place-items:center;font:600 11px monospace;color:#eee\">1/250<\/div><div style=\"font-size:9px;color:#aaa\">shutter<\/div><\/div><div style=\"text-align:center\"><div style=\"width:54px;height:54px;border-radius:50%;border:4px dotted #aaa;display:grid;place-items:center;font:600 11px monospace;color:#eee\">ISO 400<\/div><div style=\"font-size:9px;color:#aaa\">ISO<\/div><\/div><\/div>"}, {"id": "ph_lens", "title": "Lens and sensor", "tag": "Same as Sandbox", "phase": "p0", "g": [10, 600, 370, 90], "desc": "Lens and sensor chips with the iris to scale.", "q": "Behind a tab instead?", "html": "<div style=\"flex:1;display:flex;gap:12px;align-items:center;min-height:60px\"><div style=\"width:74px;height:74px;border-radius:50%;background:#1d1d1d;display:grid;place-items:center;flex:none\"><div style=\"width:52px;height:52px;border-radius:50%;background:#333;display:grid;place-items:center\"><div style=\"width:26px;height:26px;border-radius:50%;background:#9bb7d4\"><\/div><\/div><\/div><div><div class=\"row\"><span class=\"chip\">85 mm portrait ▾<\/span><span class=\"chip\">f/1.4–16<\/span><\/div><div class=\"row\" style=\"margin-top:4px\"><span class=\"chip\">Full frame 36×24 ▾<\/span><span class=\"chip\">keep FOV ☐<\/span><\/div><div class=\"ts\" style=\"margin-top:4px\">iris opening shown to scale<\/div><\/div><\/div>"}, {"id": "ph_read", "title": "Readouts and explain", "tag": "New", "phase": "p0", "g": [10, 700, 370, 70], "desc": "EV and DoF strip with the one-line explanation.", "q": "Which two readouts stay?", "html": "<div class=\"row\"><span class=\"ts\">EV 12.3<\/span><span class=\"ts\">+0.3<\/span><span class=\"ts\">DoF 3.2–7.8 m<\/span><\/div><div class=\"ts\">you opened the aperture 1 stop…<\/div>"}, {"id": "ph_nav", "title": "Bottom navigation", "tag": "New", "phase": "p0", "g": [10, 780, 370, 60], "desc": "Sandbox, Lessons, Challenges, Settings.", "q": "Is a tab bar right, or a menu button only?", "html": "<div class=\"row\"><span class=\"chip\">Sandbox<\/span><span class=\"chip\">Lessons<\/span><span class=\"chip\">Challenges<\/span><span class=\"chip\">Settings<\/span><\/div>"}]}]};
+</script>
+<script>
+(function () {
+  var D = window.UXL_DATA || {};
+  var LANG = D.lang === "cs" ? "cs" : "en";
+  var I18N = {
+    en: {
+      reset: "Reset this screen", resetConfirm: "Click again to reset this screen", loading: "loading…", local: "saved in this browser only", saving: "saving…", saved: "saved",
+      noStore: "nothing stored yet", cantSave: "cannot save to the shared store; kept in this browser only", cantRead: "cannot read the shared store; kept in this browser only", notYet: "shared data not reachable yet",
+      tray: "Outside the plan: park blocks you don't want on this screen", selected: "Selected block", toDecide: "To decide: ", note: "Note on this decision", phase: "Phase", noPhase: "(none)",
+      park: "Park outside the plan", unpark: "Return to plan", keys: "Keys on a selected block: arrows move (Shift for a bigger step), k keep, l later, m maybe, x drop, p park.",
+      outside: "Outside the plan", decisions: "Decisions on this screen", phases: "Phases and milestones", milestone: "Milestone / tracker label", snapshots: "Snapshots", snapName: "Snapshot name",
+      snapSave: "Save snapshot", snapRestore: "Restore", snapNone: "No snapshots yet", snapRestoreConfirm: "Restore this snapshot? Click again", legendHint: "Click the badge in a block header to cycle the decision.",
+      kinds: { page: "page", modal: "modal", drawer: "drawer", state: "state" }, trigger: "Opened by", laterHint: "Later: the prototype shows an empty placeholder of this size.",
+      dec: { u: "Undecided", k: "Keep", l: "Later", m: "Maybe", x: "Drop" }, badge: { u: "?", k: "keep", l: "later", m: "maybe", x: "drop" }, inPhase: "in", counted: "kept + later per phase"
+    },
+    cs: {
+      reset: "Obnovit tuto obrazovku", resetConfirm: "Klikněte znovu pro obnovení obrazovky", loading: "načítání…", local: "uloženo jen v tomto prohlížeči", saving: "ukládání…", saved: "uloženo",
+      noStore: "zatím nic uloženo", cantSave: "nelze uložit do sdíleného úložiště; drženo jen v tomto prohlížeči", cantRead: "nelze číst sdílené úložiště; drženo jen v tomto prohlížeči", notYet: "sdílená data zatím nedostupná",
+      tray: "Mimo plán: sem odložte bloky, které na této obrazovce nechcete", selected: "Vybraný blok", toDecide: "K rozhodnutí: ", note: "Poznámka k rozhodnutí", phase: "Fáze", noPhase: "(žádná)",
+      park: "Odložit mimo plán", unpark: "Vrátit do plánu", keys: "Klávesy na vybraném bloku: šipky posouvají (Shift = větší krok), k ponechat, l později, m možná, x vyřadit, p odložit.",
+      outside: "Mimo plán", decisions: "Rozhodnutí na této obrazovce", phases: "Fáze a milníky", milestone: "Milník / štítek v trackeru", snapshots: "Snímky", snapName: "Název snímku",
+      snapSave: "Uložit snímek", snapRestore: "Obnovit", snapNone: "Zatím žádné snímky", snapRestoreConfirm: "Obnovit tento snímek? Klikněte znovu", legendHint: "Kliknutím na štítek v záhlaví bloku přepnete rozhodnutí.",
+      kinds: { page: "stránka", modal: "modál", drawer: "panel", state: "stav" }, trigger: "Otevírá", laterHint: "Později: prototyp ukáže prázdný zástupný blok této velikosti.",
+      dec: { u: "Nerozhodnuto", k: "Ponechat", l: "Později", m: "Možná", x: "Vyřadit" }, badge: { u: "?", k: "ponech", l: "později", m: "možná", x: "vyřaď" }, inPhase: "ve fázi", counted: "ponechat + později podle fáze"
+    }
+  };
+  var T = I18N[LANG];
+
+  var ST = D.stage || {};
+  var GRID = ST.grid || 10, MIN_W = ST.minW || 100, MIN_H = ST.minH || 40, PARK = ST.park || 900;
+  var DEC_ORDER = ["u", "k", "l", "m", "x"], DEC_CLASS = { u: "u", k: "keep", l: "later", m: "maybe", x: "drop" }, KEYS = { k: "k", l: "l", m: "m", x: "x" };
+  var PHASES = (D.phases || []).map(function (p, i) { return { id: p.id, label: p.label || p.id, milestone: p.milestone || "", color: p.color || "c" + ((i % 8) + 1) }; });
+  var phaseById = {}; PHASES.forEach(function (p) { phaseById[p.id] = p; });
+
+  var TABS = (D.tabs || []).map(function (t) {
+    var vp = t.viewport || {};
+    var w = vp.w || ST.w || 1200, vh = vp.h || ST.h || 780;
+    return { id: t.id, label: t.label, kind: t.kind || "page", variant: t.variant || "", parent: t.parent || "", trigger: t.trigger || "", context: t.context || [], blocks: t.blocks || [], W: w, VH: vh, H: vh + PARK };
+  });
+  var tabById = {}, E = [], byId = {};
+  TABS.forEach(function (t) { tabById[t.id] = t; t.blocks.forEach(function (b) { b.s = t.id; E.push(b); byId[b.id] = b; }); });
+
+  var state = { v: 2, tab: TABS[0] && TABS[0].id, els: {}, phases: {} };
+  var selected = {}; TABS.forEach(function (t) { selected[t.id] = t.blocks[0] && t.blocks[0].id; });
+  var dragging = false;
+
+  function phaseOf(id) { var s = state.els[id]; var p = s && s.p != null ? s.p : byId[id].phase; return p || ""; }
+  function phLabel(id) { var p = phaseById[id]; return p ? ((state.phases[id] && state.phases[id].label) || p.label) : T.noPhase; }
+  function defaults() { var els = {}; E.forEach(function (e) { els[e.id] = { x: e.g[0], y: e.g[1], w: e.g[2], h: e.g[3], d: "u", n: "" }; }); return els; }
+  state.els = defaults();
+  PHASES.forEach(function (p) { state.phases[p.id] = { label: p.label, milestone: p.milestone }; });
+
+  var $ = function (id) { return document.getElementById(id); };
+  var stage = $("stage"), stagebox = $("stagebox"), scaler = $("scaler"), statusEl = $("status");
+  var nodes = {}, scale = 1;
+  function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function snap(v) { return Math.round(v / GRID) * GRID; }
+  function dim(id) { return tabById[byId[id].s]; }
+  function isParked(id, s) { return s.y + s.h / 2 >= dim(id).VH; }
+  function cur() { return selected[state.tab]; }
+  function tabNow() { return tabById[state.tab]; }
+
+  function parkSlot(id, w, h) {
+    var t = dim(id);
+    var others = E.filter(function (e) { return e.id !== id && e.s === t.id && isParked(e.id, state.els[e.id]); }).map(function (e) { return state.els[e.id]; });
+    for (var y = t.VH + 20; y + h <= t.H - 10; y += 20)
+      for (var x = 20; x + w <= t.W - 10; x += 20) {
+        var hit = others.some(function (o) { return x < o.x + o.w + 10 && x + w + 10 > o.x && y < o.y + o.h + 10 && y + h + 10 > o.y; });
+        if (!hit) return [x, y];
+      }
+    return [20, t.VH + 20];
+  }
+  function park(id) {
+    var s = state.els[id]; if (isParked(id, s)) return;
+    s.pr = [s.x, s.y, s.w, s.h];
+    var slot = parkSlot(id, s.w, s.h); s.x = slot[0]; s.y = slot[1]; selected[byId[id].s] = id; paint(); scheduleSave();
+  }
+  function unpark(id) {
+    var s = state.els[id]; if (!isParked(id, s)) return; var g = byId[id].g, p = s.pr;
+    if (p && !isParked(id, { y: p[1], h: p[3] })) { s.x = p[0]; s.y = p[1]; s.w = p[2]; s.h = p[3]; } else { s.x = g[0]; s.y = g[1]; s.w = g[2]; s.h = g[3]; }
+    delete s.pr; selected[byId[id].s] = id; paint(); scheduleSave();
+  }
+
+  function build() {
+    TABS.forEach(function (t) {
+      var tray = el("div", "tray"); tray.dataset.tab = t.id; tray.style.top = t.VH + "px"; tray.style.width = t.W + "px"; tray.style.height = (t.H - t.VH) + "px";
+      tray.appendChild(el("span", null, T.tray)); stage.appendChild(tray); t.tray = tray;
+    });
+    E.forEach(function (e) {
+      var b = el("div", "blk"); b.tabIndex = 0;
+      var h = el("div", "bh"); h.appendChild(el("span", "t", e.title));
+      if (e.tag) h.appendChild(el("span", "tag", e.tag));
+      var badge = el("button", "badge", "?"); badge.type = "button"; badge.setAttribute("aria-label", T.selected + ": " + e.title); h.appendChild(badge);
+      var body = el("div", "bb"); body.innerHTML = e.html || "";
+      var rz = el("div", "rz"); rz.setAttribute("aria-hidden", "true");
+      b.appendChild(h); b.appendChild(body); b.appendChild(rz); stage.appendChild(b); nodes[e.id] = { b: b, badge: badge, h: h };
+      badge.addEventListener("click", function (ev) { ev.stopPropagation(); var d = state.els[e.id].d; setDecision(e.id, DEC_ORDER[(DEC_ORDER.indexOf(d) + 1) % DEC_ORDER.length]); });
+      badge.addEventListener("pointerdown", function (ev) { ev.stopPropagation(); });
+      b.addEventListener("pointerdown", function (ev) { if (ev.target === rz) startResize(ev, e.id); else startDrag(ev, e.id); });
+      b.addEventListener("keydown", function (ev) { onKey(ev, e.id); });
+    });
+    var tabs = $("tabs");
+    TABS.forEach(function (t) {
+      var b = el("button", "tab"); b.type = "button"; b.dataset.tab = t.id; b.appendChild(el("span", null, t.label));
+      var meta = [T.kinds[t.kind] || t.kind, t.variant].filter(Boolean).join(" · ");
+      if (t.kind !== "page" || t.variant) b.appendChild(el("small", null, meta));
+      b.addEventListener("click", function () { state.tab = t.id; paint(); fit(); scheduleSave(); }); tabs.appendChild(b);
+    });
+  }
+
+  function paint() {
+    E.forEach(function (e) {
+      var s = state.els[e.id], n = nodes[e.id], vis = e.s === state.tab;
+      n.b.hidden = !vis;
+      n.b.style.left = s.x + "px"; n.b.style.top = s.y + "px"; n.b.style.width = s.w + "px"; n.b.style.height = s.h + "px";
+      n.b.className = "blk d-" + DEC_CLASS[s.d] + (isParked(e.id, s) ? " parked" : "") + (cur() === e.id ? " sel" : "") + (dragging === e.id ? " dragging" : "");
+      n.badge.textContent = T.badge[s.d];
+      var tag = n.h.querySelector(".tag"); if (tag) tag.className = "tag ph-" + phColor(e.id);
+    });
+    TABS.forEach(function (t) { t.tray.hidden = t.id !== state.tab; });
+    document.querySelectorAll(".tab").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.tab === state.tab)); });
+    renderCtx(); renderInspector(); renderSummary(); renderPhases();
+  }
+  function phColor(id) { return phColor2(phaseOf(id)); }
+  function phColor2(p) { return p && phaseById[p] ? phaseById[p].color : "none"; }
+
+  function fit() {
+    var t = tabNow(); if (!t) return;
+    scale = Math.max(0.35, Math.min(1, stagebox.clientWidth / t.W));
+    stage.style.width = t.W + "px"; stage.style.height = t.H + "px";
+    stage.style.transform = "scale(" + scale + ")"; scaler.style.width = t.W * scale + "px"; scaler.style.height = t.H * scale + "px";
+  }
+
+  function startDrag(ev, id) {
+    if (ev.button !== undefined && ev.button !== 0) return;
+    selected[byId[id].s] = id; var s = state.els[id], t = dim(id);
+    var sx = ev.clientX, sy = ev.clientY, ox = s.x, oy = s.y, moved = false, node = nodes[id].b; node.setPointerCapture(ev.pointerId);
+    function move(e) {
+      var dx = (e.clientX - sx) / scale, dy = (e.clientY - sy) / scale;
+      if (!moved && Math.abs(dx) + Math.abs(dy) < 3) return;
+      moved = true; dragging = id; s.x = clamp(snap(ox + dx), 0, t.W - s.w); s.y = clamp(snap(oy + dy), 0, t.H - s.h); paint();
+    }
+    function up() { node.removeEventListener("pointermove", move); node.removeEventListener("pointerup", up); node.removeEventListener("pointercancel", up); dragging = false; paint(); if (moved) scheduleSave(); }
+    node.addEventListener("pointermove", move); node.addEventListener("pointerup", up); node.addEventListener("pointercancel", up); paint();
+  }
+  function startResize(ev, id) {
+    ev.stopPropagation(); selected[byId[id].s] = id; var s = state.els[id], t = dim(id);
+    var sx = ev.clientX, sy = ev.clientY, ow = s.w, oh = s.h, moved = false, node = nodes[id].b; node.setPointerCapture(ev.pointerId);
+    function move(e) { moved = true; s.w = clamp(snap(ow + (e.clientX - sx) / scale), MIN_W, t.W - s.x); s.h = clamp(snap(oh + (e.clientY - sy) / scale), MIN_H, t.H - s.y); paint(); }
+    function up() { node.removeEventListener("pointermove", move); node.removeEventListener("pointerup", up); node.removeEventListener("pointercancel", up); if (moved) scheduleSave(); }
+    node.addEventListener("pointermove", move); node.addEventListener("pointerup", up); node.addEventListener("pointercancel", up); paint();
+  }
+  function onKey(ev, id) {
+    if (ev.target !== nodes[id].b) return;
+    var s = state.els[id], t = dim(id), step = ev.shiftKey ? 4 * GRID : GRID, handled = true;
+    if (ev.key === "ArrowLeft") s.x = clamp(s.x - step, 0, t.W - s.w);
+    else if (ev.key === "ArrowRight") s.x = clamp(s.x + step, 0, t.W - s.w);
+    else if (ev.key === "ArrowUp") s.y = clamp(s.y - step, 0, t.H - s.h);
+    else if (ev.key === "ArrowDown") s.y = clamp(s.y + step, 0, t.H - s.h);
+    else if (KEYS[ev.key]) return setDecision(id, ev.key);
+    else if (ev.key === "p") { if (isParked(id, s)) unpark(id); else park(id); return; }
+    else handled = false;
+    if (handled) { ev.preventDefault(); selected[byId[id].s] = id; paint(); scheduleSave(); }
+  }
+  function setDecision(id, d) { state.els[id].d = d; selected[byId[id].s] = id; paint(); scheduleSave(); }
+
+  function renderCtx() {
+    var box = $("ctx"), t = tabNow(); box.textContent = "";
+    var items = t.context.slice();
+    if (t.trigger) items.unshift({ k: T.trigger, v: t.trigger });
+    box.hidden = !items.length;
+    items.forEach(function (c) { var d = el("div"); d.appendChild(el("b", null, c.k)); d.appendChild(document.createTextNode(c.v)); box.appendChild(d); });
+  }
+  function renderInspector() {
+    var box = $("inspector"), id = cur(); box.textContent = "";
+    if (!id) return;
+    var e = byId[id], s = state.els[id];
+    box.appendChild(el("h2", null, T.selected)); box.appendChild(el("h3", null, e.title));
+    var meta = el("div", "meta"); if (e.tag) meta.appendChild(el("span", "tag ph-" + phColor(id), e.tag)); box.appendChild(meta);
+    if (e.desc) box.appendChild(el("p", "muted", e.desc));
+    if (e.q) box.appendChild(el("div", "question", T.toDecide + e.q));
+    var dec = el("div", "dec");
+    DEC_ORDER.forEach(function (k) {
+      var bt = el("button", DEC_CLASS[k], T.dec[k]); bt.type = "button"; bt.setAttribute("aria-pressed", String(s.d === k)); bt.addEventListener("click", function () { setDecision(id, k); }); dec.appendChild(bt);
+    });
+    box.appendChild(dec);
+    if (s.d === "l") box.appendChild(el("p", "muted", T.laterHint));
+    if (PHASES.length) {
+      var f = el("label", "fld"); f.appendChild(el("span", null, T.phase));
+      var sel = el("select"); var o0 = el("option", null, T.noPhase); o0.value = ""; sel.appendChild(o0);
+      PHASES.forEach(function (p) { var o = el("option", null, phLabel(p.id) + (state.phases[p.id].milestone ? " · " + state.phases[p.id].milestone : "")); o.value = p.id; sel.appendChild(o); });
+      sel.value = phaseOf(id); sel.addEventListener("change", function () { state.els[id].p = sel.value; paint(); scheduleSave(); });
+      f.appendChild(sel); box.appendChild(f);
+    }
+    var pk = el("button", null, isParked(id, s) ? T.unpark : T.park); pk.type = "button";
+    pk.addEventListener("click", function () { if (isParked(id, state.els[id])) unpark(id); else park(id); }); box.appendChild(pk);
+    var ta = el("textarea"); ta.placeholder = T.note; ta.value = s.n; ta.setAttribute("aria-label", T.note + ": " + e.title);
+    ta.addEventListener("input", function () { state.els[id].n = ta.value; scheduleSave(); }); box.appendChild(ta);
+    box.appendChild(el("p", "muted", T.keys));
+  }
+  function renderSummary() {
+    var box = $("summary"); box.textContent = "";
+    var list = E.filter(function (e) { return e.s === state.tab; });
+    function row(label, items) {
+      var r = el("div"); r.appendChild(el("b", null, label + " (" + items.length + ")"));
+      items.forEach(function (e) { var bt = el("button", null, e.title); bt.type = "button"; bt.addEventListener("click", function () { selected[state.tab] = e.id; paint(); }); r.appendChild(bt); });
+      box.appendChild(r);
+    }
+    row(T.outside, list.filter(function (e) { return isParked(e.id, state.els[e.id]); }));
+    DEC_ORDER.slice(1).concat(["u"]).forEach(function (k) { row(T.dec[k], list.filter(function (e) { return state.els[e.id].d === k; })); });
+  }
+  function renderPhases() {
+    var panel = $("phasepanel"); panel.hidden = !PHASES.length; if (!PHASES.length) return;
+    if (editingNow() && panel.contains(document.activeElement)) { updateCounts(); return; }
+    var box = $("phases"); box.textContent = "";
+    PHASES.forEach(function (p) {
+      var r = el("div", "phrow"); var nm = el("span", "tag ph-" + p.color, p.id);
+      var lab = el("input"); lab.type = "text"; lab.value = state.phases[p.id].label; lab.setAttribute("aria-label", T.phase + " " + p.id);
+      lab.addEventListener("input", function () { state.phases[p.id].label = lab.value; scheduleSave(); });
+      var ms = el("input"); ms.type = "text"; ms.value = state.phases[p.id].milestone; ms.placeholder = T.milestone; ms.setAttribute("aria-label", T.milestone + " " + p.id);
+      ms.addEventListener("input", function () { state.phases[p.id].milestone = ms.value; scheduleSave(); });
+      var cnt = el("small", "cnt"); cnt.dataset.p = p.id;
+      r.appendChild(nm); r.appendChild(lab); r.appendChild(ms); r.appendChild(cnt); box.appendChild(r);
+    });
+    box.appendChild(el("p", "muted", T.counted)); updateCounts();
+  }
+  function updateCounts() {
+    document.querySelectorAll("#phases .cnt").forEach(function (c) {
+      var n = E.filter(function (e) { var d = state.els[e.id].d; return phaseOf(e.id) === c.dataset.p && (d === "k" || d === "l"); }).length; c.textContent = String(n);
+    });
+  }
+
+  var snapRef = null, snaps = [], armedSnap = null;
+  function renderSnaps() {
+    var box = $("snaplist"); box.textContent = "";
+    if (!snaps.length) box.appendChild(el("p", "muted", T.snapNone));
+    snaps.slice().reverse().forEach(function (sn) {
+      var r = el("div", "snaprow"); r.appendChild(el("span", null, sn.name + " · " + new Date(sn.at).toLocaleString(LANG)));
+      var b = el("button", "mini", T.snapRestore); b.type = "button";
+      b.addEventListener("click", function () {
+        if (armedSnap !== sn.at) { armedSnap = sn.at; b.textContent = T.snapRestoreConfirm; return; }
+        armedSnap = null; apply({ tab: state.tab, els: sn.els, phases: sn.phases }); paint(); scheduleSave();
+      });
+      r.appendChild(b); box.appendChild(r);
+    });
+  }
+  function saveSnapshot() {
+    var inp = $("snapname"), name = inp.value.trim() || ("v" + (snaps.length + 1));
+    snaps.push({ name: name, at: Date.now(), els: JSON.parse(JSON.stringify(state.els)), phases: JSON.parse(JSON.stringify(state.phases)) });
+    if (snaps.length > 20) snaps = snaps.slice(-20);
+    inp.value = ""; renderSnaps();
+    try { localStorage.setItem(LS + "-snaps", JSON.stringify(snaps)); } catch (e) {}
+    if (snapRef) snapRef.set({ v: 1, list: snaps }).catch(function () { setStatus(T.cantSave); });
+  }
+
+  var STORE = (D.storage && D.storage.doc) || "wireframe/main";
+  var LS = "uxl-wf-" + STORE;
+  var ref = null, lastJson = "", saveTimer = null, saving = false, dirty = false, loaded = false;
+  function serialize() { return JSON.stringify({ v: 2, tab: state.tab, els: state.els, phases: state.phases }); }
+  function setStatus(t) { statusEl.textContent = t; }
+  function scheduleSave() {
+    try { localStorage.setItem(LS, serialize()); } catch (e) {}
+    if (!ref) { setStatus(T.local); return; }
+    dirty = true; setStatus(T.saving); clearTimeout(saveTimer); saveTimer = setTimeout(flush, 700);
+  }
+  function flush() {
+    if (saving || !ref || !dirty) return;
+    saving = true; dirty = false; var json = serialize(); lastJson = json;
+    ref.set(JSON.parse(json)).then(function () { saving = false; if (dirty) { setStatus(T.saving); flush(); } else setStatus(T.saved); },
+      function () { saving = false; setStatus(T.cantSave); });
+  }
+  function apply(data) {
+    if (!data || !data.els) return;
+    if (data.tab && tabById[data.tab]) state.tab = data.tab;
+    E.forEach(function (e) {
+      var s = data.els[e.id]; if (!s) return; var c = state.els[e.id], t = dim(e.id);
+      c.w = clamp(+s.w || MIN_W, MIN_W, t.W); c.h = clamp(+s.h || MIN_H, MIN_H, t.H);
+      c.x = clamp(+s.x || 0, 0, t.W - c.w); c.y = clamp(+s.y || 0, 0, t.H - c.h);
+      c.d = T.dec[s.d] ? s.d : "u"; c.n = typeof s.n === "string" ? s.n : "";
+      if (Array.isArray(s.pr)) c.pr = s.pr.slice(0, 4); else delete c.pr;
+      if (typeof s.p === "string") c.p = s.p; else delete c.p;
+    });
+    if (data.phases) PHASES.forEach(function (p) { var q = data.phases[p.id]; if (q) state.phases[p.id] = { label: String(q.label || p.label), milestone: String(q.milestone || "") }; });
+  }
+  function editingNow() { var a = document.activeElement; return a && (a.tagName === "TEXTAREA" || a.tagName === "INPUT" || a.tagName === "SELECT"); }
+
+  var rb = $("reset"), armed = false, tm;
+  rb.textContent = T.reset;
+  rb.addEventListener("click", function () {
+    if (!armed) { armed = true; rb.textContent = T.resetConfirm; tm = setTimeout(function () { armed = false; rb.textContent = T.reset; }, 3000); return; }
+    clearTimeout(tm); armed = false; rb.textContent = T.reset;
+    E.filter(function (e) { return e.s === state.tab; }).forEach(function (e) { var d = state.els[e.id]; state.els[e.id] = { x: e.g[0], y: e.g[1], w: e.g[2], h: e.g[3], d: d.d, n: d.n }; });
+    paint(); scheduleSave();
+  });
+  window.addEventListener("resize", fit);
+
+  document.title = D.title || document.title;
+  $("title").textContent = D.title || ""; $("subtitle").textContent = D.subtitle || "";
+  $("legend").textContent = T.legendHint;
+  $("t-decisions").textContent = T.decisions; $("t-phases").textContent = T.phases; $("t-snaps").textContent = T.snapshots;
+  $("snapname").placeholder = T.snapName; $("snapsave").textContent = T.snapSave; $("snapsave").addEventListener("click", saveSnapshot);
+
+  build();
+  try { var raw = localStorage.getItem(LS); if (raw) apply(JSON.parse(raw)); var rs = localStorage.getItem(LS + "-snaps"); if (rs) snaps = JSON.parse(rs) || []; } catch (e) {}
+  paint(); fit(); renderSnaps(); setStatus(T.loading);
+  var done = setTimeout(function () { if (!loaded) setStatus(ref ? T.notYet : T.local); }, 10000);
+  Promise.resolve(window.claude && window.claude.use ? window.claude.use("db") : null).then(function (db) {
+    if (!db) { clearTimeout(done); setStatus(T.local); return; }
+    ref = db.doc(STORE); snapRef = db.doc(STORE.replace(/[^/]*$/, "snapshots"));
+    snapRef.onSnapshot(function (snap) { if (snap.exists && snap.data() && Array.isArray(snap.data().list)) { snaps = snap.data().list; renderSnaps(); } }, function () {});
+    ref.onSnapshot(function (snap) {
+      loaded = true; clearTimeout(done);
+      if (!snap.exists) { setStatus(T.noStore); return; }
+      var json = JSON.stringify(snap.data());
+      if (!dragging && !saving && !dirty && !editingNow() && json !== lastJson) { lastJson = json; var before = serialize(); apply(snap.data()); if (serialize() !== before) { paint(); fit(); } }
+      setStatus(T.saved);
+    }, function () { setStatus(T.cantRead); });
+  }, function () { setStatus(T.local); });
+})();
+
+</script>

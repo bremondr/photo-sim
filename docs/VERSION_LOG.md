@@ -1,0 +1,58 @@
+# Photo Sim – version log
+
+Newest first. The original log with all screenshots lives in Claude.ai (link in the README); this is the copy for the repository. Prototype entries are for `index.html`; wireframe entries are for `docs/wireframe/`.
+
+## Prototype v5 – Floors match the photo
+
+- Above-camera and camera-height views draw the same floor as the photo: ground colour by distance, haze, path strip. Grid is much fainter.
+- Top view floor uses the scene's ground colour (green park, grey dusk street, bright studio, dark teal night) and draws the path strip. Buildings are footprints in their own colours, studio backdrop is a white strip, labels switch to light text on dark floors.
+
+![Floors in the 3D views](screenshots/v5_floors_3d.png)
+![Top view per scene](screenshots/v5_top.png)
+
+## Prototype v4 – Scenes rebuilt from Unsplash references
+
+- Park: deeper tree canopy, more saturated sunlit grass, warmer path, tree shadows on the ground.
+- Dusk: sky from blue-violet to orange at the horizon.
+- Studio: bright white seamless backdrop with a floor sweep, gold reflector, octagonal softboxes.
+- Night: dark teal ambience, red and magenta neon.
+- Overcast: unchanged from v3 (no overcast reference found).
+- Based on nine candidate photos viewed in a browser; the owner's own selection could not be read.
+
+![Five scenes in v4](screenshots/v4_scenes.png)
+
+## Prototype v3 – Scenes and studio subject
+
+- Studio scene: the subject was missing (a cyclist on a studio set). It is now a standing model; the stool moved beside her; subject motion is slow (0.7 m/s).
+- Overcast park: desaturated, cool-tinted colours.
+- Studio: seamless paper backdrop; night city: fewer lit windows.
+
+![Five scenes in v3](screenshots/v3_scenes.png)
+
+## Prototype v2 – Comments applied
+
+- Aperture, shutter and ISO are vertical wheels like the zoom ring: drag, tap above or below the centre, scroll, arrow keys.
+- Tapping the exposure balance scale sets the shutter (then ISO) so the exposure is balanced; says so when only the aperture can fix it.
+- Tapping the camera screen focuses (hint on the screen, focus frame pulses, message shows the distance).
+- Above-camera view shows the camera from behind with a live photo on its screen.
+- Third view "From camera" became "At camera height": the viewer stands at camera height beside the camera.
+
+![Above the camera](screenshots/pv2_above.png)
+![At camera height](screenshots/pv2_eye.png)
+
+## Prototype v1 – Working Sandbox simulator
+
+First working prototype built from wireframe v5: every dial changes the photo through real physics (exposure, depth of field, motion blur, handheld shake, noise, white balance, clipping, histogram from the final image). Five scenes with their own light, a Light panel (sun direction, intensity, colour), handheld/tripod and moving/still switches, EN and CS. Left out: Explain panel, Choose camera modal.
+
+![From the top](screenshots/pv1_top.png)
+![Above the camera](screenshots/pv1_above.png)
+![Long lens wide open](screenshots/pv1_dof.png)
+
+## Wireframe v1–v5 (summary)
+
+- v1: six tabs and 53 blocks translated from the spec as a dashboard layout.
+- v2: camera in a scene, top-down stage with camera on a tripod, draggable sun, field-of-view cone, focus line.
+- v3: stage became the largest block; sky/light dock, readouts, lock, compare and separate histogram dropped; mode dial locked on M.
+- v4: camera screen and controls merged into one camera body; zoom added.
+- v5: zoom became a lens ring, camera in the scene follows its lens, three fixed stage views (no free 3D).
+- The wireframe is in `docs/wireframe/index.html`; `generate_wireframe_v5.py` regenerates `photo-sim.data.json`.

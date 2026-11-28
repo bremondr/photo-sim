@@ -1,0 +1,83 @@
+# CLAUDE.md – handover for Claude Code
+
+You are taking over **Photo Sim**, a photography teaching simulator, from a Claude.ai chat session. The owner is Ondřej (Ondra) Brém, a university teacher in Prague. Read this file, then `docs/SPEC.md`, then `docs/VERSION_LOG.md`, then open `index.html`.
+
+## Working preferences (from the owner)
+
+- Keep explanations brief and to the point.
+- When you need a decision from him, ask in interactive form (multiple-choice question), not as a long text question.
+- Focus is **only the Sandbox** for now. Lesson, Challenge, Phone portrait and progress features come later.
+- Every time the prototype is reworked, save a screenshot of the new version with a short note of what changed into `docs/VERSION_LOG.md` (newest entry first, screenshots in `docs/screenshots/`).
+- Czech and English UI (EN / CS toggle). He writes in English to you.
+
+## What exists
+
+`index.html` is the entire prototype: one file, about 840 lines, canvas 2D, no dependencies, no network at runtime. Keep it that way unless the owner decides otherwise.
+
+Sections in the file, in order (search for the `/* ====` banners):
+
+| Section | Contents |
+|---|---|
+| i18n | `I = {en, cs}` dictionary, `T(key)` lookup |
+| lists | aperture, shutter, ISO value lists |
+| scenes | `SCENES[]` (park, overcast, dusk, studio, night), `sceneObjs(sc)` object lists |
+| state | `S` (settings, camera and subject positions, focus, light), helpers `camYaw`, `subjT`, `subjV`, `focusDist` |
+| colour helpers | sRGB LUT, `kRGB(K)` blackbody approximation, seeded `rng` |
+| world renderer | `DR{}` object drawers (tree, bush, lamp, bench, building, backdrop, softbox, reflector, plant, stool, neon, bulb, cartail, model, cyclist), `build(low)` |
+| compose | per-pixel exposure, depth of field, motion blur, shake, white balance, noise, tone curve, histogram |
+| UI updates | readouts, meter, balance scale |
+| stage views | `drawTop`, `drawAbove(g, 'above'|'eye')`, `camera3()` |
+| interactions | dragging camera, subject and sun, tap-to-focus, chips and popovers |
+| knobs / vertical wheels / zoom ring | the three wheels (`makeWheel`) and the zoom ring |
+| init | start-up |
+
+`makeKnob` and `drawCamView` are left over from earlier versions and unused; remove them when convenient.
+
+## Physics model (keep consistent)
+
+- `EV_cam = log2(N²/t) − log2(ISO/100)`; scene EV is `scene.ev + lightEV`; difference `Δ = EV_scene − EV_cam`; image gain `2^Δ`.
+- Filmic shoulder, then sRGB OETF lookup table.
+- Noise σ = crop · 1.6 · sqrt(2.5e-5 · x · isoF + 1e-7 · isoF²), static seeded noise buffer.
+- Depth of field: hyperfocal, near and far limits with circle of confusion c = sensor diagonal / 1500. Blur disc `b = f²/(N(s−f)) · |d−s|/d`, converted to pixels (sensor 36 mm wide), combined in quadrature with a diffraction/softness floor (exaggerated `0.0054·N` mm).
+- Subject motion blur: lateral speed `subjV()` (5 m/s cyclist, 0.7 m/s studio model); handheld shake `f · 0.12 · t` (exaggerated on purpose so it shows on screen).
+- White balance: scene colour temperature against the camera's WB slider via `kRGB`.
+- Several effects (noise, shake, diffraction softness) are **deliberately exaggerated** for teaching. Do not "fix" them to be realistic without asking.
+
+## Rendering pipeline
+
+`build(low)` draws, at 720×480 (360×240 while interacting): a colour canvas, an emissive canvas and a depth canvas. The background is converted to linear floats with the light colour baked in, then an 8-level blur stack (`LV = [0,2,4,8,14,24,40,64]` px) is built. The subject and any object nearer than the subject become separate premultiplied RGBA layers, blurred uniformly (the subject also gets motion blur) and composited over. `compose()` interpolates blur levels per pixel by depth, then applies shake, exposure, white balance, noise, tone and the histogram. Low quality renders while the user interacts; full quality renders after 240 ms idle.
+
+The camera auto-aims at the subject (`camYaw`). Depth in the depth canvas is `255·ln(z/0.5)/ln(8000)`.
+
+## Scenes and floors
+
+Each scene in `SCENES[]` has `ev`, `K`, `sky`, `gnd`, `path`, haze values, a shadow strength `ds`, and optional grading (`sat`, `tint`, used by overcast). The ground colour, haze and path strip are drawn in three places that must stay in step:
+
+1. `build()` – the photo (ground rows, path strip).
+2. `drawAbove()` – the 3D views (world-space floor bands plus the path strip).
+3. `drawTop()` – the 2D map (flat ground colour, path rectangle, building footprints).
+
+If you change a scene's ground or path, check all three.
+
+The studio scene uses a standing **model** as subject (`subjT()` returns `'model'`); all other scenes use the cyclist.
+
+## Testing
+
+`tools/` has Playwright scripts (`pip install playwright && playwright install chromium`). The page exposes `window.__sim` (state `S`, `SCENES`, `build`, `compose`, `invGeo`, `invComp`, `setFocal`, …) for tests. Run them from the repo root and look at the screenshots in `shots/` (git-ignored). The tools were last run in the chat environment before being moved here, with paths made relative; re-run them once to confirm.
+
+## Known gaps and ideas
+
+- Overcast scene was only desaturated and cool-tinted; no overcast reference photo was found. It could use a flat grey sky and softer, shadowless objects.
+- Scenes were rebuilt from descriptions and from nine Unsplash reference photos viewed in a browser; the owner may supply better references. Procedural drawing only, no photos are bundled.
+- Free 3D rotation of the stage is parked (idea "Free 3D orbit"). The three fixed views are the decision for now.
+- Left out on purpose: Explain panel, Choose camera modal (the camera chip only shows a "later" note), Photo mode, menu, Level chip. Several chips show a "later" toast.
+- Full-frame sensor and 24–200 mm lens only.
+- Not yet tested with real users; this is what the repository publication is for. Collect feedback with `docs/TESTING.md`.
+
+## Conventions
+
+- Keep the single-file architecture, plain JavaScript, no frameworks, no build step.
+- UI text goes through the `I` dictionary in both languages.
+- Touch first: every control must work by touch, mouse and keyboard where it makes sense.
+- Commit messages: short imperative summary. Add the screenshot and a log entry in the same commit as the change.
+- Do not commit secrets or downloaded photos; Unsplash photos are viewed for reference only and are not stored in the repo.

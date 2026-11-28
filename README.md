@@ -1,0 +1,59 @@
+# Photo Sim
+
+A touch-first web app that teaches photography parameters. The learner changes aperture, shutter speed, ISO, focal length, white balance and light, and watches a physically grounded image respond: exposure, depth of field, motion blur, noise.
+
+This repository holds the **Sandbox prototype**: a single self-contained HTML file with no build step and no network use at runtime.
+
+- Live demo (after enabling GitHub Pages, see below): `https://bremondr.github.io/photo-sim/`
+- Author: Ondřej Brém (teacher at a Czech university, Prague)
+- Status: prototype for first user tests. Only the Sandbox exists; Lesson, Challenge and Phone layouts are in the wireframe only.
+
+## Try it
+
+Open `index.html` in a browser (Chrome, Edge, Safari, Firefox). No server needed.
+
+What to try:
+
+1. Drag the **aperture / shutter / ISO wheels** (drag up or down, tap above or below the centre value, scroll, or use arrow keys).
+2. Drag the **zoom ring**; the camera in the scene changes its lens.
+3. Tap the **picture on the camera screen** to focus.
+4. Tap the **exposure balance scale** to let the app balance the exposure.
+5. Switch the **stage view** (From top, Above camera, At camera height), drag the camera, the subject and the sun.
+6. Switch **scenes** (park midday, park overcast, street dusk, studio lamp, night city), **Handheld / Tripod**, **Subject moving / still**, **EN / CS**.
+
+Feedback questions for testers are in [docs/TESTING.md](docs/TESTING.md).
+
+## Publish it on GitHub Pages
+
+Settings → Pages → Source: Deploy from a branch → Branch: `main`, folder `/ (root)`. The page is then served at the address above within a minute or two.
+
+## Repository layout
+
+| Path | What it is |
+|---|---|
+| `index.html` | The whole prototype (HTML, CSS, JavaScript) |
+| `CLAUDE.md` | Handover for Claude Code: how the code works, conventions, next steps |
+| `docs/SPEC.md` | Spec and feature sheet (goals, physics model, scenes, learning design, UI) |
+| `docs/VERSION_LOG.md` | What changed in each prototype version, with screenshots |
+| `docs/wireframe/` | Interactive wireframe (open `index.html`), its data and generator script |
+| `docs/screenshots/` | Screenshots referenced by the version log |
+| `tools/` | Playwright scripts that screenshot and exercise the prototype |
+
+## Run the screenshot tools (optional)
+
+```powershell
+pip install playwright
+playwright install chromium
+python tools/scn.py a      # LCD render of every scene -> shots/a_*.png
+python tools/vtop.py       # top view of every scene
+python tools/v3d.py d      # above-camera and camera-height views
+```
+
+## Original artifacts
+
+The work was done in Claude.ai artifacts. These links belong to the author's account and may not open for others; their contents are copied into this repository.
+
+- Prototype: https://claude.ai/artifact/14o3pBTYRayPZWXBj8CEb4
+- Version log: https://claude.ai/artifact/CGnxefyoVGeHQ6FCVfbwpb
+- Wireframe: https://claude.ai/artifact/8bw3miWdjYWwW3hxjnrDbs
+- Spec: https://claude.ai/artifact/7s6DT9CdwHjzK2riGKzwJ8
