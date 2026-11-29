@@ -15,7 +15,7 @@ with sync_playwright() as p:
     # slow shutter motion + shake + overexposed
     st("()=>{const s=__sim.S;s.f=70;s.ai=12;s.si=15;__sim.syncExp();__sim.syncKnobs();__sim.invGeo();}","slow")
     # night
-    st("()=>{__sim.S.scene=4;const sc=__sim.SCENES[4];__sim.S.sunAz=sc.az;__sim.S.lightK=sc.K;__sim.S.wb=sc.K;__sim.autoExpose();__sim.S.f=50;__sim.S.ai=0;__sim.S.ii=15;__sim.syncExp();__sim.syncKnobs();__sim.buildChips();__sim.invGeo();}","night")
-    st("()=>{__sim.S.scene=3;const sc=__sim.SCENES[3];__sim.S.sunAz=sc.az;__sim.S.lightK=sc.K;__sim.S.wb=5600;__sim.autoExpose();__sim.S.f=85;__sim.syncKnobs();__sim.buildChips();__sim.invGeo();}","studio")
-    st("()=>{__sim.S.scene=2;const sc=__sim.SCENES[2];__sim.S.sunAz=sc.az;__sim.S.lightK=sc.K;__sim.S.wb=sc.K;__sim.autoExpose();__sim.S.f=35;__sim.syncKnobs();__sim.buildChips();__sim.invGeo();}","dusk")
+    st("()=>{__sim.setScene('street','night');const sc=__sim.SC();__sim.S.sunAz=sc.az;__sim.S.lightK=sc.K;__sim.S.wb=sc.K;__sim.autoExpose();__sim.S.f=50;__sim.S.ai=0;__sim.S.ii=15;__sim.syncExp();__sim.syncKnobs();__sim.buildChips();__sim.invGeo();}","night")
+    st("()=>{__sim.setScene('studio','lamp');const sc=__sim.SC();__sim.S.sunAz=sc.az;__sim.S.lightK=sc.K;__sim.S.wb=5600;__sim.autoExpose();__sim.S.f=85;__sim.syncKnobs();__sim.buildChips();__sim.invGeo();}","studio")
+    st("()=>{__sim.setScene('street','dusk');const sc=__sim.SC();__sim.S.sunAz=sc.az;__sim.S.lightK=sc.K;__sim.S.wb=sc.K;__sim.autoExpose();__sim.S.f=35;__sim.syncKnobs();__sim.buildChips();__sim.invGeo();}","dusk")
     print(errs); b.close()

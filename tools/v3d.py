@@ -8,7 +8,7 @@ with sync_playwright() as p:
     pg.on("pageerror",lambda e:errs.append(str(e)))
     pg.goto(URL); pg.wait_for_timeout(900)
     for i in (0,2,3,4):
-        pg.locator("#scenes .chip").nth(i).click(); pg.wait_for_timeout(500)
+        pg.evaluate("([a,b])=>__sim.setScene(a,b)",[['park','midday'],['park','overcast'],['street','dusk'],['studio','lamp'],['street','night']][i]); pg.wait_for_timeout(500)
         for v,n in ((1,'above'),(2,'eye')):
             pg.locator("text=" + ["From top","Above camera","At camera height"][v]).first.click(); pg.wait_for_timeout(500)
             pg.screenshot(path=str(SHOTS/f"{tag}_{i}_{n}.png"),clip={"x":0,"y":60,"width":780,"height":760})

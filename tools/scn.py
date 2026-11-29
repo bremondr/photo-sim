@@ -9,7 +9,7 @@ with sync_playwright() as p:
     errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
     pg.goto(URL); pg.wait_for_timeout(900)
     for i,n in enumerate(names):
-        pg.locator("#scenes .chip").nth(i).click(); pg.wait_for_timeout(1500)
+        pg.evaluate("([a,b])=>__sim.setScene(a,b)",[['park','midday'],['park','overcast'],['street','dusk'],['studio','lamp'],['street','night']][i]); pg.wait_for_timeout(1500)
         pg.locator("#lcd").screenshot(path=str(SHOTS/f"{tag}_{i}.png"))
     pg.screenshot(path=str(SHOTS/f"{tag}_full.png"))
     print(errs); b.close()

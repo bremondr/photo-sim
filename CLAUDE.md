@@ -20,7 +20,7 @@ Sections in the file, in order (search for the `/* ====` banners):
 |---|---|
 | i18n | `I = {en, cs}` dictionary, `T(key)` lookup |
 | lists | aperture, shutter, ISO value lists |
-| scenes | `SCENES[]` (park, overcast, dusk, studio, night), `sceneObjs(sc)` object lists |
+| scenes | `PLACES` (park, street, studio) × `CONDS` (midday, overcast, dusk, night, lamp), merged by `mkScene` into `SC()`; `sceneObjs(sc)` object lists |
 | state | `S` (settings, camera and subject positions, focus, light), helpers `camYaw`, `subjT`, `subjV`, `focusDist` |
 | colour helpers | sRGB LUT, `kRGB(K)` blackbody approximation, seeded `rng` |
 | world renderer | `DR{}` object drawers (tree, bush, lamp, bench, building, backdrop, softbox, reflector, plant, stool, neon, bulb, cartail, model, cyclist), `build(low)` |
@@ -50,7 +50,7 @@ The camera auto-aims at the subject (`camYaw`). Depth in the depth canvas is `25
 
 ## Scenes and floors
 
-Each scene in `SCENES[]` has `ev`, `K`, `sky`, `gnd`, `path`, haze values, a shadow strength `ds`, and optional grading (`sat`, `tint`, used by overcast). The ground colour, haze and path strip come from shared helpers (`groundK`, `groundCol`, `pathCol`, `PATH_W`) and are drawn in three places that must stay in step:
+Each scene (`SC()`, place + condition) has `ev`, `K`, `sky`, `gnd`, `path`, haze values, a shadow strength `ds`, and optional grading (`sat`, `tint`, used by overcast). The ground colour, haze and path strip come from shared helpers (`groundK`, `groundCol`, `pathCol`, `PATH_W`) and are drawn in three places that must stay in step:
 
 1. `build()` – the photo (ground rows, path strip).
 2. `drawAbove()` – the 3D views (world-space floor bands plus the path strip).
@@ -66,7 +66,7 @@ The studio scene uses a standing **model** as subject (`subjT()` returns `'model
 
 ## Known gaps and ideas
 
-- Overcast scene was only desaturated and cool-tinted; no overcast reference photo was found. It could use a flat grey sky and softer, shadowless objects.
+- Scene lighting: `SUN` (light direction in camera space, set in `build()`), `shadeF`/`sph` shade the drawers; cast shadows come from `shadowCasters`/`shadowPolys` and are drawn in the photo, the map and the 3D views (`paintShadows`). Light height and softness are per condition (`elev`, `soft`); `dim` darkens a look (park dusk and night). The park path is curved (`pathX`) in all three views. Park colours and layout follow Unsplash reference photos (viewed, not stored). Open: street buildings are flat blocks and cast no shadows; the park dusk sky is the orange street gradient; no rim light on the subject; dapples only in the photo.
 - Scenes were rebuilt from descriptions and from nine Unsplash reference photos viewed in a browser; the owner may supply better references. Procedural drawing only, no photos are bundled.
 - Free 3D rotation of the stage is parked (idea "Free 3D orbit"). The three fixed views are the decision for now.
 - The Explain panel (prototype v6) is a first draft: sentences in `I` (keys `s*`, `r*`, `hl*`) are not yet reviewed; formula on tap, fix-it button and change history are parked ideas in `docs/wireframe/explain.html`.

@@ -4,13 +4,22 @@ Newest first. The original log with all screenshots lives in Claude.ai (link in 
 
 ## Refactor – split into files (branch `refactor/split-files`, in progress)
 
-Owner's decisions: ES modules (the app is then opened over http, not from disk), the proposed file tree, and non-overlapping parts first (the scenes branch still touches `index.html`). Behaviour and look do not change.
+Owner's decisions: ES modules (the app is then opened over http, not from disk), the proposed file tree, and non-overlapping parts first. While this step was being done the scenes workshop and the landing demo fix landed on `main`; `main` was merged into the branch and the CSS split redone on top of it, so everything below is measured against the new `main` (places and conditions, `PLACES`/`CONDS`/`setScene`). Behaviour and look do not change.
 
-**Step 1 – tools.** Scripts now serve the repo over http (`tools/_pw.py`). `tools/hash.py --save/--check` hashes the raw camera canvas for 5 scenes + 3 settings changes. `tools/compare.py` can allow a few pixels of noise for `tools/states.py` (it differs by 3–6 pixels between two runs of unchanged code).
+**Step 1 – tools.** Scripts now serve the repo over http (`tools/_pw.py`). `tools/hash.py --save/--check` hashes the raw camera canvas for all 9 place/condition scenes + 3 settings changes. `tools/styles.py` dumps the computed style and box of every element (161) so a CSS change can be proved identical beyond what a screenshot shows. `tools/compare.py` can allow a few pixels of noise for `tools/states.py` (it differs by 3–6 pixels between two runs of unchanged code).
 
-**Step 2 – CSS out.** The 132 CSS lines moved from `index.html` into `css/` (`base`, `layout`, `stage`, `camera`, `panels`, `responsive`, `menu`); the rule set is identical (sorted line diff is empty). Proof: all 8 canvas hashes identical to main; 28 screenshots identical (5 state shots within 6 pixels, same as the run-to-run noise); `explain.py`, `feedback.py`, `landing.py` pass.
+**Step 2 – CSS out.** The 132 CSS lines moved from `index.html` into `css/` (`base`, `layout`, `stage`, `camera`, `panels`, `responsive`, `menu`); the rule set is identical (sorted line diff is empty). Proof: all 12 canvas hashes identical to `main`; computed styles and boxes of all 161 elements identical; screenshots identical to a fresh run of `main` (the 5 state shots within 6 pixels, which is the run-to-run noise of that script); `explain.py`, `feedback.py`, `landing.py` pass.
 
 ![Sandbox after step 2](screenshots/refactor_01_css.png)
+
+## Landing page v2.1 – Demo responds along the whole slider, no jumping
+
+Owner report: the live demo "does nothing" and "jumps around". Both reproduced (real mouse drag, 4x slower CPU):
+- **Does nothing:** the shutter slider ran from 1/4000 to 1/30, but motion blur only shows from about 1/125, so the first half of the slider changed nothing. The range is now 1/250 to 1/15 (start at 1/250), so every step of the slider changes the picture.
+- **Jumps around:** the explanation line under the sliders changed height as its text changed, and the headline (centred beside the demo) moved up to 14 px with it. The text box now has a fixed height, the hero text is top-aligned, and the value labels cannot wrap.
+- `tools/landing.py` now drags both sliders with real pointer events (desktop and phone, EN and CS, CPU throttled) and checks that the picture changes on at least 8 of 10 steps, that the headline and demo box do not move, and that layout shift stays below 0.001. These checks fail on v2 and pass now.
+
+![Landing page after the fix](screenshots/landing_v21_desktop.png)
 
 ## Landing page v2 (P1) – Live mini demo
 
@@ -45,6 +54,99 @@ Decisions made by the owner on the desktop tab:
 Phone tab adjusted to match: the same keep and drop decisions, a new live mini demo block (P1) under the hero, taller "Try it" block with the UI screens, the two dropped blocks parked below the screen.
 
 ![Landing page wireframe, phone tab](screenshots/wf71_phone.png)
+
+## Prototype v6.15 – Cyclist and model lit by the scene light
+
+- The rider and the studio model now use the same light as the rest of the scene: each part (jersey, helmet, skin, legs, wheels, frame, shirt, jacket, jeans, hair) is shaded by its facing and the light direction, instead of one flat brightness for the whole subject. Backlit, the subject goes dark; lit from the camera side, it is bright.
+- All places changed on purpose (park, street, studio); the old uniform dimming of the subject is gone.
+- Open: no rim light or sun-side highlight on the subject yet; street buildings are still flat blocks.
+
+![Rider with the sun behind](screenshots/v615_rider_backlit.png)
+![Studio model with the light from the back](screenshots/v615_model_backlit.png)
+
+## Prototype v6.14 – Park dusk, park night and street midday tuned from references
+
+References viewed on Unsplash (not stored): a park at dusk, a lamp-lit park path at night, an empty daytime city street.
+
+- **Park dusk / night:** much darker, greener grass and a greyer path; objects and the rider are dimmed (new per-look `dim`: 0.8 dusk, 0.38 night) so they sit in the dark instead of glowing against the sky.
+- **Street midday:** blue-grey asphalt as in the street photo and a paler, greyer-blue sky (this place overrides the shared midday sky).
+- Other combos unchanged. Open: the dusk sky is still the orange street-dusk gradient (the park reference is blue to yellow); street buildings are still flat grey blocks.
+
+![Park dusk](screenshots/v614_park_dusk.png)
+![Park night](screenshots/v614_park_night.png)
+![Street midday](screenshots/v614_street_midday.png)
+
+## Prototype v6.13 – Real lighting in the street and the studio
+
+- The street (midday, overcast, dusk, night) and the studio now use the same lighting as the park: shaded buildings, lamps, bench, plant and stool, plus cast shadows from lamps, bench, plant, stool and the subject. The studio's light is a large soft source (sun height 50°, soft shadows).
+- These pictures changed on purpose, so none of the five old scenes is bit-identical to v6.12 any more. Street buildings cast no shadows yet; the model and cyclist are still lit flat.
+- Shadows follow the sun in the map and 3D views too.
+
+![Street at midday](screenshots/v613_street_midday.png)
+![Studio](screenshots/v613_studio.png)
+
+## Prototype v6.12 – Shadows on the map and 3D views
+
+- The park's cast shadows are now also drawn on the map and in the two 3D views, from the same shared geometry as the photo (`shadowCasters`, `shadowPolys`, `paintShadows`), so dragging the sun moves them in all three places. Overcast shows soft blobs under objects, dusk long soft shadows.
+- The photo is bit-identical to v6.11 in all five old scenes (refactor only there). Street and studio have no shadows yet.
+- Dappled gaps are only in the photo.
+
+![Map with shadows](screenshots/v612_shadow_map.png)
+![3D view with shadows](screenshots/v612_shadow_3d.png)
+
+## Prototype v6.11 – Curved park path
+
+- The park path is straight for the first 10 m, then bends right (`pathX(sc,z)`, shared helper). It is drawn the same way in the photo, the map and the 3D views; the grass blades, the tree line and one tree (moved from x=5 to x=10.5) keep clear of it.
+- Other places have no curve and are unchanged (street dusk, street night and the studio stay bit-identical on the camera screen).
+- Open: shadows and dapples are not on the map and 3D views.
+
+![Camera view of the curved path](screenshots/v611_curve_cam.png)
+![Map view with the curve](screenshots/v611_curve_map.png)
+
+## Prototype v6.10 – Park layout from the reference photos
+
+- The grey office-block backdrop is gone. A tree line of 16 distant trees closes the park, as in the reference photos.
+- Trees have thinner, taller trunks and open crowns with sky gaps (fewer leaf clumps).
+- At crisp midday light the tree shadows on the grass and path are dappled: small bright gaps punched into the crown shadows.
+- Only the park changed; street dusk, street night and the studio are bit-identical.
+- Open: path is still straight (references show a curve); shadows and dapples are not on the map and 3D views.
+
+![Park, sun behind the subject](screenshots/v610_park_backlit.png)
+![Park overcast](screenshots/v610_park_overcast.png)
+
+## Prototype v6.9 – Park colours from reference photos
+
+Reference photos were viewed on Unsplash (not stored): a sunny paved path under a blue sky, and a paved path under a cloudy sky.
+
+- **Midday:** deeper blue sky, grey paved path (was pinkish tan), yellower-green grass.
+- **Overcast:** bright grey-white sky near the horizon, dark grey path, richer green grass, less desaturation (0.75, was 0.5). This also applies to street overcast.
+- Street dusk, street night and the studio are unchanged (bit-identical camera screen).
+- Open: the park still has a grey office-block backdrop where the references show a tree line; trunks are thicker and crowns denser than in the photos.
+
+![Park midday](screenshots/v69_park_midday.png)
+![Park overcast](screenshots/v69_park_overcast.png)
+
+## Prototype v6.8 – Real lighting in the park
+
+- The park now uses a real light direction. The sun azimuth (drag the sun) and a per-condition sun height (midday 55°, dusk 10°, night 40°, overcast sky-lit) shade trees, bushes, lamps, benches and buildings: lit side bright, shade side dark, sky light from above.
+- **Cast shadows** fall on the ground and path from trees, bushes, lamps, bench and the rider. They are long and soft at dusk, short and crisp at midday, and point toward the camera when you drag the sun behind the subject.
+- **Overcast** is no longer a recoloured midday: soft sky with cloud mottling, almost no directional shading, only faint soft contact shadows.
+- Only the park changed. The street (all conditions) and the studio stay bit-identical on the camera screen; the park midday and overcast pictures changed on purpose. Shadows are not yet drawn on the map and 3D views.
+- Open: overcast could use an even flatter sky; the rider and model are still lit flat; street and studio do not use the new lighting yet.
+
+![Park midday, sun behind the subject](screenshots/v68_park_backlit.png)
+![Park overcast](screenshots/v68_park_overcast_lit.png)
+
+## Prototype v6.7 – Scenes split into place and time/weather
+
+First step of the scenes workshop (branch `feature/scenes-workshop`).
+
+- The scene is now a **place** (Park, Street, Studio) plus a **time/weather** (Midday, Overcast, Dusk, Night; the studio has only its lamp). Two chip rows replace the five scene chips; the second row hides for the studio.
+- Scenes are data: `CONDS` (light, sky, haze, exposure start) and `PLACES` (subject, ground and path per condition, objects). The scattered `sc.id===…` checks in `build()`, `drawAbove()` and the drawers are replaced by flags (`clouds`, `stars`, `hills`, `grass`, `lamps`). `__sim.setScene(place,cond)` replaces `S.scene`.
+- Four new combinations appear for free: park at dusk and at night, street at midday and in overcast (first drafts with simple colours; lamps on only at dusk and night, windows unlit and no neon by day).
+- The five old scenes are unchanged: the camera screen canvas is bit-identical in all five. Tools in `tools/` now pick scenes with `setScene`.
+
+![Street, overcast, with the new place and time rows](screenshots/v67_places_conditions.png)
 
 ## Prototype v6.6 – Send feedback
 
