@@ -2,6 +2,31 @@
 
 Newest first. The original log with all screenshots lives in Claude.ai (link in the README); this is the copy for the repository. Prototype entries are for `index.html`; wireframe entries are for `docs/wireframe/`.
 
+## Wireframe v7 – Landing page
+
+Started with the ux-design-loop skill. Wireframe: `docs/wireframe/landing.html` (data in `landing.data.json`, generator `generate_landing_v7.py`). Not built yet.
+
+Decided by the owner (intake): a **separate page** that opens first and leads into the Sandbox, written for **learners and curious beginners**, with **desktop and phone** layouts.
+
+First draft, all blocks undecided: top bar, hero (what it is, one button, a picture), "Try it in 30 seconds" (three steps), what you will understand, how it works, three ways to look at the scene, closing call to action, footer. Parked ideas: live mini demo, scene teasers, a block for teachers.
+
+![Landing page wireframe, desktop tab](screenshots/wf7_landing.png)
+
+## Prototype v6.5 – Placeholder controls look inactive
+
+- The five controls that do nothing yet (Sandbox, Level, Camera, Photo and the menu) now look inactive: flat grey, dashed border, no hover change, "not allowed" cursor, `aria-disabled` and a tooltip "Comes in a later version" (also in Czech). Clicking one still shows that message as a toast.
+- Text keeps 5:1 contrast, so it stays readable. Working controls are unchanged.
+
+![Header with inactive placeholder controls](screenshots/v65_inactive.png)
+
+## Prototype v6.4 – Balance scale and Explain stacked vertically
+
+- The balance scale and the Explain panel are stacked vertically again, the scale on top. The Explain panel takes the remaining height (about 290 px on a 1000 px high screen).
+- On short screens (under 900 px high, like 1180 by 820) they stay side by side, because stacked the Explain panel would shrink to one line.
+- The "What changed" header no longer wraps into three lines when the panel is narrow.
+
+![Stacked layout on a tall screen](screenshots/v64_vertical.png)
+
 ## Prototype v6.6 – Send feedback
 
 - The ☰ menu chip now opens a small menu with **Send feedback** (also key **F**). It opens the feedback panel from web-kit's `feedback-kit` 2.2.0 (copied to `vendor/feedback-kit/`): a picture of the page to draw on, then a pre-filled GitHub issue in `bremondr/photo-sim` with the label `feedback`.
