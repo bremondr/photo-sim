@@ -482,6 +482,27 @@ function blurD(a,b,W,H,ch,D,zero){
  const w1=rad(.72*D),w2=rad(.45*D);
  boxH(a,b,W,H,ch,w1,zero);boxV(b,a,W,H,ch,w1,zero);boxH(a,b,W,H,ch,w2,zero);boxV(b,a,W,H,ch,w2,zero);return a}
 
+const SHADOW_CASTER=o=>{switch(o.t){
+   case 'tree':{const a=[];for(let i=0;i<=4;i++)a.push([0,0,o.h*.64*i/4,.12,.12]);a.push([0,0,o.h*.72,o.r*.95,o.r*.95],[-o.r*.35,0,o.h*.78,o.r*.6,o.r*.6],[o.r*.35,0,o.h*.66,o.r*.6,o.r*.6]);return a}
+   case 'bush':return [[0,0,o.h*.5,o.w*.45,o.w*.3]];
+   case 'lamp':return [0,1,2,3,4].map(i=>[0,0,o.h*i/4,.07,.07]).concat([[.74,0,o.h,.22,.12]]);
+   case 'bench':return [[0,0,.5,.85,.25]];
+   case 'cyclist':return [[-.5,0,.34,.36,.1],[.5,0,.34,.36,.1],[-.1,0,1.1,.3,.12],[.3,0,1.55,.13,.1]];
+   case 'model':return [[0,0,.5,.2,.1],[0,0,1.1,.3,.12],[0,0,1.7,.12,.1]];
+   default:return null}};
+function shadowCasters(objs,subj){const cs=[];for(const o of [...objs,subj]){if(o.t==='building'||dep(o.x,o.z)<1)continue;const c=SHADOW_CASTER(o);if(c)cs.push([o,c])}return cs}
+/* ground shadow outlines in world coordinates (shared by the photo, map and 3D view); sf scales the feathering */
+function shadowPolys(sc,cs,sf){const yaw=camYaw(),cyw=Math.cos(yaw),syw=Math.sin(yaw),LX=[cyw,-syw],LZ=[syw,cyw],sa=S.sunAz*Math.PI/180,dX=-Math.sin(sa),dZ=Math.cos(sa),cot=sc.elev>=89?0:Math.min(30,1/Math.tan(sc.elev*Math.PI/180)),out=[];
+ for(const [o,c] of cs)for(const [dx,dz,h,rx,rz] of c){const ox=o.x+dx*LX[0]+dz*LZ[0]+dX*h*cot,oz=o.z+dx*LX[1]+dz*LZ[1]+dZ*h*cot,pts=[];
+  for(let k=0;k<20;k++){const t=k/20*6.2832,lx=Math.cos(t)*rx*sf,lz=Math.sin(t)*rz*sf;pts.push([ox+lx*LX[0]+lz*LZ[0],oz+lx*LX[1]+lz*LZ[1]])}out.push(pts)}
+ return out}
+/* feathered shadows on a flat view; toPt maps world (X,Z) to view pixels or null */
+function paintShadows(g,W,H,toPt,objs,subj){const sc=SC();if(!sc.shade)return;const cs=shadowCasters(objs,subj);if(!cs.length)return;
+ const N=3,sl=mk('shv',W,H),sg=sl.getContext('2d');
+ for(let pass=0;pass<N;pass++){sg.setTransform(1,0,0,1,0,0);sg.clearRect(0,0,W,H);sg.fillStyle='rgb(10,16,34)';
+  for(const poly of shadowPolys(sc,cs,1+sc.soft*(pass/(N-1)-.35))){const q=poly.map(v=>toPt(v[0],v[1]));if(q.some(v=>!v))continue;sg.beginPath();q.forEach((v,i)=>i?sg.lineTo(v[0],v[1]):sg.moveTo(v[0],v[1]));sg.closePath();sg.fill()}
+  g.globalAlpha=(.12+.5*sc.ds)/N*1.4;g.drawImage(sl,0,0,W,H);g.globalAlpha=1}}
+
 function build(low){
  const W=low?360:720,H=low?240:480,n=W*H;
  const sc=SC(),f=S.f,fpx=W*f/36,cx=W/2,cy=H/2,camH=1.5,cam=S.cam;
@@ -532,21 +553,11 @@ function build(low){
  /* cast shadows on the ground (shaded places): union of discs per object, feathered by the light's softness */
  if(sc.shade){const projG=(X,Z)=>{const q=rot(X,Z);if(q[1]<.4)return null;return[cx+fpx*q[0]/q[1],cy+fpx*camH/q[1]]};
   const sa=S.sunAz*Math.PI/180,dX=-Math.sin(sa),dZ=Math.cos(sa),cot=sc.elev>=89?0:Math.min(30,1/Math.tan(eRad)),LX=[cyw,-syw],LZ=[syw,cyw];
-  const caster=o=>{switch(o.t){
-   case 'tree':{const a=[];for(let i=0;i<=4;i++)a.push([0,0,o.h*.64*i/4,.12,.12]);a.push([0,0,o.h*.72,o.r*.95,o.r*.95],[-o.r*.35,0,o.h*.78,o.r*.6,o.r*.6],[o.r*.35,0,o.h*.66,o.r*.6,o.r*.6]);return a}
-   case 'bush':return [[0,0,o.h*.5,o.w*.45,o.w*.3]];
-   case 'lamp':return [0,1,2,3,4].map(i=>[0,0,o.h*i/4,.07,.07]).concat([[.74,0,o.h,.22,.12]]);
-   case 'bench':return [[0,0,.5,.85,.25]];
-   case 'cyclist':return [[-.5,0,.34,.36,.1],[.5,0,.34,.36,.1],[-.1,0,1.1,.3,.12],[.3,0,1.55,.13,.1]];
-   case 'model':return [[0,0,.5,.2,.1],[0,0,1.1,.3,.12],[0,0,1.7,.12,.1]];
-   default:return null}};
-  const cs=[];for(const o of [...objs,subj]){if(o.t==='building'||dObj(o)<1)continue;const c=caster(o);if(c)cs.push([o,c])}
+  const cs=shadowCasters(objs,subj);
   const SHN=4,sl=mk('sh',W,H),sg=sl.getContext('2d');
   for(let pass=0;pass<SHN;pass++){const sf=1+sc.soft*(pass/(SHN-1)-.35);
    sg.setTransform(1,0,0,1,0,0);sg.clearRect(0,0,W,H);sg.fillStyle='rgb(10,16,34)';
-   for(const [o,c] of cs)for(const [dx,dz,h,rx,rz] of c){
-    const ox=o.x+dx*LX[0]+dz*LZ[0]+dX*h*cot,oz=o.z+dx*LX[1]+dz*LZ[1]+dZ*h*cot;
-    sg.beginPath();let ok=true;for(let k=0;k<20;k++){const t=k/20*6.2832,lx=Math.cos(t)*rx*sf,lz=Math.sin(t)*rz*sf;const q=projG(ox+lx*LX[0]+lz*LZ[0],oz+lx*LX[1]+lz*LZ[1]);if(!q){ok=false;break}k?sg.lineTo(q[0],q[1]):sg.moveTo(q[0],q[1])}
+   for(const poly of shadowPolys(sc,cs,sf)){let ok=true;sg.beginPath();for(let k=0;k<20;k++){const q=projG(poly[k][0],poly[k][1]);if(!q){ok=false;break}k?sg.lineTo(q[0],q[1]):sg.moveTo(q[0],q[1])}
     if(ok){sg.closePath();sg.fill()}}
    if(sc.soft<.5){sg.globalCompositeOperation='destination-out';
     for(const [o,c] of cs){if(o.t!=='tree')continue;const dr=rng(o.seed+300),cr=c[c.length-3];
@@ -692,6 +703,7 @@ function drawTop(g){
  g.setLineDash([]);g.strokeStyle='rgba(20,80,50,.9)';g.lineWidth=2;g.beginPath();g.moveTo(-tn*(fz-tip)*s,L2(fz));g.lineTo(tn*(fz-tip)*s,L2(fz));g.stroke();
  g.restore();g.restore();
  {const mid=isFinite(dl.far)?(zn+zf)/2:zn+2,w=loc2w(tn*mid+1.2,mid);g.fillStyle='rgba(20,90,55,.95)';g.font='600 12px system-ui';g.fillText(`${T('inFocus')} ${fmtM(dl.near)}–${fmtM(dl.far)} m`,TX(w[0]),TZ(w[1]))}
+ paintShadows(g,SW,SH,(X,Z)=>[TX(X),TZ(Z)],sceneObjs(sc),{t:subjT(),x:S.subj.x,z:S.subj.z});
  /* objects */
  for(const o of sceneObjs(sc)){const y=TZ(o.z);if(y<-30||y>SH+30)continue;const x=TX(o.x);
   if(o.t==='tree'){g.fillStyle='rgba(50,120,60,.85)';g.beginPath();g.arc(x,y,o.r*s*.8,0,6.3);g.fill();g.fillStyle='#4a3a2a';g.beginPath();g.arc(x,y,3,0,6.3);g.fill()}
@@ -742,6 +754,7 @@ function drawAbove(g,mode){
  g.strokeStyle='rgba(255,255,255,.07)';g.lineWidth=1;
  for(let z=-6;z<=66;z+=3){const a=P3(cam.x-40,0,z),b=P3(cam.x+40,0,z);if(a&&b){g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()}}
  for(let x=-24;x<=24;x+=3){const a=P3(x,0,cam.z-3),b=P3(x,0,cam.z+70);if(a&&b){g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()}}
+ paintShadows(g,SW,SH,(X,Z)=>P3(X,0,Z),sceneObjs(sc),{t:subjT(),x:S.subj.x,z:S.subj.z});
  const f=S.f,al=Math.atan(18/f),dl=dofLimits();
  const ground=(pts,fill,stroke,dash)=>{const q=pts.map(p=>P3(p[0],0,p[1]));if(q.some(v=>!v))return;g.beginPath();g.moveTo(q[0][0],q[0][1]);q.slice(1).forEach(v=>g.lineTo(v[0],v[1]));g.closePath();if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.setLineDash(dash||[]);g.strokeStyle=stroke;g.lineWidth=1.5;g.stroke();g.setLineDash([])}};
  const W3=(lx,lz)=>loc2w(lx,lz);

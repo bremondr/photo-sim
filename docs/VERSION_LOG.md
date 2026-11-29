@@ -36,6 +36,15 @@ Phone tab adjusted to match: the same keep and drop decisions, a new live mini d
 
 ![Landing page wireframe, phone tab](screenshots/wf71_phone.png)
 
+## Prototype v6.12 – Shadows on the map and 3D views
+
+- The park's cast shadows are now also drawn on the map and in the two 3D views, from the same shared geometry as the photo (`shadowCasters`, `shadowPolys`, `paintShadows`), so dragging the sun moves them in all three places. Overcast shows soft blobs under objects, dusk long soft shadows.
+- The photo is bit-identical to v6.11 in all five old scenes (refactor only there). Street and studio have no shadows yet.
+- Dappled gaps are only in the photo.
+
+![Map with shadows](screenshots/v612_shadow_map.png)
+![3D view with shadows](screenshots/v612_shadow_3d.png)
+
 ## Prototype v6.11 – Curved park path
 
 - The park path is straight for the first 10 m, then bends right (`pathX(sc,z)`, shared helper). It is drawn the same way in the photo, the map and the 3D views; the grass blades, the tree line and one tree (moved from x=5 to x=10.5) keep clear of it.
