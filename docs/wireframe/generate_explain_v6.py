@@ -10,6 +10,13 @@ def tagline(t): return '<span style="position:absolute;left:6px;top:5px;font:600
 def card(sentence, chips):
     return ('<div class="card" style="font-size:13px;line-height:1.35">%s</div><div class="row">%s</div>' %
             (sentence, ''.join('<span class="chip">%s</span>'%c for c in chips)))
+import os
+SH='<span class="btnlike" style="background:#c8403a;border-color:#fff;color:#fff;flex:none">● Shutter</span>'
+W3='<span class="card" style="color:#222">f/2.8</span><span class="card" style="color:#222">1/30</span><span class="card" style="color:#222">ISO 100</span>'
+ZR='<span class="card" style="flex:1;color:#222;text-align:center">zoom ring · 24 ─ 70 ─ 200</span>'
+VAR=os.environ.get('SHUTTER','A')
+CONTROLS=('<div class="row" style="align-items:center;justify-content:space-between">'+W3+(SH if VAR=='A' else '')+'</div>'
+          '<div class="row" style="align-items:center">'+ZR+(SH if VAR=='B' else '')+'</div>')
 def blk(id,title,tag,phase,desc,q,html,g): return dict(id=id,title=title,tag=tag,phase=phase,desc=desc,q=q,html=html,g=g)
 
 blur_hl='<div style="position:absolute;left:36%;top:34%;width:34%;height:46%;border:2px dashed #ff9a1f;border-radius:4px"></div><span style="position:absolute;left:36%;top:22%;background:#ff9a1f;color:#111;font:600 10px monospace;padding:0 4px;border-radius:2px">blur ≈ 17 cm → 22 px</span>'
@@ -26,9 +33,9 @@ sb=[
      '<div class="ph" style="min-height:300px">scene stage · top / above / camera height</div>',[10,70,760,740]),
  blk('sx_camera','Camera screen, controls and shutter','Changed','p0',
      'The shutter button is part of the camera, next to the wheels and zoom ring. Pressing it takes a shot and the screen freezes on it. Pressing Show in the Explain panel marks the affected area on it: motion blur extent, clipped highlights, noise loupe or the in-focus band. Any setting change unfreezes the screen and clears the highlight.',
-     'Does the frozen shot need a visible badge (SHOT 2), and where exactly does the shutter sit: right of the wheels, or on the zoom ring row?',
+     'Does the frozen shot need a visible badge (SHOT 2)? (Shutter placement settled: right of the wheels, same row.)',
      '<div style="flex:1;display:flex;flex-direction:column;gap:6px;background:#242424;border-radius:14px;padding:8px">'+lcd(blur_hl+tagline('f/2.8 · 1/30 · ISO 100')+'<span style="position:absolute;right:6px;top:5px;font:600 10px monospace;color:#111;background:#fff;padding:0 4px;border-radius:2px">SHOT 2 · frozen</span>','',200)+
-     '<div class="row" style="color:#bbb;justify-content:space-between;align-items:center"><span class="ts">wheels · zoom ring · WB</span><span class="btnlike" style="background:#c8403a;border-color:#fff;color:#fff">● Shutter</span></div></div>',[780,70,390,330]),
+     ''+CONTROLS+'</div>',[780,70,390,330]),
  blk('sx_scale','Exposure balance scale','Existing','p0','Unchanged.','',
      '<div class="row"><span class="card">scene EV 12</span><span class="ts">▲ balance</span><span class="card">camera EV 9.0</span></div>',[780,410,390,90]),
  blk('sx_explain','Explain panel','New','p0',
@@ -92,5 +99,5 @@ data=dict(title='Photo Sim – Sandbox: Explain the why',
   lang='en',stage=dict(w=1180,h=820,grid=10,park=900),storage=dict(doc='wireframe/main'),
   phases=[dict(id='p0',label='P0 this round',milestone='Prototype v6',color='c7'),dict(id='p1',label='P1 next',milestone='',color='c2'),dict(id='p2',label='P2 later',milestone='',color='c5')],
   tabs=tabs)
-json.dump(data,open(__import__('os').path.join(__import__('os').path.dirname(__file__),'explain.data.json'),'w'),ensure_ascii=False,indent=1)
+json.dump(data,open(os.environ.get('OUT',os.path.join(os.path.dirname(os.path.abspath(__file__)),'explain.data.json')),'w'),ensure_ascii=False,indent=1)
 print(sum(len(t['blocks']) for t in tabs),'blocks')

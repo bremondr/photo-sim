@@ -12,6 +12,8 @@ Decided by the owner:
 - Top bar, scene stage and balance scale stay as they are.
 - Left out of the sentence: formula on tap and fix-it button (parked, undecided, P1).
 
+Shutter placement: tried right of the wheels (same row) and at the end of the zoom ring row; the first is cleaner and was kept (owner: "use whichever looks cleaner").
+
 Still open: whether the first shot is compared with the scene default or with nothing; whether the frozen shot needs a visible badge; the Examples and Sentences tabs are not reviewed yet.
 
 ![Explain wireframe, Sandbox tab](screenshots/wf6_sandbox.png)
