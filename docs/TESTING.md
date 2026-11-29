@@ -1,6 +1,6 @@
 # Testing with a user
 
-Give the tester the Pages link (or the `index.html` file). No instructions beyond "play with it"; watch where they hesitate. Ask afterwards:
+Give the tester the Pages link (the `index.html` file alone no longer works for feedback: it needs `vendor/feedback-kit/` next to it and http, so use the link). No instructions beyond "play with it"; watch where they hesitate. Ask afterwards:
 
 1. What did you think the app was for after 30 seconds?
 2. Change the aperture. What happened to the picture? Why?
@@ -13,3 +13,5 @@ Give the tester the Pages link (or the `index.html` file). No instructions beyon
 9. Press the red shutter button after changing something. What did the panel below the balance scale tell you? Was it clear why the picture changed? Did you find 'Show on picture', and did the marks help?
 
 Record device and browser, and whether touch or mouse was used. Note anything that felt slow (the picture re-renders at low quality while dragging).
+
+Testers can also send feedback from inside the app: ☰ menu, Send feedback (or key F). It opens a pre-filled GitHub issue in `bremondr/photo-sim` (needs a GitHub account and the `feedback` label in the repo).
