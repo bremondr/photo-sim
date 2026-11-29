@@ -2,6 +2,16 @@
 
 Newest first. The original log with all screenshots lives in Claude.ai (link in the README); this is the copy for the repository. Prototype entries are for `index.html`; wireframe entries are for `docs/wireframe/`.
 
+## Prototype v6.16 – Street buildings: detail and shadows
+
+- Street buildings are no longer flat blocks: shaded in bands (darker near the street), a cornice and sometimes a rooftop box, a **shop front** on the ground floor (glass bays, striped awning, one door), and upper floors with framed windows, lintel, sill and balconies on some floors. At dusk and night the shop windows glow warm (dimmer than the upper windows).
+- Buildings now **cast shadows** across the street (footprint 8 m deep, swept along the shadow direction, as a convex hull): long at dusk, shorter at midday, soft blobs under overcast. They appear in the photo, the map and the 3D views like the other shadows.
+- Only the street changed; park and studio are bit-identical on the camera screen. Code is in `js/render/paint.js` and `js/render/shadows.js`.
+- Open: the 3D and map views still draw buildings as plain boxes; the park dusk sky; no rim light on the subject.
+
+![Street at midday with detailed facades](screenshots/v616_street_facades.png)
+![Street at dusk](screenshots/v616_street_dusk.png)
+
 ## Refactor – split into files (branch `refactor/split-files`)
 
 Owner's decisions: ES modules (the app is then opened over http, not from disk), the proposed file tree, and non-overlapping parts first. While this step was being done the scenes workshop and the landing demo fix landed on `main`; `main` was merged into the branch and the CSS split redone on top of it, so everything below is measured against the new `main` (places and conditions, `PLACES`/`CONDS`/`setScene`). Behaviour and look do not change.
