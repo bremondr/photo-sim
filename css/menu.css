@@ -1,0 +1,8 @@
+/* Menu popover and feedback-kit variables */
+/* feedback menu (feedback-kit lives in vendor/feedback-kit/) */
+#menuPop{position:fixed;top:52px;right:12px;z-index:30;background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px;display:none;box-shadow:0 8px 24px rgba(0,0,0,.16);min-width:190px}
+#menuPop.open{display:block}
+#menuPop button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:14px;border:0;background:none;border-radius:8px;padding:10px 12px;min-height:44px;font:inherit;cursor:pointer;text-align:left}
+#menuPop button:hover,#menuPop button:focus-visible{background:#f1efe9;outline:none}
+#menuPop kbd{font:600 11px ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:#6c6c72}
+:root{--fk-z:50;--fk-accent:#d9822b}

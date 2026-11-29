@@ -3,7 +3,7 @@ Run from repo root: python3 tools/landing.py  (screenshots go to shots/)"""
 import sys
 from playwright.sync_api import sync_playwright
 import _pw
-URL = _pw.ROOT.joinpath('landing.html').as_uri()
+URL = _pw.url('index.html')
 bad = []
 def chk(c, m):
     print(('ok   ' if c else 'FAIL ') + m)
@@ -17,7 +17,7 @@ with sync_playwright() as p:
         chk(not errs, f'{name}: no page errors {errs}')
         chk(pg.evaluate('document.documentElement.scrollWidth<=innerWidth'), f'{name}: no horizontal overflow')
         hrefs = pg.eval_on_selector_all('a.btn[data-i=open]', 'e=>e.map(x=>x.getAttribute("href"))')
-        chk(len(hrefs) == 2 and all(h == 'index.html' for h in hrefs), f'{name}: open buttons -> index.html')
+        chk(len(hrefs) == 2 and all(h == 'app.html' for h in hrefs), f'{name}: open buttons -> app.html')
         sig = lambda: pg.evaluate("(()=>{const c=document.getElementById('demoCv');const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let a=0;for(let i=0;i<d.length;i+=97)a=(a*31+d[i])|0;return a})()")
         s0 = sig(); chk(s0 != 0, f'{name}: demo canvas drawn')
         pg.fill('#shIn', '15'); pg.wait_for_timeout(300)

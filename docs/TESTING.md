@@ -1,6 +1,6 @@
 # Testing with a user
 
-Give the tester the Pages link (the `index.html` file alone no longer works for feedback: it needs `vendor/feedback-kit/` next to it and http, so use the link). No instructions beyond "play with it"; watch where they hesitate. Ask afterwards:
+Give the tester the Pages link (the app alone no longer works from a file: it needs `vendor/feedback-kit/` next to it and http, so use the link). No instructions beyond "play with it"; watch where they hesitate. Ask afterwards:
 
 1. What did you think the app was for after 30 seconds?
 2. Change the aperture. What happened to the picture? Why?

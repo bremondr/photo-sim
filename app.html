@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Photo Simulator — Sandbox prototype</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/stage.css">
+<link rel="stylesheet" href="css/camera.css">
+<link rel="stylesheet" href="css/panels.css">
+<link rel="stylesheet" href="css/responsive.css">
+<link rel="stylesheet" href="css/menu.css">
+<link rel="stylesheet" href="vendor/feedback-kit/feedback-kit.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <span class="logo">◉ Photo Sim</span>
+    <button class="chip" data-later data-i18n="mode">Sandbox ▾</button>
+    <button class="chip" data-later data-i18n="level">Level: Beginner ▾</button>
+    <button class="chip" id="camChip" data-later>Camera: Full frame · 24–200 mm ▾</button>
+    <span class="sp"></span>
+    <div class="seg" id="modeSeg"><button data-later>Photo</button><button class="on">3D</button></div>
+    <div class="seg" id="langSeg"><button class="on" data-l="en">EN</button><button data-l="cs">CS</button></div>
+    <button class="chip" id="menuBtn" aria-label="menu" aria-haspopup="true" aria-expanded="false">☰</button>
+  </header>
+  <main>
+    <section class="card" id="stage">
+      <canvas id="stageCv"></canvas>
+      <div class="ov" id="stageTop">
+      <div id="scenes"></div>
+      <div id="times"></div>
+      <div id="conds">
+        <button class="chip" id="shakeBtn"></button>
+        <button class="chip" id="moveBtn"></button>
+        <button class="chip" id="lightBtn"></button>
+      </div>
+      <div id="lightPop">
+        <h4 data-i18n="light">Light</h4>
+        <div class="row"><canvas id="compass" width="168" height="168"></canvas>
+          <div class="vals"><div id="azTxt"></div><div style="color:#6c6c72;font-size:11px" data-i18n="dragSun">drag the sun</div></div></div>
+        <label><span data-i18n="intensity">Intensity</span> <span class="vals" id="lvTxt"></span></label>
+        <input type="range" id="lightEV" min="-3" max="3" step="0.1" value="0">
+        <label><span data-i18n="colour">Colour</span> <span class="vals" id="lkTxt"></span></label>
+        <input type="range" id="lightK" min="2500" max="9000" step="100" value="5600">
+      </div>
+      </div>
+      <div class="ov" id="stageBot"><div id="info"></div><div class="seg" id="views"></div></div>
+    </section>
+    <aside>
+      <section class="card" id="cam">
+        <div class="camtop">
+        <div class="camL"><div class="lcdwrap">
+          <canvas id="lcd" width="720" height="480"></canvas>
+          <div id="readout"></div>
+          <canvas id="hl" width="720" height="480"></canvas><div id="shotBadge"></div>
+          <canvas id="hist" width="192" height="92"></canvas>
+          <div id="fbox"></div><div id="tapHint"></div>
+        </div>
+        <div id="meter"><span class="val" id="mval"></span>
+          <div class="ticks"></div><div class="nums"><span>−3</span><span>−2</span><span>−1</span><span>0</span><span>+1</span><span>+2</span><span>+3</span></div>
+          <div class="caret" id="caret"></div></div>
+        </div>
+        <div class="camR"><div class="dials">
+          <div class="dial w"><span class="hl" data-i18n="aperture">aperture</span><canvas class="wheel" id="kAp" tabindex="0" role="slider" aria-label="aperture"></canvas></div>
+          <div class="dial w"><span class="hl" data-i18n="shutter">shutter</span><canvas class="wheel" id="kSh" tabindex="0" role="slider" aria-label="shutter"></canvas></div>
+          <div class="dial w"><span class="hl">ISO</span><canvas class="wheel" id="kIso" tabindex="0" role="slider" aria-label="ISO"></canvas></div>
+          <div class="dfoot"><div class="dial"><div class="knob lock" id="kMode"><svg viewBox="0 0 66 66"><circle cx="33" cy="33" r="30" fill="#2d2e33" stroke="#4a4b52" stroke-width="2"/></svg><div class="v">M🔒</div></div><span data-i18n="manual">manual only</span></div><div class="dial"><button class="shutter" id="shutterBtn" type="button"><span></span></button><span data-i18n="shotLbl">shot</span></div></div>
+        </div>
+        <div class="wbrow"><span data-i18n="wb">White balance</span><input type="range" id="wb" min="2500" max="9000" step="100"><b id="wbTxt"></b></div>
+        </div>
+        </div>
+        <div class="ringrow"><small data-i18n="zoom">zoom ring</small><canvas id="ring" tabindex="0" role="slider" aria-label="zoom"></canvas><span id="fpill"></span></div>
+      </section>
+      <div class="lower">
+      <section class="card" id="scale">
+        <h3><span data-i18n="balance">Exposure balance</span> <small id="balHint" style="font-weight:400;color:#6c6c72"></small></h3>
+        <svg viewBox="0 0 360 116" aria-hidden="true">
+          <path d="M180 78 L164 106 L196 106 Z" fill="#8d8a82"/>
+          <g id="beam">
+            <rect x="40" y="75" width="280" height="6" rx="3" fill="#6f6c64"/>
+          </g>
+<g id="panL"><line x1="58" y1="78" x2="58" y2="64" stroke="#6f6c64" stroke-width="2"/><rect x="6" y="38" width="104" height="30" rx="6" fill="#fff" stroke="#bdb9ae"/><text x="58" y="51" text-anchor="middle" font-size="10" fill="#6c6c72" id="tL1"></text><text x="58" y="63" text-anchor="middle" font-size="12" font-weight="700" id="tL2"></text></g>
+            <g id="panR"><line x1="302" y1="78" x2="302" y2="64" stroke="#6f6c64" stroke-width="2"/><rect x="250" y="38" width="104" height="30" rx="6" fill="#fff" stroke="#bdb9ae"/><text x="302" y="51" text-anchor="middle" font-size="10" fill="#6c6c72" id="tR1"></text><text x="302" y="63" text-anchor="middle" font-size="12" font-weight="700" id="tR2"></text></g>
+          
+          <circle cx="180" cy="78" r="5" fill="#2b2a27"/>
+        </svg>
+        <div id="verdict"></div>
+      </section>
+      <section class="card" id="explain"><div class="exhead"><h3 data-i18n="exTitle">What changed</h3><small id="exStat"></small><button class="chip" id="exShow" type="button"></button></div><div id="exBody" aria-live="polite"></div><div id="exHint"></div></section>
+      </div>
+    </aside>
+  </main>
+</div>
+<div id="menuPop" role="menu"><button type="button" id="fbOpen" role="menuitem"><span data-i18n="fbMenu">Send feedback</span><kbd>F</kbd></button></div>
+<div id="toast"></div>
+
+<script>
+/* ES modules do not load from file://. Say so instead of showing a dead page (the i18n dictionary is itself a module, so this one note is bilingual here). */
+if(location.protocol==='file:')document.body.insertAdjacentHTML('afterbegin','<p id="fileNote" style="margin:24px;font:16px/1.4 system-ui">Photo Sim has to be opened from a web address, not as a file: run <code>python3 -m http.server</code> in this folder and open <code>http://localhost:8000</code>.<br>Photo Sim je potřeba otevřít z webové adresy, ne jako soubor: spusťte v této složce <code>python3 -m http.server</code> a otevřete <code>http://localhost:8000</code>.</p>');
+</script>
+<script type="module" src="js/init.js"></script>
+</body>
+</html>

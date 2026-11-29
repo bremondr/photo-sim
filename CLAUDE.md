@@ -6,39 +6,46 @@ You are taking over **Photo Sim**, a photography teaching simulator, from a Clau
 
 - Keep explanations brief and to the point.
 - When you need a decision from him, ask in interactive form (multiple-choice question), not as a long text question.
-- Focus is **the Sandbox**, plus the landing page that leads into it (`landing.html`). Lesson, Challenge, Phone portrait and progress features come later.
+- Focus is **the Sandbox**, plus the landing page (`index.html`, the entry page) that leads into it (`app.html`). Lesson, Challenge, Phone portrait and progress features come later.
 - Every time the prototype is reworked, save a screenshot of the new version with a short note of what changed into `docs/VERSION_LOG.md` (newest entry first, screenshots in `docs/screenshots/`).
 - Czech and English UI (EN / CS toggle). He writes in English to you.
 
 ## What exists
 
-`index.html` is the entire prototype: one file, about 1000 lines, canvas 2D, no dependencies, no network at runtime. Keep it that way unless the owner decides otherwise.
+The app is split into files (since `refactor/split-files`; the old rule "everything in one file" no longer applies, by the owner's decision). Canvas 2D, plain JavaScript as **ES modules**, no frameworks, no build step, no network at runtime. Because of the modules the app has to be served over http (`python3 -m http.server`, GitHub Pages); opened from disk, `index.html` shows a note saying so.
 
-Sections in the file, in order (search for the `/* ====` banners):
+`app.html` (the Sandbox) is markup only; the entry page of the site is the landing page `index.html`, which links to it. Styles are in `css/`, code in `js/`. Entry point `js/init.js` (start-up, `window.__sim` for tests). Each module imports what it needs; the import cycles between UI modules are fine because they are only used at call time. Top-level code that runs when a module loads (event listeners, look-up tables) must not use another module's bindings except `$` from `util.js` and `scv` from `stage/view.js`; anything else belongs in `init.js`.
 
-| Section | Contents |
+| File | Contents |
 |---|---|
-| i18n | `I = {en, cs}` dictionary, `T(key)` lookup |
-| lists | aperture, shutter, ISO value lists |
-| scenes | `PLACES` (park, street, studio) × `CONDS` (midday, overcast, dusk, night, lamp), merged by `mkScene` into `SC()`; `sceneObjs(sc)` object lists |
-| state | `S` (settings, camera and subject positions, focus, light), helpers `camYaw`, `subjT`, `subjV`, `focusDist` |
-| colour helpers | sRGB LUT, `kRGB(K)` blackbody approximation, seeded `rng` |
-| world renderer | `DR{}` object drawers (tree, bush, lamp, bench, building, backdrop, softbox, reflector, plant, stool, neon, bulb, cartail, model, cyclist), `build(low)` |
-| compose | per-pixel exposure, depth of field, motion blur, shake, white balance, noise, tone curve, histogram |
-| UI updates | readouts, meter, balance scale |
-| explain | `shoot()`, `explainItems()`, `renderExplain()`, `drawHl()`: shutter button, frozen shot, "what changed" panel, marks on the picture |
-| stage views | `drawTop`, `drawAbove(g, 'above'|'eye')`, `camera3()` |
-| interactions | dragging camera, subject and sun, tap-to-focus, chips and popovers |
-| wheel strips / zoom ring | the three horizontal strips (`makeWheel`: aperture, shutter, ISO) and the zoom ring |
-| init | start-up |
+| `js/util.js` | `$` (query selector), `clamp`, `lerp` |
+| `js/i18n.js` | `I = {en, cs}` dictionary, `T(key)` lookup |
+| `js/lists.js` | aperture, shutter, ISO value lists, `SENSOR` |
+| `js/scenes.js` | `PLACES` (park, street, studio) × `CONDS` (midday, overcast, dusk, night, lamp), merged by `mkScene` into `SC()`; `sceneObjs(sc)` object lists |
+| `js/state.js` | `S` (settings, camera and subject positions, focus, light), helpers `camYaw`, `subjT`, `subjV`, `focusDist`, `autoExpose`, `syncExp` |
+| `js/runtime.js` | `rt`: the few mutable values that more than one module writes (an import is read-only): `lang`, `CUR` (current scene), paint mode `GRD PM PG PZ PK HZ HC SUN`, render `cache`, `stageDirty` |
+| `js/colour.js` | sRGB LUT, `kRGB(K)` blackbody approximation, seeded `rng` |
+| `js/render/paint.js` | `DR{}` object drawers (tree, bush, lamp, bench, building, backdrop, softbox, reflector, plant, stool, neon, bulb, cartail, model, cyclist) and paint helpers |
+| `js/render/blur.js`, `shadows.js`, `build.js` | blur stack helpers, cast shadows, `build(low)` |
+| `js/compose.js` | per-pixel exposure, depth of field, motion blur, shake, white balance, noise, tone curve, histogram |
+| `js/ui.js` | readouts, meter, balance scale |
+| `js/explain.js` | `shoot()`, `explainItems()`, `renderExplain()`, `drawHl()`: shutter button, frozen shot, "what changed" panel, marks on the picture |
+| `js/stage/` | `view.js` (stage canvas, `drawStage`), `top.js` (`drawTop`), `above.js` (`drawAbove(g, 'above'|'eye')`), `camera3.js` (camera body) |
+| `js/loop.js` | render loop (`frame`, `invGeo`, `invComp`), `toast` |
+| `js/interactions.js`, `controls.js`, `compass.js` | dragging camera, subject and sun, tap-to-focus; chips, popovers, scene buttons; sun compass |
+| `js/wheels.js`, `js/ring.js` | the three horizontal strips (`makeWheel`: aperture, shutter, ISO), balance scale click; the zoom ring |
+| `js/feedback.js` | feedback menu and panel (loads `vendor/feedback-kit` on first use) |
+| `js/init.js` | start-up order |
+
+The files are an automatic split of the former single script, then formatted with Prettier (`.prettierrc.json`; run `npx prettier@3 --write "js/**/*.js"` after editing, a dev-time tool only, nothing is needed to run the app). The behaviour is unchanged; proof in `docs/VERSION_LOG.md`.
 
 ## Landing page
 
-`landing.html` (next to `index.html`; live at `https://bremondr.github.io/photo-sim/landing.html`) is a separate single file: static, no dependencies, no network, EN / CS switch, same `:root` colours and fonts as the app. Built from the wireframe `docs/wireframe/landing.html`. Both "Open the Sandbox" buttons link to `index.html`. It is not yet the first page opened at the root; moving it there means renaming the app file (to `sandbox.html`) and updating `tools/_pw.py`, the README and this file.
+`index.html` (the entry page; live at `https://bremondr.github.io/photo-sim/`; it was `landing.html` before the entry swap) is a separate single file: static, no dependencies, no network, EN / CS switch, same `:root` colours and fonts as the app. Built from the wireframe `docs/wireframe/landing.html`. Both "Open the Sandbox" buttons link to `index.html`. It is not yet the first page opened at the root; moving it there means renaming the app file (to `sandbox.html`) and updating `tools/_pw.py`, the README and this file.
 
 - Blocks built: top bar, hero with the live mini demo, "Try it in 30 seconds" (three steps with inline HTML/SVG UI mocks), "What you will understand", "How it works", footer. Dropped: closing call to action, three views. Parked: scene teasers, for teachers.
 - Text is in the `I` dictionary inside the page (`data-i` attributes); the **Czech text was written by Claude and still needs the owner's review**.
-- **Live mini demo:** park + cyclist, fixed camera, aperture and shutter sliders. Its renderer is a **copy** of `build()` / `compose()` from `index.html` (look for `P1 live demo`); changes to the app's renderer do not carry over, so port them by hand if they matter. Differences on purpose: 480×320, no scene switch, brightness auto-balanced (`S.lightEV` follows the exposure), and the background blur multiplied by `DEMO_BOKEH` (6) so the aperture is visible in a small picture.
+- **Live mini demo:** park + cyclist, fixed camera, aperture and shutter sliders. Its renderer is a **copy** of `build()` / `compose()` from the app (`js/render/`, `js/compose.js`) (look for `P1 live demo`); changes to the app's renderer do not carry over, so port them by hand if they matter. Differences on purpose: 480×320, no scene switch, brightness auto-balanced (`S.lightEV` follows the exposure), and the background blur multiplied by `DEMO_BOKEH` (6) so the aperture is visible in a small picture.
 - Layout rules learned the hard way: the text under the sliders has a fixed height and the hero is top-aligned, so nothing moves while sliders change; the shutter range (1/250 to 1/15) is chosen so every slider step visibly changes the picture.
 - `python3 tools/landing.py` checks desktop and phone (EN and CS): no page errors, no horizontal overflow, buttons point to the app, language switch, and with real pointer drags and a 4x slower CPU: the picture responds to both sliders, nothing shifts (layout shift below 0.001), and f/2 differs clearly from f/16. Run it after any change to `landing.html`.
 
@@ -76,6 +83,7 @@ The studio scene uses a standing **model** as subject (`subjT()` returns `'model
 
 ## Known gaps and ideas
 
+- Refactor follow-ups: `drawAbove` is one 330-line function; ground and path drawing is repeated in `build`, `drawTop` and `drawAbove`; `rt` could be grouped; `landing.html` still has its own renderer copy (owner: leave for now); a few strings are outside `I`.
 - Scene lighting: `SUN` (light direction in camera space, set in `build()`), `shadeF`/`sph` shade the drawers; cast shadows come from `shadowCasters`/`shadowPolys` and are drawn in the photo, the map and the 3D views (`paintShadows`). Light height and softness are per condition (`elev`, `soft`); `dim` darkens a look (park dusk and night). The park path is curved (`pathX`) in all three views. Park colours and layout follow Unsplash reference photos (viewed, not stored). Open: street buildings are flat blocks and cast no shadows; the park dusk sky is the orange street gradient; no rim light on the subject; dapples only in the photo.
 - Scenes were rebuilt from descriptions and from nine Unsplash reference photos viewed in a browser; the owner may supply better references. Procedural drawing only, no photos are bundled.
 - Free 3D rotation of the stage is parked (idea "Free 3D orbit"). The three fixed views are the decision for now.
@@ -87,7 +95,7 @@ The studio scene uses a standing **model** as subject (`subjT()` returns `'model
 
 ## Conventions
 
-- Keep the single-file architecture, plain JavaScript, no frameworks, no build step.
+- Plain JavaScript in ES modules, no frameworks, no build step. Keep files small (aim for under about 400 lines). A value that two modules must write goes on `rt` in `js/runtime.js`.
 - UI text goes through the `I` dictionary in both languages.
 - Touch first: every control must work by touch, mouse and keyboard where it makes sense.
 - Commit messages: short imperative summary. Add the screenshot and a log entry in the same commit as the change.
