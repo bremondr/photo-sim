@@ -125,7 +125,15 @@ canvas.wheel:focus-visible{box-shadow:0 0 0 2px var(--acc)}
 #toast.show{opacity:1;transform:translateX(-50%)}
 @media(max-width:700px){.camtop{flex-direction:column}.camR{flex:none}.lower{flex-direction:column;flex:none}#explain{min-height:160px}}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr);overflow:auto}#stage{height:62vh}aside{overflow:visible}.lower{flex:none}#explain{min-height:190px}}
+/* feedback menu (feedback-kit lives in vendor/feedback-kit/) */
+#menuPop{position:fixed;top:52px;right:12px;z-index:30;background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px;display:none;box-shadow:0 8px 24px rgba(0,0,0,.16);min-width:190px}
+#menuPop.open{display:block}
+#menuPop button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:14px;border:0;background:none;border-radius:8px;padding:10px 12px;min-height:44px;font:inherit;cursor:pointer;text-align:left}
+#menuPop button:hover,#menuPop button:focus-visible{background:#f1efe9;outline:none}
+#menuPop kbd{font:600 11px ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:#6c6c72}
+:root{--fk-z:50;--fk-accent:#d9822b}
 </style>
+<link rel="stylesheet" href="vendor/feedback-kit/feedback-kit.css">
 </head>
 <body>
 <div id="app">
@@ -137,7 +145,7 @@ canvas.wheel:focus-visible{box-shadow:0 0 0 2px var(--acc)}
     <span class="sp"></span>
     <div class="seg" id="modeSeg"><button data-later>Photo</button><button class="on">3D</button></div>
     <div class="seg" id="langSeg"><button class="on" data-l="en">EN</button><button data-l="cs">CS</button></div>
-    <button class="chip" data-later aria-label="menu">☰</button>
+    <button class="chip" id="menuBtn" aria-label="menu" aria-haspopup="true" aria-expanded="false">☰</button>
   </header>
   <main>
     <section class="card" id="stage">
@@ -206,6 +214,7 @@ canvas.wheel:focus-visible{box-shadow:0 0 0 2px var(--acc)}
     </aside>
   </main>
 </div>
+<div id="menuPop" role="menu"><button type="button" id="fbOpen" role="menuitem"><span data-i18n="fbMenu">Send feedback</span><kbd>F</kbd></button></div>
 <div id="toast"></div>
 
 <script>
@@ -222,7 +231,7 @@ const I={
   views:['From top','Above camera','At camera height'],balHint:'tap to balance',tapFocus:'tap = focus',handheld:'Handheld',tripod:'Tripod',moving:'Subject moving',still:'Subject still',
   scenes:['Park · midday','Park · overcast','Street · dusk','Studio · lamp','Night · city'],
   over:'Overexposed by {x} stops — highlights clip',under:'Underexposed by {x} stops — shadows sink',ok:'Balanced — well exposed',
-  sceneLight:'Scene light',camSet:'Camera setting',later:'Comes in a later version',inFocus:'In focus',fov:'field of view',
+  sceneLight:'Scene light',camSet:'Camera setting',later:'Comes in a later version',fbMenu:'Send feedback',fbSub:'Sandbox',fbFooter:'Sent with Send feedback in Photo Sim.',fbOffline:'Offline: draw and save the picture now, send the issue when you are online.',fbNoModule:'Feedback needs the web version (open the app from its web address, not as a file).',fbView:'View',fbScene:'Scene',fbCam:'Camera',fbSubj:'Subject',fbLight:'Light',inFocus:'In focus',fov:'field of view',
   cyclist:'cyclist · tap = focus',model:'model · tap = focus',sunLbl:'light · drag',lightBtn:'☀ Light',az:'Sun direction',front:'front light',side:'side light',back:'backlight',cc:'Camera',
   focusAt:'Focus ',balanced:'Exposure balanced',cantBalance:'Cannot fully balance — change the aperture',subjLbl:'subject',
   exTitle:'What changed',shotLbl:'shot',takeShot:'Take a shot',exEmpty:'Press the shutter to take a shot. This panel then explains what changed since the previous shot.',exNone:'Nothing changed since the last shot.',
@@ -243,7 +252,7 @@ const I={
   views:['Shora','Nad foťákem','Z výšky foťáku'],balHint:'klepni pro vyvážení',tapFocus:'klepnutí = zaostřit',handheld:'Z ruky',tripod:'Stativ',moving:'Objekt se pohybuje',still:'Objekt stojí',
   scenes:['Park · poledne','Park · zataženo','Ulice · soumrak','Studio · lampa','Noc · město'],
   over:'Přeexponováno o {x} EV — světla vypálená',under:'Podexponováno o {x} EV — stíny černají',ok:'Vyváženo — správná expozice',
-  sceneLight:'Světlo scény',camSet:'Nastavení foťáku',later:'Přijde v pozdější verzi',inFocus:'Ostře',fov:'zorný úhel',
+  sceneLight:'Světlo scény',camSet:'Nastavení foťáku',later:'Přijde v pozdější verzi',fbMenu:'Poslat zpětnou vazbu',fbSub:'Pískoviště',fbFooter:'Odesláno z Photo Sim (Poslat zpětnou vazbu).',fbOffline:'Offline: nakreslete a uložte obrázek, hlášení odešlete, až budete online.',fbNoModule:'Zpětná vazba potřebuje webovou verzi (otevřete aplikaci z webové adresy, ne jako soubor).',fbView:'Pohled',fbScene:'Scéna',fbCam:'Foťák',fbSubj:'Objekt',fbLight:'Světlo',inFocus:'Ostře',fov:'zorný úhel',
   cyclist:'cyklista · klepnutí = zaostřit',model:'modelka · klepnutí = zaostřit',sunLbl:'světlo · přetáhni',lightBtn:'☀ Světlo',az:'Směr slunce',front:'čelní světlo',side:'boční světlo',back:'protisvětlo',cc:'Foťák',
   focusAt:'Zaostřeno na ',balanced:'Expozice vyvážena',cantBalance:'Nejde plně vyvážit — změň clonu',subjLbl:'objekt',
   exTitle:'Co se změnilo',shotLbl:'snímek',takeShot:'Pořídit snímek',exEmpty:'Stiskni spoušť. Panel pak vysvětlí, co se změnilo od minulého snímku.',exNone:'Od minulého snímku se nic nezměnilo.',
@@ -978,7 +987,35 @@ window.addEventListener('resize',()=>{resizeStage();drawRing()});
 resizeStage();drawRing();drawCompass();
 build(false);compose();loopState.geo=false;loopState.full=false;loopState.comp=false;
 requestAnimationFrame(frame);
-window.__sim={shot,shoot,explainItems,S,SCENES,build,compose,invGeo,invComp,setFocal,buildChips,autoExpose,syncKnobs,syncExp,dofLimits,info,get cache(){return cache},drawRing};
+/* feedback: vendor/feedback-kit loaded on first use (ES modules need http, not file://). Context = settings and scene only, no personal data. */
+const FB_REPO='bremondr/photo-sim';
+const FE=k=>I.en[k]??k; // issue rows stay English for the developer
+function fbContext(){const sc=SC();const sh=S.t>=.3?S.t.toFixed(1)+' s':'1/'+Math.round(1/S.t);
+ const pos=(p)=>p.x.toFixed(1)+', '+p.z.toFixed(1)+' m';
+ const rows=[[FE('fbScene'),sc.id],[FE('fbCam'),`${S.f} mm · f/${S.N.toFixed(1)} · ${sh} · ISO ${S.iso} · WB ${S.wb} K · ${S.handheld?FE('handheld'):FE('tripod')}`],
+  [FE('fbSubj'),`${S.moving?FE('moving'):FE('still')} · ${FE('inFocus')} ${S.focus.mode==='subj'?'subj':S.focus.d.toFixed(1)+' m'}`],
+  [FE('fbLight'),`EV ${S.lightEV>=0?'+':''}${S.lightEV} · ${S.lightK} K · sun ${Math.round(S.sunAz)}°`],
+  [FE('fbView'),`${S.view} · cam ${pos(S.cam)} · subj ${pos(S.subj)} · level ${S.level}`]];
+ return {sc,rows}}
+let fbKit=null;
+async function openFeedback(){
+ $('#menuPop').classList.remove('open');$('#menuBtn').setAttribute('aria-expanded','false');
+ try{
+  if(!fbKit){const m=await import('./vendor/feedback-kit/kit.js');
+   fbKit=m.createFeedback({repo:FB_REPO,labels:['feedback'],language:lang,footer:T('fbFooter'),page:{area:'screen'},capture:'button',
+    describe:()=>{const c=fbContext();return{subtitle:T('fbSub')+' · '+c.sc.id,fileName:'feedback-photo-sim.png',
+     issue:{title:'Feedback: Photo Sim '+c.sc.id,sections:[],rows:c.rows}}}});
+   fbKit.lang=lang}
+  if(fbKit.lang!==lang){document.querySelectorAll('.fk').forEach(n=>n.remove());fbKit=null;return openFeedback()}
+  if(navigator.onLine===false)toast(T('fbOffline'));
+  fbKit.open();
+ }catch(e){fbKit=null;toast(T('fbNoModule'))}}
+$('#menuBtn').onclick=e=>{e.stopPropagation();const p=$('#menuPop'),o=p.classList.toggle('open');$('#menuBtn').setAttribute('aria-expanded',o);if(o)$('#fbOpen').focus()};
+$('#fbOpen').onclick=openFeedback;
+document.addEventListener('click',e=>{if(!e.target.closest('#menuPop'))$('#menuPop').classList.remove('open')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#menuPop').classList.remove('open');
+ else if((e.key==='f'||e.key==='F')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.target.closest('input,textarea,select,[contenteditable],.fk')&&!document.querySelector('.fk:not([hidden])')){e.preventDefault();openFeedback()}});
+window.__sim={openFeedback,shot,shoot,explainItems,S,SCENES,build,compose,invGeo,invComp,setFocal,buildChips,autoExpose,syncKnobs,syncExp,dofLimits,info,get cache(){return cache},drawRing};
 })();
 </script>
 </body>
