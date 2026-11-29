@@ -1,3 +1,4 @@
+import './interactions.js'; // registers the stage and camera-screen handlers (drag, tap to focus, zoom); nothing else imports it
 import { drawCompass } from './compass.js';
 import './interactions.js'; // registers the stage and camera-picture pointer listeners on load (nothing else imports it)
 import { compose, dofLimits, info } from './compose.js';
