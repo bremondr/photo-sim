@@ -28,8 +28,9 @@ header .card{display:flex;align-items:center;gap:8px;padding:8px 12px}
 section{padding:28px 0}
 h1{font-size:clamp(30px,5vw,48px);line-height:1.1;margin:0 0 14px;letter-spacing:-.5px}
 h2{font-size:clamp(22px,3vw,28px);margin:0 0 16px}
-.hero{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center;padding:28px 0 20px}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start;padding:28px 0 20px}
 .hero p{font-size:18px;margin:0 0 20px;max-width:34em}
+.hero>div:first-child{padding-top:clamp(0px,4vw,48px)}
 .cta{display:flex;gap:10px;flex-wrap:wrap}
 .shot{border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#303137;aspect-ratio:3/2}
 .shot svg{display:block;width:100%;height:100%}
@@ -39,9 +40,9 @@ h2{font-size:clamp(22px,3vw,28px);margin:0 0 16px}
 .osd{position:absolute;left:0;top:0;right:0;padding:4px 10px;background:rgba(0,0,0,.5);color:#fff;font:700 13px ui-monospace,Menlo,Consolas,monospace}
 .ctl{padding:12px 14px;display:flex;flex-direction:column;gap:8px}
 .ctl label{display:grid;grid-template-columns:76px 70px 1fr;align-items:center;gap:10px;font-weight:600}
-.ctl output{font:600 14px ui-monospace,Menlo,Consolas,monospace;text-align:right}
+.ctl output{font:600 14px ui-monospace,Menlo,Consolas,monospace;text-align:right;white-space:nowrap}
 .ctl input{width:100%;min-height:32px;accent-color:var(--acc)}
-.note{margin:0;font-size:14px;color:var(--mut);min-height:2.7em}
+.note{margin:0;font-size:14px;color:var(--mut);height:6.4em;overflow:hidden}
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0;padding:0;list-style:none}
 .steps li{padding:16px;display:flex;flex-direction:column;gap:8px}
 .num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font-weight:700;margin-right:8px}
@@ -71,6 +72,7 @@ footer .row{display:flex;gap:6px 16px;flex-wrap:wrap;justify-content:space-betwe
 footer nav{display:flex;gap:16px;flex-wrap:wrap}
 @media (max-width:820px){
   .hero{grid-template-columns:1fr;gap:20px}
+  .hero>div:first-child{padding-top:0}
   .steps,.topics{grid-template-columns:1fr}
   .topics{grid-template-columns:1fr 1fr}
   header .btn{padding:8px 12px;font-size:15px}
@@ -98,10 +100,10 @@ footer nav{display:flex;gap:16px;flex-wrap:wrap}
     <div class="cta"><a class="btn" href="index.html" data-i="open">Open the Sandbox</a><a class="btn sec" href="#how" data-i="howbtn">How it works ↓</a></div>
   </div>
   <div class="demo">
-    <div class="shot"><canvas id="demoCv" width="480" height="320" role="img" aria-label="Live demo: a cyclist in a park, photographed with the settings below"></canvas><div class="osd" id="osd" aria-hidden="true">f/2.8 · 1/4000 · ISO 100</div></div>
+    <div class="shot"><canvas id="demoCv" width="480" height="320" role="img" aria-label="Live demo: a cyclist in a park, photographed with the settings below"></canvas><div class="osd" id="osd" aria-hidden="true">f/2.8 · 1/250 · ISO 100</div></div>
     <div class="ctl card">
       <label><span data-i="dAp">Aperture</span><output id="apOut">f/2.8</output><input type="range" id="apIn" min="3" max="21" step="1" value="6" aria-describedby="note"></label>
-      <label><span data-i="dSh">Shutter</span><output id="shOut">1/4000</output><input type="range" id="shIn" min="15" max="36" step="1" value="36" aria-describedby="note"></label>
+      <label><span data-i="dSh">Shutter</span><output id="shOut">1/250</output><input type="range" id="shIn" min="12" max="24" step="1" value="24" aria-describedby="note"></label>
       <p class="note" id="note" aria-live="polite"></p>
     </div>
   </div>
@@ -203,7 +205,7 @@ function sceneObjs(sc){return [
    {t:'building',x:-14,z:75,w:34,h:15,col:[168,160,150],seed:11},{t:'building',x:18,z:85,w:26,h:19,col:[150,150,156],seed:12},
    {t:'bush',x:-.7,z:3.2,w:1.4,h:.95,seed:21,fl:1},{t:'bush',x:.95,z:4.6,w:1.2,h:.8,seed:22,fl:2}
 ];}
-const S={scene:0,f:70,N:2.8,t:1/4000,iso:100,wb:5600,cam:{x:0,z:0},subj:{x:0,z:9},focus:{mode:'subj',d:9},sunAz:32,lightEV:0,lightK:5600,handheld:false,moving:true};
+const S={scene:0,f:70,N:2.8,t:1/250,iso:100,wb:5600,cam:{x:0,z:0},subj:{x:0,z:9},focus:{mode:'subj',d:9},sunAz:32,lightEV:0,lightK:5600,handheld:false,moving:true};
 const SC=()=>SCENES[S.scene];
 const subjT=()=>SC().id==='studio'?'model':'cyclist';const subjV=()=>SC().id==='studio'?.7:5;
 const EVcam=()=>Math.log2(S.N*S.N/S.t)-Math.log2(S.iso/100);
@@ -410,7 +412,7 @@ cs:{bright:'Příliš světlé o %s EV. Přivřete clonu nebo zrychlete závěrk
 let dEV=0;
 function demoNote(){const d=DN[LANG],a=Math.abs(dEV),v=a.toFixed(1).replace('.',LANG==='cs'?',':'.');
  let t=d.ok;
- t+=S.N<=3.2?d.wide:S.N>=8?d.narrow:'';t+=S.t>=1/60?d.slow:S.t<=1/500?d.fast:'';
+ t+=S.N<=3.2?d.wide:S.N>=8?d.narrow:'';t+=S.t>=1/60?d.slow:S.t<=1/200?d.fast:'';
  document.getElementById('note').textContent=t}
 function demoUpdate(){S.N=APS[+apIn.value];S.t=SHS[+shIn.value];
  apOut.textContent='f/'+S.N;shOut.textContent=fmtSh(S.t);osd.textContent='f/'+S.N+' · '+fmtSh(S.t)+' · ISO 100';
