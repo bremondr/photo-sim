@@ -41,13 +41,13 @@ The files are an automatic split of the former single script, then formatted wit
 
 ## Landing page
 
-`index.html` (the entry page; live at `https://bremondr.github.io/photo-sim/`; it was `landing.html` before the entry swap) is a separate single file: static, no dependencies, no network, EN / CS switch, same `:root` colours and fonts as the app. Built from the wireframe `docs/wireframe/landing.html`. Both "Open the Sandbox" buttons link to `index.html`. It is not yet the first page opened at the root; moving it there means renaming the app file (to `sandbox.html`) and updating `tools/_pw.py`, the README and this file.
+`index.html` (the entry page; live at `https://bremondr.github.io/photo-sim/`; it was `landing.html` before the entry swap) is a separate single file: static, no dependencies, no network, EN / CS switch, same `:root` colours and fonts as the app. Built from the wireframe `docs/wireframe/landing.html`. Both "Open the Sandbox" buttons link to `app.html`; the page is the first thing opened at the root address.
 
 - Blocks built: top bar, hero with the live mini demo, "Try it in 30 seconds" (three steps with inline HTML/SVG UI mocks), "What you will understand", "How it works", footer. Dropped: closing call to action, three views. Parked: scene teasers, for teachers.
 - Text is in the `I` dictionary inside the page (`data-i` attributes); the **Czech text was written by Claude and still needs the owner's review**.
 - **Live mini demo:** park + cyclist, fixed camera, aperture and shutter sliders. Its renderer is a **copy** of `build()` / `compose()` from the app (`js/render/`, `js/compose.js`) (look for `P1 live demo`); changes to the app's renderer do not carry over, so port them by hand if they matter. Differences on purpose: 480×320, no scene switch, brightness auto-balanced (`S.lightEV` follows the exposure), and the background blur multiplied by `DEMO_BOKEH` (6) so the aperture is visible in a small picture.
 - Layout rules learned the hard way: the text under the sliders has a fixed height and the hero is top-aligned, so nothing moves while sliders change; the shutter range (1/250 to 1/15) is chosen so every slider step visibly changes the picture.
-- `python3 tools/landing.py` checks desktop and phone (EN and CS): no page errors, no horizontal overflow, buttons point to the app, language switch, and with real pointer drags and a 4x slower CPU: the picture responds to both sliders, nothing shifts (layout shift below 0.001), and f/2 differs clearly from f/16. Run it after any change to `landing.html`.
+- `python3 tools/landing.py` checks desktop and phone (EN and CS): no page errors, no horizontal overflow, buttons point to the app, language switch, and with real pointer drags and a 4x slower CPU: the picture responds to both sliders, nothing shifts (layout shift below 0.001), and f/2 differs clearly from f/16. Run it after any change to `index.html`.
 
 ## Physics model (keep consistent)
 
@@ -79,11 +79,11 @@ The studio scene uses a standing **model** as subject (`subjT()` returns `'model
 
 ## Testing
 
-`tools/` has Playwright scripts (`pip install playwright && playwright install chromium`). The page exposes `window.__sim` (state `S`, `SCENES`, `build`, `compose`, `invGeo`, `invComp`, `setFocal`, …) for tests. Run them from the repo root and look at the screenshots in `shots/` (git-ignored). `tools/landing.py` checks the landing page (see Landing page). `tools/explain.py` exercises the shutter and Explain panel. `tools/_pw.py` holds paths and browser launch (set `PHOTO_SIM_CHROMIUM` for a custom browser, `PHOTO_SIM_SHOTS` for the output folder). To prove a refactor changed nothing: `tools/run_all.sh before`, edit, `tools/run_all.sh after`, then `python3 tools/compare.py before after` (output is deterministic, so any difference is real).
+`tools/` has Playwright scripts (`pip install playwright && playwright install chromium`). The page exposes `window.__sim` (state `S`, `SCENES`, `build`, `compose`, `invGeo`, `invComp`, `setFocal`, …) for tests. Run them from the repo root and look at the screenshots in `shots/` (git-ignored). `tools/landing.py` checks the landing page (see Landing page). `tools/explain.py` exercises the shutter and Explain panel. `tools/_pw.py` holds paths and browser launch (set `PHOTO_SIM_CHROMIUM` for a custom browser, `PHOTO_SIM_SHOTS` for the output folder). To prove a change broke nothing: `tools/check.sh save <dir>` on the untouched code, edit, `tools/check.sh compare <dir>` (about 4 minutes; prints ALL CHECKS PASSED or CHECKS FAILED). It runs: `tools/reach.py` (every `js/` file is reachable from `js/init.js`: a module nothing imports never runs, its listeners are silently dead), `tools/listeners.py` (the page registers exactly the listeners in `tools/listeners.expected.json`; regenerate with `--out` when you add one on purpose), `tools/behaviour.py` (every control driven with real mouse and keyboard input must change what it should; also `--root DIR --page NAME` to run it on an older checkout), canvas hashes, computed styles of every element, screenshots, and the explain, feedback and landing scripts. Pixel and style checks never click, so they cannot catch unwired code: the behaviour and listener checks do.
 
 ## Known gaps and ideas
 
-- Refactor follow-ups: `drawAbove` is one 330-line function; ground and path drawing is repeated in `build`, `drawTop` and `drawAbove`; `rt` could be grouped; `landing.html` still has its own renderer copy (owner: leave for now); a few strings are outside `I`.
+- Refactor follow-ups: `drawAbove` is one 330-line function; ground and path drawing is repeated in `build`, `drawTop` and `drawAbove`; `rt` could be grouped; the landing page still has its own renderer copy (owner: leave for now); a few strings are outside `I`.
 - Scene lighting: `SUN` (light direction in camera space, set in `build()`), `shadeF`/`sph` shade the drawers; cast shadows come from `shadowCasters`/`shadowPolys` and are drawn in the photo, the map and the 3D views (`paintShadows`). Light height and softness are per condition (`elev`, `soft`); `dim` darkens a look (park dusk and night). The park path is curved (`pathX`) in all three views. Park colours and layout follow Unsplash reference photos (viewed, not stored). Street buildings have shop fronts, framed windows, balconies and cast shadows (`buildingShadow` in `js/render/shadows.js`). Open: the park dusk sky is the orange street gradient; no rim light on the subject; dapples only in the photo.
 - Scenes were rebuilt from descriptions and from nine Unsplash reference photos viewed in a browser; the owner may supply better references. Procedural drawing only, no photos are bundled.
 - Free 3D rotation of the stage is parked (idea "Free 3D orbit"). The three fixed views are the decision for now.
@@ -95,6 +95,7 @@ The studio scene uses a standing **model** as subject (`subjT()` returns `'model
 
 ## Conventions
 
+- A new file in `js/` must be imported from `js/init.js` (directly or through another module) or it never runs; `tools/reach.py` fails otherwise.
 - Plain JavaScript in ES modules, no frameworks, no build step. Keep files small (aim for under about 400 lines). A value that two modules must write goes on `rt` in `js/runtime.js`.
 - UI text goes through the `I` dictionary in both languages.
 - Touch first: every control must work by touch, mouse and keyboard where it makes sense.

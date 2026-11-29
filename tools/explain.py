@@ -32,8 +32,11 @@ with sync_playwright() as p:
     pg.get_by_role("button", name="EN", exact=True).click()
     # tap-to-focus unfreezes
     l = pg.locator("#lcd").bounding_box(); pg.mouse.click(l["x"] + 40, l["y"] + 40); pg.wait_for_timeout(300)
-    print("after focus tap frozen:", pg.evaluate("__sim.shot.frozen"))
+    frozen = pg.evaluate("__sim.shot.frozen"); print("after focus tap frozen:", frozen)
     print("errors:", errs); b.close()
+    # a tap on the picture must focus and so unfreeze the shot; a frozen shot here means the pointer listeners are dead
+    if frozen or errs:
+        print("FAIL: tap-to-focus did not unfreeze the shot, or page errors"); import sys; sys.exit(1)
 
 # ---- screenshots of each mark type (full page) -> shots/x_<type>.png
 CASES = {
