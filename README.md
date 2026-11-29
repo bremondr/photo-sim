@@ -10,7 +10,7 @@ This repository holds the **Sandbox prototype**: a single self-contained HTML fi
 
 ## Try it
 
-Open `index.html` in a browser (Chrome, Edge, Safari, Firefox). No server needed.
+Landing page: `landing.html` (will become the entry page later). The app itself: open `index.html` in a browser (Chrome, Edge, Safari, Firefox). No server needed.
 
 What to try:
 
@@ -32,6 +32,7 @@ Settings → Pages → Source: Deploy from a branch → Branch: `main`, folder `
 
 | Path | What it is |
 |---|---|
+| `landing.html` | Landing page (static, EN/CS), leads into the Sandbox |
 | `index.html` | The whole prototype (HTML, CSS, JavaScript) |
 | `CLAUDE.md` | Handover for Claude Code: how the code works, conventions, next steps |
 | `docs/SPEC.md` | Spec and feature sheet (goals, physics model, scenes, learning design, UI) |

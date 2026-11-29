@@ -37,13 +37,43 @@ STEPS = [
 ]
 
 
+def ui_strip(prev, cur, nxt, hint):
+    return ('<div style="background:#303137;border-radius:6px;padding:5px 8px;color:#fff;font:600 11px monospace;'
+            'display:flex;justify-content:space-between;align-items:center"><span style="opacity:.5">%s</span>'
+            '<b style="font-size:14px;border-bottom:2px solid #ff4d3d">%s</b><span style="opacity:.5">%s</span></div>'
+            '<span class="ts">%s</span>') % (prev, cur, nxt, hint)
+
+
+def ui_shutter():
+    return ('<div class="row" style="align-items:center"><span style="display:inline-block;width:28px;height:28px;border-radius:50%;'
+            'border:3px solid #ccc;background:#d64545"></span><span class="ts">red shutter button, next to the strips</span></div>')
+
+
+def ui_panel():
+    return ('<div class="card" style="font-size:11px;line-height:1.3"><b>What changed</b> '
+            '<span class="chip">shutter 1/250 → 1/30</span><br>The cyclist moves 17 cm while the shutter is open, so he blurs.</div>')
+
+
+def ui_blur():
+    return ('<div style="height:38px;border-radius:4px;background:linear-gradient(#9db8c9 0 50%,#8fae6a 50%);position:relative">'
+            '<div style="position:absolute;left:40%;top:18%;width:20%;height:60%;background:#c8403a;border-radius:4px;filter:blur(3px)"></div></div>')
+
+
+STEP_UI = [
+    ('1', 'Open the aperture wide (small f-number)', 'the background melts away', ui_strip('f/4', 'f/2.8', 'f/2', 'drag the aperture strip sideways')),
+    ('2', 'Slow the shutter to 1/30', 'the cyclist blurs', ui_strip('1/60', '1/30', '1/15', 'drag the shutter strip') + ui_blur()),
+    ('3', 'Press the red shutter', 'the app tells you what changed and why', ui_shutter() + ui_panel()),
+]
+
+
 def steps_html():
     return ('<div class="row" style="gap:10px;flex-wrap:nowrap;align-items:stretch">' +
-            ''.join('<div class="card" style="flex:1"><b>%s</b> %s<br><span class="ts">%s</span></div>' % s for s in STEPS) + '</div>')
+            ''.join('<div class="card" style="flex:1;display:flex;flex-direction:column;gap:5px"><span><b>%s</b> %s</span><span class="ts">%s</span>%s</div>' % s for s in STEP_UI) + '</div>')
 
 
 def steps_stack():
-    return ''.join('<div class="card"><b>%s</b> %s<br><span class="ts">%s</span></div>' % s for s in STEPS)
+    return ''.join('<div class="card" style="display:flex;flex-direction:column;gap:5px"><span><b>%s</b> %s</span><span class="ts">%s</span>%s</div>' % s for s in STEP_UI)
+
 
 
 LEARN = ['Exposure', 'Depth of field', 'Motion blur', 'Noise (ISO)', 'Focal length', 'Light and colour']
@@ -59,7 +89,7 @@ desk = [
         '<div class="row" style="gap:20px;flex-wrap:nowrap;align-items:center"><div style="flex:1;display:flex;flex-direction:column;gap:10px"><b style="font-size:22px;line-height:1.2">' + HEAD +
         '</b><span>' + SUB + '</span><div class="row">' + CTA + '<span class="chip">How it works ↓</span></div></div><div style="flex:1;display:flex">' + shot('f/2.8 · 1/250 · ISO 100', 190) + '</div></div>',
         [10, 90, 1180, 260]),
-    blk('ld_try', 'Try it in 30 seconds', 'New', 'p0', 'Three small steps a first-time visitor can follow in the app, each with the visible result.',
+    blk('ld_try', 'Try it in 30 seconds', 'New', 'p0', 'Three small steps a first-time visitor can follow in the app, each with the visible result and a small picture of the control to use.',
         'Are these the right three steps, and should each one open the Sandbox with the setting prepared?',
         '<b>Try it in 30 seconds</b>' + steps_html(), [10, 360, 1180, 200]),
     blk('ld_learn', 'What you will understand', 'New', 'p0', 'The topics the Sandbox makes visible, as plain words.',
@@ -88,15 +118,20 @@ desk = [
 ]
 
 mob = [
-    blk('lm_nav', 'Top bar', 'New', 'p0', 'Logo, language, menu-free.', '', '<div class="row" style="justify-content:space-between"><b>Photo Sim</b><span class="chip">EN | CS</span></div>', [10, 10, 370, 60]),
-    blk('lm_hero', 'Hero: what it is', 'New', 'p0', 'Headline, sentence, button; the picture goes below the button.', 'Picture before or after the button on a phone?',
-        '<b style="font-size:20px;line-height:1.2">' + HEAD + '</b><span>' + SUB + '</span>' + CTA + shot('', 80), [10, 70, 370, 330]),
-    blk('lm_try', 'Try it in 30 seconds', 'New', 'p0', 'Three steps stacked.', '', '<b>Try it in 30 seconds</b>' + steps_stack(), [10, 410, 370, 250]),
-    blk('lm_learn', 'What you will understand', 'New', 'p0', 'Topic chips wrap.', '', '<b>What you will understand</b>' + chips(LEARN), [10, 670, 370, 130]),
-    blk('lm_how', 'How it works', 'New', 'p0', 'Short text.', '', '<b>How it works</b>' + card(HOW), [10, 810, 370, 170]),
-    blk('lm_view', 'Three ways to look at the scene', 'New', 'p0', 'Stills as a swipe row.', 'Swipe row or a single picture?', shot('From the top', 80), [10, 990, 370, 150]),
-    blk('lm_cta', 'Closing call to action', 'New', 'p0', 'Full-width button.', '', '<div class="row" style="justify-content:center">' + CTA + '</div>', [10, 1150, 370, 70]),
-    blk('lm_foot', 'Footer', 'New', 'p0', 'Credit and links.', '', '<span class="ts">Made by Ondřej Brém, Prague · Send feedback · Source</span>', [10, 1230, 370, 80]),
+    blk('lm_nav', 'Top bar', 'New', 'p0', 'Logo and language, no menu.', '', '<div class="row" style="justify-content:space-between"><b>Photo Sim</b><span class="chip">EN | CS</span></div>', [10, 10, 370, 60]),
+    blk('lm_hero', 'Hero: what it is', 'New', 'p0', 'Headline, one sentence and the button. The picture below it is the live mini demo (P1); until that is built a still screenshot of the app takes its place.',
+        'Button above or below the demo on a phone?',
+        '<b style="font-size:20px;line-height:1.2">' + HEAD + '</b><span>' + SUB + '</span>' + CTA, [10, 80, 370, 230]),
+    blk('lm_demo', 'Live mini demo', 'New', 'p1', 'A small working camera in place of the hero picture, as on desktop: one picture, one strip, the shutter.',
+        'On a phone, which single control does the demo offer: aperture or shutter?',
+        shot('live mini camera', 90) + '<div class="row"><span class="chip">f/2.8</span><span class="btnlike">Shutter</span></div>', [10, 320, 370, 200]),
+    blk('lm_try', 'Try it in 30 seconds', 'New', 'p0', 'Three steps stacked, each with a small picture of the control to use.', 'Do the pictures fit one screen height on a phone, or swipe between steps?',
+        '<b>Try it in 30 seconds</b>' + steps_stack(), [10, 530, 370, 430]),
+    blk('lm_learn', 'What you will understand', 'New', 'p0', 'Topic chips wrap.', '', '<b>What you will understand</b>' + chips(LEARN), [10, 970, 370, 130]),
+    blk('lm_how', 'How it works', 'New', 'p0', 'Short text.', '', '<b>How it works</b>' + card(HOW), [10, 1110, 370, 170]),
+    blk('lm_foot', 'Footer', 'New', 'p0', 'Credit and links.', '', '<span class="ts">Made by Ondřej Brém, Prague · Send feedback · Source</span>', [10, 1290, 370, 80]),
+    blk('lm_view', 'Three ways to look at the scene', 'Dropped', 'p0', 'Dropped on desktop, so dropped here too.', '', shot('From the top', 60), [10, 1420, 370, 110]),
+    blk('lm_cta', 'Closing call to action', 'Dropped', 'p0', 'Dropped on desktop, so dropped here too.', '', '<div class="row" style="justify-content:center">' + CTA + '</div>', [10, 1540, 370, 70]),
 ]
 
 data = dict(
@@ -107,8 +142,8 @@ data = dict(
     tabs=[
         dict(id='desktop', label='Landing page', kind='page', variant='desktop', viewport=dict(w=1200, h=1100),
              context=[dict(k='Audience', v='learners and curious beginners'), dict(k='Goal', v='explain what it is in 10 seconds, then open the Sandbox')], blocks=desk),
-        dict(id='phone', label='Landing page (phone)', kind='page', variant='mobile', viewport=dict(w=390, h=1330),
-             context=[dict(k='Same page', v='blocks stacked in one column')], blocks=mob),
+        dict(id='phone', label='Landing page (phone)', kind='page', variant='mobile', viewport=dict(w=390, h=1400),
+             context=[dict(k='Same page', v='blocks stacked in one column, decisions copied from the desktop tab')], blocks=mob),
     ])
 json.dump(data, open(os.path.join(HERE, 'landing.data.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 print(sum(len(t['blocks']) for t in data['tabs']), 'blocks')

@@ -2,6 +2,40 @@
 
 Newest first. The original log with all screenshots lives in Claude.ai (link in the README); this is the copy for the repository. Prototype entries are for `index.html`; wireframe entries are for `docs/wireframe/`.
 
+## Landing page v2 (P1) – Live mini demo
+
+The hero picture is now a working mini camera: park scene with the cyclist, an **aperture** slider and a **shutter** slider, and a one-line note on what you see (blurred background, blurred cyclist).
+- The renderer is copied from `index.html` (same drawing, depth of field, motion blur and tone code, park + cyclist only, 480×320, fixed camera), so `landing.html` stays one file with no dependencies. If the app's renderer changes, this copy does not follow automatically.
+- Brightness is kept balanced automatically in the demo (otherwise most slider positions would be white or black); the Sandbox leaves that to the learner.
+- `tools/landing.py` also checks that the canvas draws and that the slider changes the picture.
+
+![Landing page with live demo, desktop](screenshots/landing_v2_desktop.png)
+![Demo at f/2 and 1/30, phone](screenshots/landing_v2_phone_demo.png)
+
+## Landing page v1 (P0) – `landing.html`
+
+First working landing page, built from the Wireframe v7.1 decisions: top bar with EN/CS switch, hero, "Try it in 30 seconds" (three steps, each with an inline-drawn UI mock), "What you will understand", "How it works", footer. Dropped blocks (closing call to action, three views) and undecided ones (scene teasers, teachers) are not built.
+- Lives next to `index.html` as `landing.html` (decision: no rename of the app file; move to the root later). Both "Open the Sandbox" buttons point to `index.html`.
+- Static, one file, no dependencies; same colours and fonts as the app. The hero picture is an inline SVG stand-in for the P1 live demo.
+- **Czech text is written by Claude and needs the owner's review.**
+- Check: `python3 tools/landing.py` (desktop 1280 and phone 390 px: no page errors, no horizontal overflow, buttons, EN/CS).
+
+![Landing page, desktop](screenshots/landing_v1_desktop.png)
+![Landing page, phone](screenshots/landing_v1_phone.png)
+
+## Wireframe v7.1 – Landing page decisions, phone layout adjusted
+
+Decisions made by the owner on the desktop tab:
+- **Keep:** top bar, hero, "Try it in 30 seconds", what you will understand, how it works, footer.
+- **Keep, phase P1:** live mini demo, placed by the owner on the right half of the hero, so it replaces the hero's still picture (a still screenshot stands in until the demo exists).
+- **Drop:** closing call to action, three ways to look at the scene.
+- **Note on "Try it in 30 seconds":** add UI screens that explain how to do each step. The three steps now each show a small picture of the control to use (aperture strip, shutter strip with a blurred result, red shutter button with the Explain panel).
+- Scene teasers and "for teachers" are still undecided and parked.
+
+Phone tab adjusted to match: the same keep and drop decisions, a new live mini demo block (P1) under the hero, taller "Try it" block with the UI screens, the two dropped blocks parked below the screen.
+
+![Landing page wireframe, phone tab](screenshots/wf71_phone.png)
+
 ## Prototype v6.6 – Send feedback
 
 - The ☰ menu chip now opens a small menu with **Send feedback** (also key **F**). It opens the feedback panel from web-kit's `feedback-kit` 2.2.0 (copied to `vendor/feedback-kit/`): a picture of the page to draw on, then a pre-filled GitHub issue in `bremondr/photo-sim` with the label `feedback`.
