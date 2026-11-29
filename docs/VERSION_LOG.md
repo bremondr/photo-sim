@@ -36,6 +36,15 @@ Phone tab adjusted to match: the same keep and drop decisions, a new live mini d
 
 ![Landing page wireframe, phone tab](screenshots/wf71_phone.png)
 
+## Prototype v6.13 – Real lighting in the street and the studio
+
+- The street (midday, overcast, dusk, night) and the studio now use the same lighting as the park: shaded buildings, lamps, bench, plant and stool, plus cast shadows from lamps, bench, plant, stool and the subject. The studio's light is a large soft source (sun height 50°, soft shadows).
+- These pictures changed on purpose, so none of the five old scenes is bit-identical to v6.12 any more. Street buildings cast no shadows yet; the model and cyclist are still lit flat.
+- Shadows follow the sun in the map and 3D views too.
+
+![Street at midday](screenshots/v613_street_midday.png)
+![Studio](screenshots/v613_studio.png)
+
 ## Prototype v6.12 – Shadows on the map and 3D views
 
 - The park's cast shadows are now also drawn on the map and in the two 3D views, from the same shared geometry as the photo (`shadowCasters`, `shadowPolys`, `paintShadows`), so dragging the sun moves them in all three places. Overcast shows soft blobs under objects, dusk long soft shadows.
