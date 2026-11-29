@@ -2,6 +2,17 @@
 
 Newest first. The original log with all screenshots lives in Claude.ai (link in the README); this is the copy for the repository. Prototype entries are for `index.html`; wireframe entries are for `docs/wireframe/`.
 
+## Prototype v6.7 – Scenes split into place and time/weather
+
+First step of the scenes workshop (branch `feature/scenes-workshop`).
+
+- The scene is now a **place** (Park, Street, Studio) plus a **time/weather** (Midday, Overcast, Dusk, Night; the studio has only its lamp). Two chip rows replace the five scene chips; the second row hides for the studio.
+- Scenes are data: `CONDS` (light, sky, haze, exposure start) and `PLACES` (subject, ground and path per condition, objects). The scattered `sc.id===…` checks in `build()`, `drawAbove()` and the drawers are replaced by flags (`clouds`, `stars`, `hills`, `grass`, `lamps`). `__sim.setScene(place,cond)` replaces `S.scene`.
+- Four new combinations appear for free: park at dusk and at night, street at midday and in overcast (first drafts with simple colours; lamps on only at dusk and night, windows unlit and no neon by day).
+- The five old scenes are unchanged: the camera screen canvas is bit-identical in all five. Tools in `tools/` now pick scenes with `setScene`.
+
+![Street, overcast, with the new place and time rows](screenshots/v67_places_conditions.png)
+
 ## Prototype v6.6 – Send feedback
 
 - The ☰ menu chip now opens a small menu with **Send feedback** (also key **F**). It opens the feedback panel from web-kit's `feedback-kit` 2.2.0 (copied to `vendor/feedback-kit/`): a picture of the page to draw on, then a pre-filled GitHub issue in `bremondr/photo-sim` with the label `feedback`.

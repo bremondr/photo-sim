@@ -20,7 +20,7 @@ Sections in the file, in order (search for the `/* ====` banners):
 |---|---|
 | i18n | `I = {en, cs}` dictionary, `T(key)` lookup |
 | lists | aperture, shutter, ISO value lists |
-| scenes | `SCENES[]` (park, overcast, dusk, studio, night), `sceneObjs(sc)` object lists |
+| scenes | `PLACES` (park, street, studio) × `CONDS` (midday, overcast, dusk, night, lamp), merged by `mkScene` into `SC()`; `sceneObjs(sc)` object lists |
 | state | `S` (settings, camera and subject positions, focus, light), helpers `camYaw`, `subjT`, `subjV`, `focusDist` |
 | colour helpers | sRGB LUT, `kRGB(K)` blackbody approximation, seeded `rng` |
 | world renderer | `DR{}` object drawers (tree, bush, lamp, bench, building, backdrop, softbox, reflector, plant, stool, neon, bulb, cartail, model, cyclist), `build(low)` |
@@ -50,7 +50,7 @@ The camera auto-aims at the subject (`camYaw`). Depth in the depth canvas is `25
 
 ## Scenes and floors
 
-Each scene in `SCENES[]` has `ev`, `K`, `sky`, `gnd`, `path`, haze values, a shadow strength `ds`, and optional grading (`sat`, `tint`, used by overcast). The ground colour, haze and path strip come from shared helpers (`groundK`, `groundCol`, `pathCol`, `PATH_W`) and are drawn in three places that must stay in step:
+Each scene (`SC()`, place + condition) has `ev`, `K`, `sky`, `gnd`, `path`, haze values, a shadow strength `ds`, and optional grading (`sat`, `tint`, used by overcast). The ground colour, haze and path strip come from shared helpers (`groundK`, `groundCol`, `pathCol`, `PATH_W`) and are drawn in three places that must stay in step:
 
 1. `build()` – the photo (ground rows, path strip).
 2. `drawAbove()` – the 3D views (world-space floor bands plus the path strip).
