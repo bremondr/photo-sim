@@ -2,105 +2,426 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Photo Simulator — Sandbox prototype</title>
-<link rel="icon" href="data:,">
-<link rel="stylesheet" href="css/base.css">
-<link rel="stylesheet" href="css/layout.css">
-<link rel="stylesheet" href="css/stage.css">
-<link rel="stylesheet" href="css/camera.css">
-<link rel="stylesheet" href="css/panels.css">
-<link rel="stylesheet" href="css/responsive.css">
-<link rel="stylesheet" href="css/menu.css">
-<link rel="stylesheet" href="vendor/feedback-kit/feedback-kit.css">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Photo Sim</title>
+<meta name="description" content="Photo Sim is a camera you can play with.">
+<style>
+:root{--bg:#efede8;--ink:#1c1c1e;--mut:#5f5f66;--line:#d8d5cd;--card:#fbfaf7;--acc:#2f6fed;--accd:#2257c9;--bad:#d64545}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+a{color:var(--accd)}
+button,a.btn{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0}
+header .card{display:flex;align-items:center;gap:8px;padding:8px 12px}
+.logo{font-weight:700;letter-spacing:.2px;font-size:18px;margin-right:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#fff}
+.seg button{border:0;background:transparent;padding:6px 12px;min-height:40px;min-width:44px}
+.seg button.on{background:var(--ink);color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 18px;border-radius:999px;border:1px solid var(--accd);background:var(--acc);color:#fff;text-decoration:none;font-weight:600}
+.btn:hover{background:var(--accd)}
+.btn.sec{background:#fff;color:var(--ink);border-color:var(--line);font-weight:500}
+.btn.sec:hover{border-color:#b9b5aa;background:#fff}
+section{padding:28px 0}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.1;margin:0 0 14px;letter-spacing:-.5px}
+h2{font-size:clamp(22px,3vw,28px);margin:0 0 16px}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start;padding:28px 0 20px}
+.hero p{font-size:18px;margin:0 0 20px;max-width:34em}
+.hero>div:first-child{padding-top:clamp(0px,4vw,48px)}
+.cta{display:flex;gap:10px;flex-wrap:wrap}
+.shot{border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#303137;aspect-ratio:3/2}
+.shot svg{display:block;width:100%;height:100%}
+.demo{display:flex;flex-direction:column;gap:10px}
+.shot{position:relative}
+.shot canvas{display:block;width:100%;height:100%;object-fit:cover}
+.osd{position:absolute;left:0;top:0;right:0;padding:4px 10px;background:rgba(0,0,0,.5);color:#fff;font:700 13px ui-monospace,Menlo,Consolas,monospace}
+.ctl{padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.ctl label{display:grid;grid-template-columns:76px 70px 1fr;align-items:center;gap:10px;font-weight:600}
+.ctl output{font:600 14px ui-monospace,Menlo,Consolas,monospace;text-align:right;white-space:nowrap}
+.ctl input{width:100%;min-height:32px;accent-color:var(--acc)}
+.note{margin:0;font-size:14px;color:var(--mut);height:6.4em;overflow:hidden}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0;padding:0;list-style:none}
+.steps li{padding:16px;display:flex;flex-direction:column;gap:8px}
+.num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font-weight:700;margin-right:8px}
+.steps b{font-size:17px}
+.res{color:var(--mut);margin:0}
+.ui{background:#303137;border-radius:8px;padding:10px;color:#fff;font:600 13px ui-monospace,Menlo,Consolas,monospace;margin-top:auto}
+.strip{display:flex;justify-content:space-between;align-items:center;padding:6px 8px}
+.strip span{color:#c9c9d0}
+.strip b{font-size:17px;border-bottom:2px solid #ff4d3d;padding:0 4px}
+.hint{color:var(--mut);font-size:14px;margin:0}
+.minis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.mini{height:50px;border-radius:6px;overflow:hidden}
+.mini svg{width:100%;height:100%;display:block}
+.cap{font:600 10px system-ui;color:#c9c9d0;text-align:center;margin-top:2px}
+.shutter{display:flex;align-items:center;gap:12px}
+.red{width:44px;height:44px;border-radius:50%;background:#e5372d;border:4px solid #fff;box-shadow:0 0 0 2px #555;flex:none}
+.expl{flex:1;background:#fbfaf7;color:var(--ink);border-radius:6px;padding:6px 8px;font:12px/1.35 system-ui}
+.expl b{display:block;font-size:11px;text-transform:uppercase;color:var(--mut);letter-spacing:.3px}
+.topics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0;padding:0;list-style:none}
+.topics li{padding:14px 16px;font-weight:600}
+.how{padding:20px}
+.how p{margin:0;max-width:46em}
+.facts{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0;padding:0;list-style:none}
+.facts li{background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:15px}
+footer{padding:20px 0 32px;color:var(--mut);font-size:15px}
+footer .row{display:flex;gap:6px 16px;flex-wrap:wrap;justify-content:space-between}
+footer nav{display:flex;gap:16px;flex-wrap:wrap}
+@media (max-width:820px){
+  .hero{grid-template-columns:1fr;gap:20px}
+  .hero>div:first-child{padding-top:0}
+  .steps,.topics{grid-template-columns:1fr}
+  .topics{grid-template-columns:1fr 1fr}
+  header .btn{padding:8px 12px;font-size:15px}
+}
+@media (max-width:430px){
+  .logo{font-size:16px}
+  header .btn{padding:8px 10px;font-size:14px}
+  .seg button{padding:6px 9px;min-width:40px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
 </head>
 <body>
-<div id="app">
-  <header>
-    <span class="logo">◉ Photo Sim</span>
-    <button class="chip" data-later data-i18n="mode">Sandbox ▾</button>
-    <button class="chip" data-later data-i18n="level">Level: Beginner ▾</button>
-    <button class="chip" id="camChip" data-later>Camera: Full frame · 24–200 mm ▾</button>
-    <span class="sp"></span>
-    <div class="seg" id="modeSeg"><button data-later>Photo</button><button class="on">3D</button></div>
-    <div class="seg" id="langSeg"><button class="on" data-l="en">EN</button><button data-l="cs">CS</button></div>
-    <button class="chip" id="menuBtn" aria-label="menu" aria-haspopup="true" aria-expanded="false">☰</button>
-  </header>
-  <main>
-    <section class="card" id="stage">
-      <canvas id="stageCv"></canvas>
-      <div class="ov" id="stageTop">
-      <div id="scenes"></div>
-      <div id="times"></div>
-      <div id="conds">
-        <button class="chip" id="shakeBtn"></button>
-        <button class="chip" id="moveBtn"></button>
-        <button class="chip" id="lightBtn"></button>
-      </div>
-      <div id="lightPop">
-        <h4 data-i18n="light">Light</h4>
-        <div class="row"><canvas id="compass" width="168" height="168"></canvas>
-          <div class="vals"><div id="azTxt"></div><div style="color:#6c6c72;font-size:11px" data-i18n="dragSun">drag the sun</div></div></div>
-        <label><span data-i18n="intensity">Intensity</span> <span class="vals" id="lvTxt"></span></label>
-        <input type="range" id="lightEV" min="-3" max="3" step="0.1" value="0">
-        <label><span data-i18n="colour">Colour</span> <span class="vals" id="lkTxt"></span></label>
-        <input type="range" id="lightK" min="2500" max="9000" step="100" value="5600">
-      </div>
-      </div>
-      <div class="ov" id="stageBot"><div id="info"></div><div class="seg" id="views"></div></div>
-    </section>
-    <aside>
-      <section class="card" id="cam">
-        <div class="camtop">
-        <div class="camL"><div class="lcdwrap">
-          <canvas id="lcd" width="720" height="480"></canvas>
-          <div id="readout"></div>
-          <canvas id="hl" width="720" height="480"></canvas><div id="shotBadge"></div>
-          <canvas id="hist" width="192" height="92"></canvas>
-          <div id="fbox"></div><div id="tapHint"></div>
-        </div>
-        <div id="meter"><span class="val" id="mval"></span>
-          <div class="ticks"></div><div class="nums"><span>−3</span><span>−2</span><span>−1</span><span>0</span><span>+1</span><span>+2</span><span>+3</span></div>
-          <div class="caret" id="caret"></div></div>
-        </div>
-        <div class="camR"><div class="dials">
-          <div class="dial w"><span class="hl" data-i18n="aperture">aperture</span><canvas class="wheel" id="kAp" tabindex="0" role="slider" aria-label="aperture"></canvas></div>
-          <div class="dial w"><span class="hl" data-i18n="shutter">shutter</span><canvas class="wheel" id="kSh" tabindex="0" role="slider" aria-label="shutter"></canvas></div>
-          <div class="dial w"><span class="hl">ISO</span><canvas class="wheel" id="kIso" tabindex="0" role="slider" aria-label="ISO"></canvas></div>
-          <div class="dfoot"><div class="dial"><div class="knob lock" id="kMode"><svg viewBox="0 0 66 66"><circle cx="33" cy="33" r="30" fill="#2d2e33" stroke="#4a4b52" stroke-width="2"/></svg><div class="v">M🔒</div></div><span data-i18n="manual">manual only</span></div><div class="dial"><button class="shutter" id="shutterBtn" type="button"><span></span></button><span data-i18n="shotLbl">shot</span></div></div>
-        </div>
-        <div class="wbrow"><span data-i18n="wb">White balance</span><input type="range" id="wb" min="2500" max="9000" step="100"><b id="wbTxt"></b></div>
-        </div>
-        </div>
-        <div class="ringrow"><small data-i18n="zoom">zoom ring</small><canvas id="ring" tabindex="0" role="slider" aria-label="zoom"></canvas><span id="fpill"></span></div>
-      </section>
-      <div class="lower">
-      <section class="card" id="scale">
-        <h3><span data-i18n="balance">Exposure balance</span> <small id="balHint" style="font-weight:400;color:#6c6c72"></small></h3>
-        <svg viewBox="0 0 360 116" aria-hidden="true">
-          <path d="M180 78 L164 106 L196 106 Z" fill="#8d8a82"/>
-          <g id="beam">
-            <rect x="40" y="75" width="280" height="6" rx="3" fill="#6f6c64"/>
-          </g>
-<g id="panL"><line x1="58" y1="78" x2="58" y2="64" stroke="#6f6c64" stroke-width="2"/><rect x="6" y="38" width="104" height="30" rx="6" fill="#fff" stroke="#bdb9ae"/><text x="58" y="51" text-anchor="middle" font-size="10" fill="#6c6c72" id="tL1"></text><text x="58" y="63" text-anchor="middle" font-size="12" font-weight="700" id="tL2"></text></g>
-            <g id="panR"><line x1="302" y1="78" x2="302" y2="64" stroke="#6f6c64" stroke-width="2"/><rect x="250" y="38" width="104" height="30" rx="6" fill="#fff" stroke="#bdb9ae"/><text x="302" y="51" text-anchor="middle" font-size="10" fill="#6c6c72" id="tR1"></text><text x="302" y="63" text-anchor="middle" font-size="12" font-weight="700" id="tR2"></text></g>
-          
-          <circle cx="180" cy="78" r="5" fill="#2b2a27"/>
-        </svg>
-        <div id="verdict"></div>
-      </section>
-      <section class="card" id="explain"><div class="exhead"><h3 data-i18n="exTitle">What changed</h3><small id="exStat"></small><button class="chip" id="exShow" type="button"></button></div><div id="exBody" aria-live="polite"></div><div id="exHint"></div></section>
-      </div>
-    </aside>
-  </main>
-</div>
-<div id="menuPop" role="menu"><button type="button" id="fbOpen" role="menuitem"><span data-i18n="fbMenu">Send feedback</span><kbd>F</kbd></button></div>
-<div id="toast"></div>
+<header><div class="wrap"><div class="card">
+  <span class="logo">Photo Sim</span>
+  <div class="seg" id="langSeg" role="group" aria-label="Language"><button class="on" data-l="en" aria-pressed="true">EN</button><button data-l="cs" aria-pressed="false">CS</button></div>
+  <a class="btn" href="app.html" data-i="open">Open the Sandbox</a>
+</div></div></header>
+
+<main class="wrap">
+<section class="hero" id="top">
+  <div>
+    <h1 data-i="h1">See what each camera setting really does.</h1>
+    <p data-i="lead">Photo Sim is a camera you can play with. Turn the aperture, shutter, ISO and zoom, watch the picture change, and read why.</p>
+    <div class="cta"><a class="btn" href="app.html" data-i="open">Open the Sandbox</a><a class="btn sec" href="#how" data-i="howbtn">How it works ↓</a></div>
+  </div>
+  <div class="demo">
+    <div class="shot"><canvas id="demoCv" width="480" height="320" role="img" aria-label="Live demo: a cyclist in a park, photographed with the settings below"></canvas><div class="osd" id="osd" aria-hidden="true">f/2.8 · 1/250 · ISO 100</div></div>
+    <div class="ctl card">
+      <label><span data-i="dAp">Aperture</span><output id="apOut">f/2.8</output><input type="range" id="apIn" min="3" max="21" step="1" value="6" aria-describedby="note"></label>
+      <label><span data-i="dSh">Shutter</span><output id="shOut">1/250</output><input type="range" id="shIn" min="12" max="24" step="1" value="24" aria-describedby="note"></label>
+      <p class="note" id="note" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<section id="try" aria-labelledby="tryh">
+  <h2 id="tryh" data-i="tryh">Try it in 30 seconds</h2>
+  <ol class="steps">
+    <li class="card">
+      <span><span class="num">1</span><b data-i="s1">Open the aperture wide</b></span>
+      <p class="res" data-i="s1r">The background melts away.</p>
+      <div class="ui" aria-hidden="true"><div class="strip"><span>f/4</span><b>f/2.8</b><span>f/2</span></div>
+        <div class="minis"><div><div class="mini"><svg viewBox="0 0 100 50" preserveAspectRatio="none"><rect width="100" height="50" fill="#8fb2cf"/><g><rect x="8" y="4" width="4" height="30" fill="#6b5a45"/><circle cx="10" cy="12" r="9" fill="#5d8a52"/><rect x="86" y="4" width="4" height="30" fill="#6b5a45"/><circle cx="88" cy="12" r="9" fill="#5d8a52"/></g><rect y="34" width="100" height="16" fill="#8fae6a"/><rect x="45" y="22" width="10" height="20" rx="3" fill="#c8403a"/></svg></div><div class="cap">f/8</div></div>
+        <div><div class="mini"><svg viewBox="0 0 100 50" preserveAspectRatio="none"><defs><filter id="b2"><feGaussianBlur stdDeviation="3"/></filter></defs><rect width="100" height="50" fill="#8fb2cf"/><g filter="url(#b2)"><rect x="8" y="4" width="4" height="30" fill="#6b5a45"/><circle cx="10" cy="12" r="9" fill="#5d8a52"/><rect x="86" y="4" width="4" height="30" fill="#6b5a45"/><circle cx="88" cy="12" r="9" fill="#5d8a52"/></g><rect y="34" width="100" height="16" fill="#8fae6a"/><rect x="45" y="22" width="10" height="20" rx="3" fill="#c8403a"/></svg></div><div class="cap">f/2.8</div></div></div></div>
+      <p class="hint" data-i="s1h">Drag the aperture strip sideways.</p>
+    </li>
+    <li class="card">
+      <span><span class="num">2</span><b data-i="s2">Slow the shutter to 1/30</b></span>
+      <p class="res" data-i="s2r">The cyclist blurs.</p>
+      <div class="ui" aria-hidden="true"><div class="strip"><span>1/60</span><b>1/30</b><span>1/15</span></div>
+        <div class="minis"><div><div class="mini"><svg viewBox="0 0 100 50" preserveAspectRatio="none"><rect width="100" height="50" fill="#8fb2cf"/><rect y="34" width="100" height="16" fill="#8fae6a"/><rect x="45" y="22" width="10" height="20" rx="3" fill="#c8403a"/></svg></div><div class="cap">1/500</div></div>
+        <div><div class="mini"><svg viewBox="0 0 100 50" preserveAspectRatio="none"><defs><filter id="b3"><feGaussianBlur stdDeviation="6 0.5"/></filter></defs><rect width="100" height="50" fill="#8fb2cf"/><rect y="34" width="100" height="16" fill="#8fae6a"/><g filter="url(#b3)"><rect x="42" y="22" width="16" height="20" rx="3" fill="#c8403a"/></g></svg></div><div class="cap">1/30</div></div></div></div>
+      <p class="hint" data-i="s2h">Drag the shutter strip.</p>
+    </li>
+    <li class="card">
+      <span><span class="num">3</span><b data-i="s3">Press the red shutter</b></span>
+      <p class="res" data-i="s3r">The app tells you what changed and why.</p>
+      <div class="ui" aria-hidden="true"><div class="shutter"><div class="red"></div><div class="expl"><b data-i="wc">What changed</b><span data-i="wct">Slower shutter: more light, but the cyclist is blurred.</span></div></div></div>
+      <p class="hint" data-i="s3h">Tap the red button under the picture.</p>
+    </li>
+  </ol>
+</section>
+
+<section id="learn" aria-labelledby="learnh">
+  <h2 id="learnh" data-i="learnh">What you will understand</h2>
+  <ul class="topics">
+    <li class="card" data-i="t1">Exposure</li><li class="card" data-i="t2">Depth of field</li><li class="card" data-i="t3">Motion blur</li>
+    <li class="card" data-i="t4">Noise (ISO)</li><li class="card" data-i="t5">Focal length</li><li class="card" data-i="t6">Light and colour</li>
+  </ul>
+</section>
+
+<section id="how" aria-labelledby="howh">
+  <h2 id="howh" data-i="howh">How it works</h2>
+  <div class="card how">
+    <p data-i="howp">A camera standing in a scene, with real optics behind it: your settings change the picture the way they do on a real camera.</p>
+    <ul class="facts"><li data-i="f1">Runs in your browser</li><li data-i="f2">Touch or mouse</li><li data-i="f3">English and Czech</li><li data-i="f4">Nothing to install</li></ul>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap"><div class="row">
+  <span data-i="made">Made by Ondřej Brém, Prague</span>
+  <nav><a href="https://github.com/bremondr/photo-sim/issues" data-i="fb">Send feedback</a><a href="https://github.com/bremondr/photo-sim" data-i="src">Source</a></nav>
+</div></div></footer>
 
 <script>
-/* ES modules do not load from file://. Say so instead of showing a dead page (the i18n dictionary is itself a module, so this one note is bilingual here). */
-if(location.protocol==='file:')document.body.insertAdjacentHTML('afterbegin','<p id="fileNote" style="margin:24px;font:16px/1.4 system-ui">Photo Sim has to be opened from a web address, not as a file: run <code>python3 -m http.server</code> in this folder and open <code>http://localhost:8000</code>.<br>Photo Sim je potřeba otevřít z webové adresy, ne jako soubor: spusťte v této složce <code>python3 -m http.server</code> a otevřete <code>http://localhost:8000</code>.</p>');
+let LANG="en";
+const I={
+en:{open:'Open the Sandbox',h1:'See what each camera setting really does.',lead:'Photo Sim is a camera you can play with. Turn the aperture, shutter, ISO and zoom, watch the picture change, and read why.',howbtn:'How it works ↓',dAp:'Aperture',dSh:'Shutter',
+tryh:'Try it in 30 seconds',s1:'Open the aperture wide',s1r:'The background melts away.',s1h:'Drag the aperture strip sideways.',
+s2:'Slow the shutter to 1/30',s2r:'The cyclist blurs.',s2h:'Drag the shutter strip.',
+s3:'Press the red shutter',s3r:'The app tells you what changed and why.',s3h:'Tap the red button under the picture.',wc:'What changed',wct:'Slower shutter: more light, but the cyclist is blurred.',
+learnh:'What you will understand',t1:'Exposure',t2:'Depth of field',t3:'Motion blur',t4:'Noise (ISO)',t5:'Focal length',t6:'Light and colour',
+howh:'How it works',howp:'A camera standing in a scene, with real optics behind it: your settings change the picture the way they do on a real camera.',f1:'Runs in your browser',f2:'Touch or mouse',f3:'English and Czech',f4:'Nothing to install',
+made:'Made by Ondřej Brém, Prague',fb:'Send feedback',src:'Source'},
+cs:{open:'Otevřít Sandbox',h1:'Podívejte se, co každé nastavení fotoaparátu opravdu dělá.',lead:'Photo Sim je fotoaparát, se kterým si můžete hrát. Točte clonou, závěrkou, ISO a zoomem, sledujte, jak se mění obraz, a přečtěte si proč.',howbtn:'Jak to funguje ↓',dAp:'Clona',dSh:'Závěrka',
+tryh:'Vyzkoušejte to za 30 sekund',s1:'Otevřete clonu naplno',s1r:'Pozadí se rozmaže.',s1h:'Táhněte pásem clony do strany.',
+s2:'Zpomalte závěrku na 1/30',s2r:'Cyklista se rozmaže.',s2h:'Táhněte pásem závěrky.',
+s3:'Stiskněte červenou spoušť',s3r:'Aplikace vám řekne, co se změnilo a proč.',s3h:'Klepněte na červené tlačítko pod obrazem.',wc:'Co se změnilo',wct:'Pomalejší závěrka: víc světla, ale cyklista je rozmazaný.',
+learnh:'Co pochopíte',t1:'Expozice',t2:'Hloubka ostrosti',t3:'Pohybová neostrost',t4:'Šum (ISO)',t5:'Ohnisková vzdálenost',t6:'Světlo a barvy',
+howh:'Jak to funguje',howp:'Fotoaparát stojící ve scéně se skutečnou optikou za sebou: vaše nastavení mění obraz stejně jako u opravdového fotoaparátu.',f1:'Běží v prohlížeči',f2:'Dotykem nebo myší',f3:'Česky a anglicky',f4:'Nic se neinstaluje',
+made:'Vytvořil Ondřej Brém, Praha',fb:'Napište nám zpětnou vazbu',src:'Zdrojový kód'}};
+function setLang(l){
+  document.documentElement.lang=l;LANG=l;if(window.demoNote)demoNote();
+  document.querySelectorAll('[data-i]').forEach(e=>{e.textContent=I[l][e.dataset.i]});
+  document.querySelectorAll('#langSeg button').forEach(b=>{const on=b.dataset.l===l;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+  document.title='Photo Sim';
+  try{localStorage.setItem('photosim.lang',l)}catch(e){}
+}
+document.querySelectorAll('#langSeg button').forEach(b=>b.onclick=()=>setLang(b.dataset.l));
+let l0='en';try{l0=localStorage.getItem('photosim.lang')||'en'}catch(e){}
+if(l0!=='en')setLang(l0);
+/* ---- P1 live demo: park + cyclist, fixed camera. Renderer copied from the app (app.html) (physics and look are the same) ---- */
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const SENSOR={w:36,h:24,diag:43.27};
+const APS=[1.4,1.6,1.8,2,2.2,2.5,2.8,3.2,3.5,4,4.5,5,5.6,6.3,7.1,8,9,10,11,13,14,16,18,20,22];
+const SHS=[1,.8,.6,.5,.4,.3,1/4,1/5,1/6,1/8,1/10,1/13,1/15,1/20,1/25,1/30,1/40,1/50,1/60,1/80,1/100,1/125,1/160,1/200,1/250,1/320,1/400,1/500,1/640,1/800,1/1000,1/1250,1/1600,1/2000,1/2500,1/3200,1/4000];
+const fmtSh=t=>'1/'+Math.round(1/t);
+const DW=480,DH=320;
+const DEMO_BOKEH=6; // demo only: background blur exaggerated so the aperture is clearly visible in a small picture
+const SCENES=[
+ {id:'park',ev:15,K:5600,ds:1,sky:[[84,150,214],[196,224,244]],gnd:[[96,150,52],[150,196,70]],path:[206,176,146],hazeL:600,haze:[200,222,240],az:32,ap:5.6,iso:100},
+];
+function sceneObjs(sc){return [
+   {t:'tree',x:-2.3,z:13,h:7,r:2.1,seed:1},{t:'tree',x:2.6,z:18.5,h:8.5,r:2.4,seed:2},{t:'tree',x:-4.4,z:25,h:9,r:3,seed:3},
+   {t:'tree',x:8,z:12,h:7.5,r:2.4,seed:4},{t:'tree',x:-9,z:10,h:8,r:2.7,seed:5},{t:'tree',x:5,z:33,h:10,r:3.2,seed:6},{t:'tree',x:-12,z:30,h:10,r:3,seed:7},
+   {t:'bush',x:-3.3,z:11,w:2.6,h:1.4,seed:8},{t:'bush',x:3.4,z:14,w:3,h:1.5,seed:9},
+   {t:'lamp',x:3.1,z:10.5,h:4.4,on:0},{t:'bench',x:-1.8,z:7,seed:3},
+   {t:'building',x:-14,z:75,w:34,h:15,col:[168,160,150],seed:11},{t:'building',x:18,z:85,w:26,h:19,col:[150,150,156],seed:12},
+   {t:'bush',x:-.7,z:3.2,w:1.4,h:.95,seed:21,fl:1},{t:'bush',x:.95,z:4.6,w:1.2,h:.8,seed:22,fl:2}
+];}
+const S={scene:0,f:70,N:2.8,t:1/250,iso:100,wb:5600,cam:{x:0,z:0},subj:{x:0,z:9},focus:{mode:'subj',d:9},sunAz:32,lightEV:0,lightK:5600,handheld:false,moving:true};
+const SC=()=>SCENES[S.scene];
+const subjT=()=>SC().id==='studio'?'model':'cyclist';const subjV=()=>SC().id==='studio'?.7:5;
+const EVcam=()=>Math.log2(S.N*S.N/S.t)-Math.log2(S.iso/100);
+const EVscene=()=>SC().ev+S.lightEV;
+const camYaw=()=>Math.atan2(S.subj.x-S.cam.x,S.subj.z-S.cam.z);
+const rotC=(x,z)=>{const p=camYaw(),c=Math.cos(p),s=Math.sin(p),dx=x-S.cam.x,dz=z-S.cam.z;return[dx*c-dz*s,dx*s+dz*c]};
+const dep=(x,z)=>rotC(x,z)[1];
+const subjDepth=()=>Math.max(.6,Math.hypot(S.subj.x-S.cam.x,S.subj.z-S.cam.z));
+const loc2w=(lx,lz)=>{const p=camYaw();return[S.cam.x+lx*Math.cos(p)+lz*Math.sin(p),S.cam.z-lx*Math.sin(p)+lz*Math.cos(p)]};
+const focusDist=()=>S.focus.mode==='subj'?subjDepth():S.focus.d;
+/* floor shared by build() (photo), drawAbove() (3D views) and drawTop() (map): keep the three in step */
+const PATH_W=1.3; // half width of the path strip, m
+const sunLit=()=>(1+Math.cos(S.sunAz*Math.PI/180))/2;
+const groundK=sc=>1-sc.ds*.35*(1-sunLit());
+const hazeAt=(sc,z)=>sc.hazeL>1e8?0:1-Math.exp(-z/sc.hazeL);
+const groundCol=(sc,k,z)=>{const t=clamp(1-Math.log(z)/Math.log(220),0,1),hz=hazeAt(sc,z);return [0,1,2].map(i=>lerp(sc.gnd[0][i],sc.gnd[1][i],1-t)*k*(1-hz)+sc.haze[i]*hz)};
+const pathCol=(sc,k,z)=>{const hz=hazeAt(sc,z);return sc.path.map((v,i)=>v*k*(1-hz)+sc.haze[i]*hz)};
+let outImg=null;
+/* ================= colour helpers ================= */
+const LUT=new Float32Array(256);for(let i=0;i<256;i++){const c=i/255;LUT[i]=c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4)}
+const OETF=new Uint8Array(4097);for(let i=0;i<=4096;i++){const c=i/4096;OETF[i]=Math.round(255*(c<=.0031308?12.92*c:1.055*Math.pow(c,1/2.4)-.055))}
+function kRGB(K){const t=K/100;let r,g,b;
+ if(t<=66){r=255;g=99.4708025861*Math.log(t)-161.1195681661;b=t<=19?0:138.5177312231*Math.log(t-10)-305.0447927307}
+ else{r=329.698727446*Math.pow(t-60,-.1332047592);g=288.1221695283*Math.pow(t-60,-.0755148492);b=255}
+ const a=[r,g,b].map(v=>LUT[Math.round(clamp(v,1,255))]);return [a[0]/a[1],1,a[2]/a[1]]}
+function rng(seed){let a=seed*2654435761>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const css=c=>`rgb(${c[0]|0},${c[1]|0},${c[2]|0})`;
+const gray=z=>{const g=Math.round(255*Math.log(clamp(z,.5,4000)/.5)/Math.log(8000));return `rgb(${g},${g},${g})`};
+const zOf=g=>.5*Math.exp(g/255*Math.log(8000));
+
+/* ================= world renderer ================= */
+let GRD=null,PM='c',PG=null,PZ=1,PK=1,HZ=0,HC=[200,200,200];
+function sty(col,em){
+ if(PM==='c'){const k=PK,h=HZ;let r=col[0]*k,g=col[1]*k,b=col[2]*k;if(GRD){const l=.3*r+.59*g+.11*b;r=(l+(r-l)*GRD.s)*GRD.t[0];g=(l+(g-l)*GRD.s)*GRD.t[1];b=(l+(b-l)*GRD.s)*GRD.t[2]}PG.fillStyle=`rgb(${(r*(1-h)+HC[0]*h)|0},${(g*(1-h)+HC[1]*h)|0},${(b*(1-h)+HC[2]*h)|0})`;return true}
+ if(PM==='d'){PG.fillStyle=gray(PZ);return true}
+ if(em){PG.fillStyle=css(em);return true}return false}
+const R=(x,y,w,h,col,em)=>{if(sty(col,em))PG.fillRect(x,y,w,h)};
+const E=(x,y,rx,ry,col,em)=>{if(!sty(col,em))return;PG.beginPath();PG.ellipse(x,y,Math.max(rx,.001),Math.max(ry,.001),0,0,6.2832);PG.fill()};
+const P=(pts,col,em)=>{if(!sty(col,em))return;PG.beginPath();PG.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)PG.lineTo(pts[i][0],pts[i][1]);PG.closePath();PG.fill()};
+const L=(x1,y1,x2,y2,w,col,em)=>{if(!sty(col,em))return;PG.strokeStyle=PG.fillStyle;PG.lineWidth=w;PG.lineCap='round';PG.beginPath();PG.moveTo(x1,y1);PG.lineTo(x2,y2);PG.stroke()};
+const RING=(x,y,r,w,col)=>{if(!sty(col))return;PG.strokeStyle=PG.fillStyle;PG.lineWidth=w;PG.beginPath();PG.arc(x,y,r,0,6.2832);PG.stroke()};
+const jit=(c,r,a)=>[clamp(c[0]+(r()-.5)*a,0,255),clamp(c[1]+(r()-.5)*a,0,255),clamp(c[2]+(r()-.5)*a,0,255)];
+
+const DR={
+ tree(o){const r=rng(o.seed);R(-.18,0,.36,o.h*.52,[88,64,44]);
+  const base=SC().id==='overcast'?[70,104,66]:[40,92,38];if(SC().id==='park'){E(-o.r*.5,.05,o.r*1.5,.16,[58,98,40])}
+  for(let i=0;i<20;i++){const a=r()*6.28,d=Math.sqrt(r());E(Math.cos(a)*o.r*.75*d,o.h*.64+Math.sin(a)*o.r*.55*d,o.r*(.3+r()*.2),o.r*(.26+r()*.18),jit(base,r,34))}
+  for(let i=0;i<70;i++){const a=r()*6.28,d=Math.sqrt(r());E(Math.cos(a)*o.r*d,o.h*.64+Math.sin(a)*o.r*.72*d,.11,.11,jit([base[0]+34,base[1]+44,base[2]+16],r,40))}},
+ bush(o){const r=rng(o.seed);const gc=[52,106,50];
+  for(let i=0;i<8;i++){E((r()-.5)*o.w*.8,o.h*(.35+r()*.2),o.w*(.18+r()*.1),o.h*(.3+r()*.2),jit(gc,r,30))}
+  const n=o.fl?26:40;for(let i=0;i<n;i++){const col=o.fl===1?[238,92,140]:o.fl===2?[250,214,70]:[86,150,66];E((r()-.5)*o.w*.95,o.h*(.2+r()*.6),.05,.05,jit(col,r,30))}},
+ lamp(o){R(-.06,0,.12,o.h,[58,58,64]);R(-.06,o.h-.1,.8,.1,[58,58,64]);E(.74,o.h-.1,.24,.1,[72,72,78]);
+  if(o.on){E(.74,o.h-.2,.2,.14,[255,232,180],[255,222,160])}},
+ bench(o){R(-.85,.42,1.7,.07,[120,84,56]);R(-.85,.62,1.7,.06,[120,84,56]);R(-.85,.8,1.7,.06,[120,84,56]);R(-.8,0,.07,.42,[50,50,56]);R(.73,0,.07,.42,[50,50,56]);R(-.8,.42,.07,.5,[50,50,56]);R(.73,.42,.07,.5,[50,50,56])},
+ building(o){const r=rng(o.seed);R(-o.w/2,0,o.w,o.h,o.col);R(-o.w/2-.3,o.h,o.w+.6,.5,[o.col[0]*.7,o.col[1]*.7,o.col[2]*.7]);
+  for(let yy=1.4;yy<o.h-1.6;yy+=3.2)for(let xx=-o.w/2+1;xx<o.w/2-1.4;xx+=2.3){
+   if(o.win==='lit'&&r()>(o.lt||.6))R(xx,yy,1.3,1.7,[110,90,64],[170-r()*50,125-r()*40,70]);
+   else R(xx,yy,1.3,1.7,[62,76,94])}},
+ cyclist(o){const red=[208,52,48],dk=[30,30,36],sk=[224,176,140];
+  for(const wx of [-.5,.5]){RING(wx,.34,.33,.035,dk);RING(wx,.34,.3,.012,[150,150,156]);
+   for(let i=0;i<16;i++){const a=i*Math.PI/8;L(wx,.34,wx+Math.cos(a)*.3,.34+Math.sin(a)*.3,.006,[170,170,176])}}
+  const fr=[40,70,150];
+  L(-.05,.3,-.26,.78,.04,fr);L(-.26,.78,.38,.74,.035,fr);L(-.05,.3,.38,.74,.04,fr);L(.38,.74,.5,.34,.035,[60,60,66]);L(-.05,.3,-.5,.34,.025,fr);L(-.26,.78,-.5,.34,.025,fr);
+  L(.36,.74,.36,.86,.03,dk);L(.3,.88,.5,.88,.035,dk);L(-.3,.8,-.18,.8,.05,dk);
+  L(-.28,.9,.14,.6,.13,[40,40,60]);L(.14,.6,.1,.22,.1,sk);L(.1,.22,.16,.2,.05,dk);
+  L(-.28,.92,.2,1.34,.27,red);L(.2,1.3,.47,.9,.08,red);L(.47,.9,.5,.88,.07,dk);
+  E(.3,1.48,.12,.115,sk);P([[.17,1.5],[.2,1.64],[.34,1.67],[.43,1.56],[.42,1.5]],[240,214,60]);E(.34,1.5,.05,.03,[30,30,40])}
+};
+const cvPool={};const mk=(n,w,h)=>{let c=cvPool[n];if(!c){c=cvPool[n]=document.createElement('canvas')}if(c.width!==w)c.width=w;if(c.height!==h)c.height=h;return c};
+let cache=null;let buf={};
+const fa=(n,len)=>{let a=buf[n];if(!a||a.length!==len)a=buf[n]=new Float32Array(len);return a};
+const LV=[0,2,4,8,14,24,40,64];
+
+function boxH(src,dst,W,H,ch,r,zero){const n=2*r+1;
+ for(let y=0;y<H;y++){const row=y*W*ch;for(let c=0;c<ch;c++){let s=0;
+  for(let i=-r;i<=r;i++){const x=i<0?(zero?-1:0):i>=W?(zero?-1:W-1):i;if(x>=0)s+=src[row+x*ch+c];else if(!zero)s+=src[row+c]}
+  for(let x=0;x<W;x++){dst[row+x*ch+c]=s/n;const xa=x+r+1,xb=x-r;
+   if(xa<W)s+=src[row+xa*ch+c];else if(!zero)s+=src[row+(W-1)*ch+c];
+   if(xb>=0)s-=src[row+xb*ch+c];else if(!zero)s-=src[row+c]}}}}
+function boxV(src,dst,W,H,ch,r,zero){const n=2*r+1,st=W*ch;
+ for(let x=0;x<W;x++)for(let c=0;c<ch;c++){const o=x*ch+c;let s=0;
+  for(let i=-r;i<=r;i++){const y=i<0?(zero?-1:0):i>=H?(zero?-1:H-1):i;if(y>=0)s+=src[o+y*st];else if(!zero)s+=src[o]}
+  for(let y=0;y<H;y++){dst[o+y*st]=s/n;const ya=y+r+1,yb=y-r;
+   if(ya<H)s+=src[o+ya*st];else if(!zero)s+=src[o+(H-1)*st];
+   if(yb>=0)s-=src[o+yb*st];else if(!zero)s-=src[o]}}}
+const rad=w=>Math.max(1,Math.round((w-1)/2));
+// disc-ish blur, diameter D (px). src/dst/tmp: distinct arrays, result in returned array
+function blurD(a,b,W,H,ch,D,zero){
+ if(D<1.3)return a;
+ const w1=rad(.72*D),w2=rad(.45*D);
+ boxH(a,b,W,H,ch,w1,zero);boxV(b,a,W,H,ch,w1,zero);boxH(a,b,W,H,ch,w2,zero);boxV(b,a,W,H,ch,w2,zero);return a}
+function build(low){
+ const W=DW,H=DH,n=W*H;
+ const sc=SC(),f=S.f,fpx=W*f/36,cx=W/2,cy=H/2,camH=1.5,cam=S.cam;
+ const yaw=camYaw(),cyw=Math.cos(yaw),syw=Math.sin(yaw);const rot=(X,Z)=>{const dx=X-cam.x,dz=Z-cam.z;return[dx*cyw-dz*syw,dx*syw+dz*cyw]};
+ const lf=sunLit();
+ const kObj=1-sc.ds*.6*(1-lf),kSub=1-sc.ds*.72*(1-lf),kGnd=groundK(sc);
+ const illum=kRGB(S.lightK);
+ const cC=mk('c',W,H),eC=mk('e',W,H),dC=mk('d',W,H);
+ const cg=cC.getContext('2d',{willReadFrequently:true}),eg=eC.getContext('2d',{willReadFrequently:true}),dg=dC.getContext('2d',{willReadFrequently:true});
+ for(const g of [cg,eg,dg]){g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H)}
+ HC=sc.haze;GRD=sc.sat!=null?{s:sc.sat,t:sc.tint||[1,1,1]}:null;
+ /* sky + hills + ground */
+ const gr=cg.createLinearGradient(0,0,0,cy);gr.addColorStop(0,css(sc.sky[0]));gr.addColorStop(1,css(sc.sky[1]));cg.fillStyle=gr;cg.fillRect(0,0,W,cy+1);
+ dg.fillStyle=gray(4000);dg.fillRect(0,0,W,cy+1);
+ if(sc.id==='night'){const r=rng(5);eg.fillStyle='rgb(200,200,220)';for(let i=0;i<60;i++){eg.fillRect(r()*W,r()*cy*.85,1.2,1.2)}}
+ if(sc.id==='park'){cg.fillStyle='rgba(255,255,255,.75)';const r=rng(9);for(let i=0;i<6;i++){const x=r()*W*1.2-W*.1,y=cy*(.2+r()*.5),s=fpx*.00022*(8+r()*10)*W/720*100;for(let j=0;j<5;j++){cg.beginPath();cg.ellipse(x+j*s*.45,y+(r()-.5)*s*.2,s*.5,s*.22,0,0,6.3);cg.fill()}}}
+ if(sc.id!=='studio'){ // distant hills
+  const r=rng(77),hz=cy,hh=fpx*180/3000;cg.fillStyle=css(sc.id==='night'?[16,18,34]:[120,150,170].map((v,i)=>v*.55+sc.haze[i]*.45));dg.fillStyle=gray(3000);
+  const pts=[];for(let x=-10;x<=W+10;x+=8){const wx=((x-cx)/fpx+yaw)*3000+cam.x;pts.push([x,hz-hh*(.4+.6*(Math.sin(wx*.0019)*.5+.5)*(.6+.4*Math.sin(wx*.0071+1)))])}
+  for(const g of [cg,dg]){g.beginPath();g.moveTo(-10,hz);pts.forEach(p=>g.lineTo(p[0],p[1]));g.lineTo(W+10,hz);g.closePath();g.fill()}}
+ // ground rows
+ {for(let y=Math.floor(cy);y<H;y++){const dy=y-cy+.5;const z=camH*fpx/dy;
+   cg.fillStyle=css(groundCol(sc,kGnd,z));cg.fillRect(0,y,W,1.5);
+   dg.fillStyle=gray(z);dg.fillRect(0,y,W,1.5)}
+  // path + texture
+  const proj=(X,Z)=>{const r=rot(X,Z);if(r[1]<.4)return null;return[cx+fpx*r[0]/r[1],cy+fpx*camH/r[1]]};
+  const line=(p1,p2,w,col)=>{if(!p1||!p2)return;if(p1[1]>H+6&&p2[1]>H+6)return;cg.strokeStyle=col;cg.lineWidth=w;cg.beginPath();cg.moveTo(p1[0],p1[1]);cg.lineTo(p2[0],p2[1]);cg.stroke()};
+  if(sc.path){const pw=PATH_W;
+   for(let y=Math.floor(cy)+1;y<H;y++){const z=camH*fpx/(y-cy+.5);
+    const x0=(-pw-cam.x-z*syw)/cyw,x1=(pw-cam.x-z*syw)/cyw;const p0=cx+x0*fpx/z,p1=cx+x1*fpx/z;
+    cg.fillStyle=css(pathCol(sc,kGnd,z));cg.fillRect(p0,y,p1-p0,1.5)}
+   for(let zz=0;zz<70;zz+=1){const Z=cam.z+zz;line(proj(-pw,Z),proj(pw,Z),Math.max(.6,fpx*.03/Math.max(1,rot(0,Z)[1])),'rgba(0,0,0,.16)')}
+   for(let zz=0;zz<70;zz+=3){const Z=Math.floor(cam.z)+zz;line(proj(0,Z),proj(0,Z+1.4),Math.max(.7,fpx*.05/Math.max(1,rot(0,Z)[1])),'rgba(255,255,255,.35)')}}
+  else {for(let zz=0;zz<40;zz+=1.5){const Z=Math.floor(cam.z)+zz;line(proj(-30,Z),proj(30,Z),Math.max(.6,fpx*.02/Math.max(1,rot(0,Z)[1])),'rgba(0,0,0,.10)')}}
+  if(sc.id==='park'||sc.id==='overcast'){const r=rng(3);cg.lineCap='round';for(let i=0;i<900;i++){const X=cam.x+(r()-.5)*40,Z=cam.z+1+Math.pow(r(),2)*70;if(Math.abs(X)<1.5)continue;const p=proj(X,Z);if(!p||p[0]<0||p[0]>W||p[1]>H)continue;const u=fpx/rot(X,Z)[1];cg.strokeStyle=`rgba(${60+r()*50|0},${110+r()*60|0},${40+r()*30|0},.8)`;cg.lineWidth=Math.max(.7,u*.02);cg.beginPath();cg.moveTo(p[0],p[1]);cg.lineTo(p[0]+(r()-.5)*u*.1,p[1]-u*(.08+r()*.1));cg.stroke()}}
+ }
+ /* objects */
+ const objs=sceneObjs(sc).map(o=>({...o}));
+ const subj={t:subjT(),x:S.subj.x,z:S.subj.z};
+ const dObj=o=>rot(o.x,o.z)[1];const zS=subjDepth();
+ const drawObj=(o,g,mode,k)=>{const rr=rot(o.x,o.z),z=rr[1];if(z<.6)return;const u=fpx/z,px=cx+u*rr[0],py=cy+u*camH;const ext=((o.w||(o.r||1)*2)+2)*u;if(px+ext<0||px-ext>W)return;
+  PM=mode;PG=g;PZ=z;PK=k;HZ=sc.hazeL>1e8?0:1-Math.exp(-z/sc.hazeL);g.save();g.translate(px,py);g.scale(u,-u);DR[o.t](o,z);g.restore()};
+ const bg=objs.filter(o=>dObj(o)>=zS).sort((p,q)=>dObj(q)-dObj(p));
+ const fgl=objs.filter(o=>dObj(o)<zS).sort((p,q)=>dObj(q)-dObj(p));
+ for(const o of bg){drawObj(o,cg,'c',kObj);drawObj(o,dg,'d',1);drawObj(o,eg,'e',1)}
+ /* extract BG */
+ const ci=cg.getImageData(0,0,W,H).data,ei=eg.getImageData(0,0,W,H).data,di=dg.getImageData(0,0,W,H).data;
+ const EG=5;
+ const bgA=fa('bg0',n*3),Zb=new Uint8Array(n);
+ for(let i=0,p=0;i<n;i++,p+=4){const ea=ei[p+3]/255;
+  bgA[i*3]=LUT[ci[p]]*illum[0]+LUT[ei[p]]*ea*EG;bgA[i*3+1]=LUT[ci[p+1]]*illum[1]+LUT[ei[p+1]]*ea*EG;bgA[i*3+2]=LUT[ci[p+2]]*illum[2]+LUT[ei[p+2]]*ea*EG;Zb[i]=di[p]}
+ /* blur stack */
+ const stack=[bgA],tB=fa('tB',n*3);
+ const sc2=W/720;
+ for(let l=1;l<LV.length;l++){const out=fa('bg'+l,n*3);out.set(bgA);const r=blurD(out,tB,W,H,3,LV[l]*sc2,false);stack.push(out)}
+ /* layers (RGBA premult) */
+ const mkLayer=(o,k)=>{const lc=mk('l',W,H),lg=lc.getContext('2d',{willReadFrequently:true});lg.setTransform(1,0,0,1,0,0);lg.clearRect(0,0,W,H);
+  drawObj(o,lg,'c',k);const id=lg.getImageData(0,0,W,H).data;const d=new Float32Array(n*4);
+  for(let i=0,p=0;i<n;i++,p+=4){const al=id[p+3]/255;d[i*4]=LUT[id[p]]*al*illum[0];d[i*4+1]=LUT[id[p+1]]*al*illum[1];d[i*4+2]=LUT[id[p+2]]*al*illum[2];d[i*4+3]=al}
+  return {d,z:rot(o.x,o.z)[1],o}};
+ const layers=[mkLayer(subj,kSub),...fgl.map(o=>mkLayer(o,kObj))];
+ layers[0].subj=true;
+ cache={W,H,n,stack,Zb,layers,low,fpx,key:0};
+}
+let noise=null,noiseN=0;
+function getNoise(n){if(noise&&noiseN===n)return noise;noise=new Float32Array(n*3);noiseN=n;const r=rng(1234);
+ const g=()=>{let u=0;for(let i=0;i<4;i++)u+=r();return(u-2)*1.732};
+ for(let i=0;i<n;i++){const s=g();for(let c=0;c<3;c++)noise[i*3+c]=.8*s+.6*g()}return noise}
+function cocPx(zm,sm,k,W,base){const d=zm*1000;const b=k*Math.abs(d-sm)/d*(W/36);return Math.sqrt(b*b+base*base)}
+function compose(){
+ const C=cache;if(!C)return;const{W,H,n}=C;const f=S.f,N=S.N,t=S.t,iso=S.iso;
+ const sm=Math.max(focusDist()*1000,f*1.6),k=DEMO_BOKEH*f*f/(N*(sm-f)),pxmm=W/36;
+ const base=.3*W/720+.0054*N*pxmm,maxD=70*W/720;
+ const Dz=z=>Math.min(cocPx(z,sm,k,W,base),maxD);
+ const sc2=W/720,lv=LV.map(v=>v*sc2);
+ const li=new Uint8Array(256),lf=new Float32Array(256);
+ for(let b=0;b<256;b++){const D=Dz(zOf(b));let i=0;while(i<lv.length-2&&D>=lv[i+1])i++;li[b]=i;lf[b]=clamp((D-lv[i])/(lv[i+1]-lv[i]),0,1)}
+ const out=fa('out',n*3);const st=C.stack,Zb=C.Zb;
+ for(let i=0;i<n;i++){const b=Zb[i],A=st[li[b]],B=st[li[b]+1],t2=lf[b],q=i*3;
+  out[q]=A[q]+(B[q]-A[q])*t2;out[q+1]=A[q+1]+(B[q+1]-A[q+1])*t2;out[q+2]=A[q+2]+(B[q+2]-A[q+2])*t2}
+ /* layers: subject (motion + defocus), foreground objects */
+ const fpx=W*f/36,tA=fa('lA',n*4),tB=fa('lB',n*4);
+ for(const Ly of C.layers){
+  let Lm=0;if(Ly.subj&&S.moving)Lm=Math.min(subjV()*t*fpx/Ly.z,W*.3);
+  const D=Dz(Ly.z);
+  if(Lm<1.3&&D<1.3){compo(out,Ly.d,n);continue}
+  tA.set(Ly.d);let A=tA,B=tB;
+  if(Lm>=1.3){const r=rad(Lm);boxH(A,B,W,H,4,r,true);const x=A;A=B;B=x}
+  if(D>=1.3){const w1=rad(.72*D),w2=rad(.45*D);boxH(A,B,W,H,4,w1,true);boxV(B,A,W,H,4,w1,true);boxH(A,B,W,H,4,w2,true);boxV(B,A,W,H,4,w2,true)}
+  compo(out,A,n)}
+ /* camera shake */
+ let Ls=S.handheld?Math.min(f*.12*t*pxmm,60*sc2):0;
+ if(Ls>=1.3){const o2=fa('o2',n*3),o3=fa('o3',n*3);const rh=rad(Ls*.94),rv=rad(Ls*.34);boxH(out,o2,W,H,3,rh,false);if(Ls*.34>=1.3){boxV(o2,o3,W,H,3,rv,false);out.set(o3)}else out.set(o2)}
+ /* exposure */
+ const dEV=EVscene()-EVcam();const gain=Math.pow(2,dEV);
+ const wbg=kRGB(S.wb),gR=1/wbg[0],gG=1,gB=1/wbg[2];
+ const crop=43.27/SENSOR.diag,isoF=iso/100,nz=getNoise(n);
+ const kS=2.5e-5*isoF,kR=1e-7*isoF*isoF,nk=crop*1.6;
+ if(!outImg||outImg.width!==W)outImg=new ImageData(W,H);const od=outImg.data;
+ const hist=new Float32Array(64);
+ for(let i=0,p=0;i<n;i++,p+=4){let q=i*3;
+  let r=out[q]*gain*gR,g=out[q+1]*gain*gG,b=out[q+2]*gain*gB;
+  r+=nz[q]*nk*Math.sqrt(kS*Math.max(r,0)+kR);g+=nz[q+1]*nk*Math.sqrt(kS*Math.max(g,0)+kR);b+=nz[q+2]*nk*Math.sqrt(kS*Math.max(b,0)+kR);
+  r=tone(r);g=tone(g);b=tone(b);
+  const R8=OETF[(r*4096)|0],G8=OETF[(g*4096)|0],B8=OETF[(b*4096)|0];
+  od[p]=R8;od[p+1]=G8;od[p+2]=B8;od[p+3]=255;
+  hist[((.2126*R8+.7152*G8+.0722*B8)>>2)]++}
+ const cv=document.getElementById('demoCv');cv.getContext('2d').putImageData(outImg,0,0);return dEV}
+function compo(out,L,n){for(let i=0;i<n;i++){const a=L[i*4+3];if(a<=0)continue;const ia=1-a,q=i*3,p=i*4;out[q]=L[p]+ia*out[q];out[q+1]=L[p+1]+ia*out[q+1];out[q+2]=L[p+2]+ia*out[q+2]}}
+function tone(x){if(x<=.72)return x<0?0:x;return .72+.28*(1-Math.exp(-(x-.72)/.28))}
+const DN={en:{bright:'Too bright by %s stops. Close the aperture or speed up the shutter.',dark:'Too dark by %s stops. Open the aperture or slow the shutter.',ok:'In this demo the brightness stays balanced for you.',wide:' Wide aperture: the background melts away.',narrow:' Small aperture: everything is sharp.',slow:' Slow shutter: the cyclist blurs.',fast:' Fast shutter: the cyclist is frozen.'},
+cs:{bright:'Příliš světlé o %s EV. Přivřete clonu nebo zrychlete závěrku.',dark:'Příliš tmavé o %s EV. Otevřete clonu nebo zpomalte závěrku.',ok:'V ukázce se jas vyvažuje za vás.',wide:' Široce otevřená clona: pozadí se rozmaže.',narrow:' Přivřená clona: všechno je ostré.',slow:' Pomalá závěrka: cyklista se rozmaže.',fast:' Rychlá závěrka: cyklista je zmrazený.'}};
+let dEV=0;
+function demoNote(){const d=DN[LANG],a=Math.abs(dEV),v=a.toFixed(1).replace('.',LANG==='cs'?',':'.');
+ let t=d.ok;
+ t+=S.N<=3.2?d.wide:S.N>=8?d.narrow:'';t+=S.t>=1/60?d.slow:S.t<=1/200?d.fast:'';
+ document.getElementById('note').textContent=t}
+function demoUpdate(){S.N=APS[+apIn.value];S.t=SHS[+shIn.value];
+ apOut.textContent='f/'+S.N;shOut.textContent=fmtSh(S.t);osd.textContent='f/'+S.N+' · '+fmtSh(S.t)+' · ISO 100';
+ S.lightEV=EVcam()-SC().ev;dEV=compose();demoNote()}
+const apIn=document.getElementById('apIn'),shIn=document.getElementById('shIn'),apOut=document.getElementById('apOut'),shOut=document.getElementById('shOut'),osd=document.getElementById('osd');
+let raf=0;const sched=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;demoUpdate()})};
+apIn.oninput=sched;shIn.oninput=sched;
+build(false);demoUpdate();
 </script>
-<script type="module" src="js/init.js"></script>
 </body>
 </html>

@@ -14,10 +14,10 @@ class _Quiet(http.server.SimpleHTTPRequestHandler):
 _srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(_Quiet, directory=str(ROOT)))
 threading.Thread(target=_srv.serve_forever, daemon=True).start()
 
-def url(name='index.html'):
+def url(name='app.html'):
     return f'http://127.0.0.1:{_srv.server_port}/{name}'
 
-URL = url('index.html')
+URL = url('app.html')
 SHOTS = pathlib.Path(os.environ.get('PHOTO_SIM_SHOTS') or ROOT / 'shots')
 SHOTS.mkdir(parents=True, exist_ok=True)
 

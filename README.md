@@ -10,7 +10,7 @@ This repository holds the **Sandbox prototype**: plain HTML, CSS and JavaScript 
 
 ## Try it
 
-Landing page: `landing.html` (will become the entry page later). The app itself needs a web server, because the code is split into ES modules (a browser blocks them when a page is opened from disk). In this folder run `python3 -m http.server` and open `http://localhost:8000/` in Chrome, Edge, Safari or Firefox. GitHub Pages works as it is.
+The entry page is the landing page, `index.html`; its buttons lead into the Sandbox, `app.html`. The app needs a web server, because the code is split into ES modules (a browser blocks them when a page is opened from disk). In this folder run `python3 -m http.server` and open `http://localhost:8000/` (the landing page; the Sandbox is `app.html`) in Chrome, Edge, Safari or Firefox. GitHub Pages works as it is.
 
 What to try:
 
@@ -32,8 +32,8 @@ Settings → Pages → Source: Deploy from a branch → Branch: `main`, folder `
 
 | Path | What it is |
 |---|---|
-| `landing.html` | Landing page (static, EN/CS), leads into the Sandbox |
-| `index.html` | The Sandbox page: markup only |
+| `index.html` | Landing page (static, EN/CS), the entry page, leads into the Sandbox |
+| `app.html` | The Sandbox page: markup only |
 | `css/` | Styles (base, layout, stage, camera, panels, responsive, menu) |
 | `js/` | The code as ES modules, entry point `js/init.js` (see `CLAUDE.md` for the file list) |
 | `CLAUDE.md` | Handover for Claude Code: how the code works, conventions, next steps |

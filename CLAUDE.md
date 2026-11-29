@@ -6,15 +6,15 @@ You are taking over **Photo Sim**, a photography teaching simulator, from a Clau
 
 - Keep explanations brief and to the point.
 - When you need a decision from him, ask in interactive form (multiple-choice question), not as a long text question.
-- Focus is **the Sandbox**, plus the landing page that leads into it (`landing.html`). Lesson, Challenge, Phone portrait and progress features come later.
+- Focus is **the Sandbox**, plus the landing page (`index.html`, the entry page) that leads into it (`app.html`). Lesson, Challenge, Phone portrait and progress features come later.
 - Every time the prototype is reworked, save a screenshot of the new version with a short note of what changed into `docs/VERSION_LOG.md` (newest entry first, screenshots in `docs/screenshots/`).
 - Czech and English UI (EN / CS toggle). He writes in English to you.
 
 ## What exists
 
-The app is split into files (since `refactor/split-files`; the old rule "everything in one `index.html`" no longer applies, by the owner's decision). Canvas 2D, plain JavaScript as **ES modules**, no frameworks, no build step, no network at runtime. Because of the modules the app has to be served over http (`python3 -m http.server`, GitHub Pages); opened from disk, `index.html` shows a note saying so.
+The app is split into files (since `refactor/split-files`; the old rule "everything in one file" no longer applies, by the owner's decision). Canvas 2D, plain JavaScript as **ES modules**, no frameworks, no build step, no network at runtime. Because of the modules the app has to be served over http (`python3 -m http.server`, GitHub Pages); opened from disk, `index.html` shows a note saying so.
 
-`index.html` is markup only. Styles are in `css/`, code in `js/`. Entry point `js/init.js` (start-up, `window.__sim` for tests). Each module imports what it needs; the import cycles between UI modules are fine because they are only used at call time. Top-level code that runs when a module loads (event listeners, look-up tables) must not use another module's bindings except `$` from `util.js` and `scv` from `stage/view.js`; anything else belongs in `init.js`.
+`app.html` (the Sandbox) is markup only; the entry page of the site is the landing page `index.html`, which links to it. Styles are in `css/`, code in `js/`. Entry point `js/init.js` (start-up, `window.__sim` for tests). Each module imports what it needs; the import cycles between UI modules are fine because they are only used at call time. Top-level code that runs when a module loads (event listeners, look-up tables) must not use another module's bindings except `$` from `util.js` and `scv` from `stage/view.js`; anything else belongs in `init.js`.
 
 | File | Contents |
 |---|---|
@@ -41,11 +41,11 @@ The files are an automatic split of the former single script, then formatted wit
 
 ## Landing page
 
-`landing.html` (next to `index.html`; live at `https://bremondr.github.io/photo-sim/landing.html`) is a separate single file: static, no dependencies, no network, EN / CS switch, same `:root` colours and fonts as the app. Built from the wireframe `docs/wireframe/landing.html`. Both "Open the Sandbox" buttons link to `index.html`. It is not yet the first page opened at the root; moving it there means renaming the app file (to `sandbox.html`) and updating `tools/_pw.py`, the README and this file.
+`index.html` (the entry page; live at `https://bremondr.github.io/photo-sim/`; it was `landing.html` before the entry swap) is a separate single file: static, no dependencies, no network, EN / CS switch, same `:root` colours and fonts as the app. Built from the wireframe `docs/wireframe/landing.html`. Both "Open the Sandbox" buttons link to `index.html`. It is not yet the first page opened at the root; moving it there means renaming the app file (to `sandbox.html`) and updating `tools/_pw.py`, the README and this file.
 
 - Blocks built: top bar, hero with the live mini demo, "Try it in 30 seconds" (three steps with inline HTML/SVG UI mocks), "What you will understand", "How it works", footer. Dropped: closing call to action, three views. Parked: scene teasers, for teachers.
 - Text is in the `I` dictionary inside the page (`data-i` attributes); the **Czech text was written by Claude and still needs the owner's review**.
-- **Live mini demo:** park + cyclist, fixed camera, aperture and shutter sliders. Its renderer is a **copy** of `build()` / `compose()` from `index.html` (look for `P1 live demo`); changes to the app's renderer do not carry over, so port them by hand if they matter. Differences on purpose: 480×320, no scene switch, brightness auto-balanced (`S.lightEV` follows the exposure), and the background blur multiplied by `DEMO_BOKEH` (6) so the aperture is visible in a small picture.
+- **Live mini demo:** park + cyclist, fixed camera, aperture and shutter sliders. Its renderer is a **copy** of `build()` / `compose()` from the app (`js/render/`, `js/compose.js`) (look for `P1 live demo`); changes to the app's renderer do not carry over, so port them by hand if they matter. Differences on purpose: 480×320, no scene switch, brightness auto-balanced (`S.lightEV` follows the exposure), and the background blur multiplied by `DEMO_BOKEH` (6) so the aperture is visible in a small picture.
 - Layout rules learned the hard way: the text under the sliders has a fixed height and the hero is top-aligned, so nothing moves while sliders change; the shutter range (1/250 to 1/15) is chosen so every slider step visibly changes the picture.
 - `python3 tools/landing.py` checks desktop and phone (EN and CS): no page errors, no horizontal overflow, buttons point to the app, language switch, and with real pointer drags and a 4x slower CPU: the picture responds to both sliders, nothing shifts (layout shift below 0.001), and f/2 differs clearly from f/16. Run it after any change to `landing.html`.
 

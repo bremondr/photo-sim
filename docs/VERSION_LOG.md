@@ -15,6 +15,8 @@ Proof against `main` (`tools/check.sh compare`): all 12 canvas hashes (9 scenes 
 
 **Step 4 – formatting.** Prettier (`.prettierrc.json`, width 120) turned the 57 lines over 200 characters (longest 492) into normal code: the 997 lines became about 3800 in 25 files, the largest 363 lines (`render/paint.js`, `explain.js`); `camera3()` moved out of `stage/above.js` into `stage/camera3.js`. `drawAbove` is still one 330-line function; splitting it needs real restructuring and is left for later. Proof as in step 3, same result (12 hashes, 161 styles, exact camera-view shots, scripts pass). A scope check found no undefined name and no unused import in any module.
 
+**Step 5 – entry page.** The site now starts at the landing page: `landing.html` became `index.html` (the root address) and the Sandbox moved from `index.html` to `app.html`; both "Open the Sandbox" buttons point to `app.html`. Tools, README, CLAUDE.md and TESTING.md follow. `main` had no new changes since the last merge. Checked: canvas hashes still identical, root address loads the landing page, its button opens the working app, `landing.py`, `explain.py`, `feedback.py` pass.
+
 **Left for later (owner's decision on the landing page: leave the copy for now).** `landing.html` keeps its own renderer copy. Follow-ups found in the audit: `drawAbove` is one 330-line function; `drawTop`, `drawAbove` and `build` repeat ground and path drawing; `rt` could be grouped (paint state, view state); a few strings are still outside the `I` dictionary (`'EV '`, unit strings, scene labels in tools); `loopState`, `drag` and similar module-level state could be passed explicitly.
 
 ![Sandbox after step 4](screenshots/refactor_02_modules.png)

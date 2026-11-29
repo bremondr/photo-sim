@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 h = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(ROOT))
 h.log_message = lambda *a, **k: None
 srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), h); threading.Thread(target=srv.serve_forever, daemon=True).start()
-URL = f"http://127.0.0.1:{srv.server_port}/index.html"
+URL = f"http://127.0.0.1:{srv.server_port}/app.html"
 with sync_playwright() as p:
     b = launch(p)
     ctx = b.new_context(viewport={"width": 1180, "height": 820}); pg = ctx.new_page(); errs = []; reqs = []
@@ -47,5 +47,5 @@ with sync_playwright() as p:
     print("external requests:", [r for r in reqs if not r.startswith("data:")])
     print("errors:", errs); b.close()
     # opened as a file: the app cannot start (ES modules) and says how to open it
-    b = launch(p); pg = b.new_page(viewport={"width": 1180, "height": 820}); pg.goto(ROOT.joinpath("index.html").as_uri()); pg.wait_for_timeout(700)
+    b = launch(p); pg = b.new_page(viewport={"width": 1180, "height": 820}); pg.goto(ROOT.joinpath("app.html").as_uri()); pg.wait_for_timeout(700)
     print("file:// note:", pg.locator("#fileNote").inner_text()[:60]); b.close()

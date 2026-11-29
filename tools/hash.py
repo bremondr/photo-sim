@@ -23,7 +23,7 @@ def run():
     with sync_playwright() as p:
         b = launch(p)
         for name, js in CASES:
-            pg = b.new_page(viewport={"width": 1180, "height": 820}); pg.goto(url('index.html')); pg.wait_for_timeout(800)
+            pg = b.new_page(viewport={"width": 1180, "height": 820}); pg.goto(url('app.html')); pg.wait_for_timeout(800)
             pg.evaluate(js); pg.wait_for_timeout(1200)
             d = pg.evaluate("()=>document.querySelector('#lcd').toDataURL()")
             out[name] = hashlib.md5(d.encode()).hexdigest()[:12]; pg.close()
