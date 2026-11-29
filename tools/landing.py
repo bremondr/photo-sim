@@ -55,6 +55,13 @@ with sync_playwright() as p:
                 chk(len(steps) >= 8, f'{name}/{lang}: {sl} drag changes the picture on {len(steps)} of 10 steps')
                 chk(len(tops) <= 2, f'{name}/{lang}: {sl} drag does not move headline or demo box {sorted(tops)}')
             cls = pg.evaluate('window.__cls') - cls0
+            # aperture must change the picture a lot between wide open and closed down (background blur)
+            def pix():
+                return pg.evaluate("(()=>{const c=document.getElementById('demoCv');return Array.from(c.getContext('2d').getImageData(0,0,c.width,c.height).data)})()")
+            pg.fill('#apIn', '3'); pg.wait_for_timeout(300); pa = pix()
+            pg.fill('#apIn', '21'); pg.wait_for_timeout(300); pb = pix()
+            md = sum(abs(x - y) for x, y in zip(pa, pb)) / len(pa)
+            chk(md >= 3.0, f'{name}/{lang}: f/2 vs f/16 differ clearly (mean pixel difference {md:.2f})')
             chk(cls < 0.001, f'{name}/{lang}: layout shift while dragging {cls:.4f}')
             ctx.close()
 sys.exit(1 if bad else 0)
