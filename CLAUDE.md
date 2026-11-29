@@ -30,14 +30,14 @@ The app is split into files (since `refactor/split-files`; the old rule "everyth
 | `js/compose.js` | per-pixel exposure, depth of field, motion blur, shake, white balance, noise, tone curve, histogram |
 | `js/ui.js` | readouts, meter, balance scale |
 | `js/explain.js` | `shoot()`, `explainItems()`, `renderExplain()`, `drawHl()`: shutter button, frozen shot, "what changed" panel, marks on the picture |
-| `js/stage/` | `view.js` (stage canvas, `drawStage`), `top.js` (`drawTop`), `above.js` (`drawAbove(g, 'above'|'eye')`, `camera3()`) |
+| `js/stage/` | `view.js` (stage canvas, `drawStage`), `top.js` (`drawTop`), `above.js` (`drawAbove(g, 'above'|'eye')`), `camera3.js` (camera body) |
 | `js/loop.js` | render loop (`frame`, `invGeo`, `invComp`), `toast` |
 | `js/interactions.js`, `controls.js`, `compass.js` | dragging camera, subject and sun, tap-to-focus; chips, popovers, scene buttons; sun compass |
 | `js/wheels.js`, `js/ring.js` | the three horizontal strips (`makeWheel`: aperture, shutter, ISO), balance scale click; the zoom ring |
 | `js/feedback.js` | feedback menu and panel (loads `vendor/feedback-kit` on first use) |
 | `js/init.js` | start-up order |
 
-The files are an automatic split of the former single script: the code inside is unchanged. Long lines are being reformatted step by step (see `docs/VERSION_LOG.md`).
+The files are an automatic split of the former single script, then formatted with Prettier (`.prettierrc.json`; run `npx prettier@3 --write "js/**/*.js"` after editing, a dev-time tool only, nothing is needed to run the app). The behaviour is unchanged; proof in `docs/VERSION_LOG.md`.
 
 ## Physics model (keep consistent)
 

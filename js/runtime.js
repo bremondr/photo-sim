@@ -8,8 +8,8 @@ export const rt = {
   PZ: 1,
   PK: 1,
   HZ: 0,
-  HC: [200,200,200],
+  HC: [200, 200, 200],
   SUN: null,
   cache: null,
-  stageDirty: true,
+  stageDirty: true
 };
