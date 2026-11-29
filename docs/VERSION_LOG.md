@@ -18,6 +18,18 @@ Newest first. The original log with all screenshots lives in Claude.ai (link in 
 ![Street at midday with detailed facades](screenshots/v616_street_facades.png)
 ![Street at dusk](screenshots/v616_street_dusk.png)
 
+## Fix – stage and picture pointer listeners were dead after the split (branch `fix/import-interactions`)
+
+The split (refactor, PR #7) left `js/interactions.js` out of the import graph: nothing imported it, so its listeners never ran. On `main` tap-to-focus on the camera picture and on the stage, dragging the camera, subject and sun on the stage, and scroll-to-zoom on the picture did nothing (visible in `tools/explain.py` as "after focus tap frozen: True"). The pixel-hash and style checks cannot see this because they never click.
+
+**What changed**
+- `js/init.js` imports `./interactions.js`. That is the whole fix.
+- New checks that fail on this kind of bug: `tools/reach.py` (every `js/` file reachable from `js/init.js`), `tools/listeners.py` with `tools/listeners.expected.json` (the 49 listeners registered while loading, taken from the single-file app before the split), `tools/behaviour.py` (41 checks with real mouse and keyboard input: picture tap and scroll, drag camera/subject/sun, tap subject in all three views, the three strips by drag, tap and key, zoom ring, light panel and compass, balance scale, scene and condition chips, shake and move, placeholder toast, EN/CS, shutter and Explain, feedback menu and F key). `tools/inter.py` and `tools/explain.py` now assert instead of only printing. `tools/check.sh compare` runs all of it and prints ALL CHECKS PASSED or CHECKS FAILED.
+- Audit against the single-file app (commit 6361f8a, run with `behaviour.py --root`): all 41 checks pass there and on the fixed code with identical results; the listener lists are identical (49 vs 49). On unfixed `main` exactly the 5 listeners of `interactions.js` were missing (`#lcd` pointerdown and wheel, `#stageCv` pointerdown, pointermove, pointerup) and 8 behaviour checks fail. Nothing else stopped working.
+- Camera-canvas hashes, computed styles and screenshots are unchanged against `main`.
+
+![Sandbox after the fix](screenshots/refactor_03_fix.png)
+
 ## Refactor – split into files (branch `refactor/split-files`)
 
 Owner's decisions: ES modules (the app is then opened over http, not from disk), the proposed file tree, and non-overlapping parts first. While this step was being done the scenes workshop and the landing demo fix landed on `main`; `main` was merged into the branch and the CSS split redone on top of it, so everything below is measured against the new `main` (places and conditions, `PLACES`/`CONDS`/`setScene`). Behaviour and look do not change.

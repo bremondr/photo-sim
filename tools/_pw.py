@@ -14,6 +14,12 @@ class _Quiet(http.server.SimpleHTTPRequestHandler):
 _srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(_Quiet, directory=str(ROOT)))
 threading.Thread(target=_srv.serve_forever, daemon=True).start()
 
+def serve(root):
+    """Serve another folder (for example a checkout of an older commit) and return its url(name) function."""
+    srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(_Quiet, directory=str(root)))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return lambda name='app.html': f'http://127.0.0.1:{srv.server_port}/{name}'
+
 def url(name='app.html'):
     return f'http://127.0.0.1:{_srv.server_port}/{name}'
 
