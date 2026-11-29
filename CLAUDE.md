@@ -12,7 +12,7 @@ You are taking over **Photo Sim**, a photography teaching simulator, from a Clau
 
 ## What exists
 
-`index.html` is the entire prototype: one file, about 840 lines, canvas 2D, no dependencies, no network at runtime. Keep it that way unless the owner decides otherwise.
+`index.html` is the entire prototype: one file, about 1000 lines, canvas 2D, no dependencies, no network at runtime. Keep it that way unless the owner decides otherwise.
 
 Sections in the file, in order (search for the `/* ====` banners):
 
@@ -26,6 +26,7 @@ Sections in the file, in order (search for the `/* ====` banners):
 | world renderer | `DR{}` object drawers (tree, bush, lamp, bench, building, backdrop, softbox, reflector, plant, stool, neon, bulb, cartail, model, cyclist), `build(low)` |
 | compose | per-pixel exposure, depth of field, motion blur, shake, white balance, noise, tone curve, histogram |
 | UI updates | readouts, meter, balance scale |
+| explain | `shoot()`, `explainItems()`, `renderExplain()`, `drawHl()`: shutter button, frozen shot, "what changed" panel, marks on the picture |
 | stage views | `drawTop`, `drawAbove(g, 'above'|'eye')`, `camera3()` |
 | interactions | dragging camera, subject and sun, tap-to-focus, chips and popovers |
 | knobs / vertical wheels / zoom ring | the three wheels (`makeWheel`) and the zoom ring |
@@ -61,15 +62,15 @@ The studio scene uses a standing **model** as subject (`subjT()` returns `'model
 
 ## Testing
 
-`tools/` has Playwright scripts (`pip install playwright && playwright install chromium`). The page exposes `window.__sim` (state `S`, `SCENES`, `build`, `compose`, `invGeo`, `invComp`, `setFocal`, …) for tests. Run them from the repo root and look at the screenshots in `shots/` (git-ignored). `tools/_pw.py` holds paths and browser launch (set `PHOTO_SIM_CHROMIUM` for a custom browser, `PHOTO_SIM_SHOTS` for the output folder). To prove a refactor changed nothing: `tools/run_all.sh before`, edit, `tools/run_all.sh after`, then `python3 tools/compare.py before after` (output is deterministic, so any difference is real).
+`tools/` has Playwright scripts (`pip install playwright && playwright install chromium`). The page exposes `window.__sim` (state `S`, `SCENES`, `build`, `compose`, `invGeo`, `invComp`, `setFocal`, …) for tests. Run them from the repo root and look at the screenshots in `shots/` (git-ignored). `tools/explain.py` exercises the shutter and Explain panel. `tools/_pw.py` holds paths and browser launch (set `PHOTO_SIM_CHROMIUM` for a custom browser, `PHOTO_SIM_SHOTS` for the output folder). To prove a refactor changed nothing: `tools/run_all.sh before`, edit, `tools/run_all.sh after`, then `python3 tools/compare.py before after` (output is deterministic, so any difference is real).
 
 ## Known gaps and ideas
 
 - Overcast scene was only desaturated and cool-tinted; no overcast reference photo was found. It could use a flat grey sky and softer, shadowless objects.
 - Scenes were rebuilt from descriptions and from nine Unsplash reference photos viewed in a browser; the owner may supply better references. Procedural drawing only, no photos are bundled.
 - Free 3D rotation of the stage is parked (idea "Free 3D orbit"). The three fixed views are the decision for now.
-- Next iteration is designed in `docs/wireframe/explain.html` (see wireframe v6 in the log): Explain panel driven by a shutter button that freezes a real shot, plus a Show highlight on the picture. Not built yet.
-- Left out on purpose: Explain panel, Choose camera modal (the camera chip only shows a "later" note), Photo mode, menu, Level chip. Several chips show a "later" toast.
+- The Explain panel (prototype v6) is a first draft: sentences in `I` (keys `s*`, `r*`, `hl*`) are not yet reviewed; formula on tap, fix-it button and change history are parked ideas in `docs/wireframe/explain.html`.
+- Left out on purpose: Choose camera modal (the camera chip only shows a "later" note), Photo mode, menu, Level chip. Several chips show a "later" toast.
 - Full-frame sensor and 24–200 mm lens only.
 - Not yet tested with real users; this is what the repository publication is for. Collect feedback with `docs/TESTING.md`.
 

@@ -2,6 +2,21 @@
 
 Newest first. The original log with all screenshots lives in Claude.ai (link in the README); this is the copy for the repository. Prototype entries are for `index.html`; wireframe entries are for `docs/wireframe/`.
 
+## Prototype v6 – Shutter and Explain panel
+
+Built from wireframe v6 (`docs/wireframe/explain.html`).
+
+- **Shutter button** in the camera controls (below the aperture/shutter/ISO wheels). It takes a shot: the camera screen freezes, a "SHOT n · frozen" badge appears and the Explain panel says what changed since the previous shot (the first shot compares with the scene start). Any setting change unfreezes the screen and clears the marks; the panel keeps its last text, dimmed.
+- **Explain panel** under the balance scale: one sentence per changed dial, main effect first (aperture, shutter, ISO, zoom, white balance, scene light, light colour), then a result line (well exposed, too bright, too dark). English and Czech; numbers come from the physics model.
+- **Show on picture**: marks the effect on the frozen shot: blur extent in cm and px (or shake), clipped highlights or crushed shadows with their share, a 4× noise loupe, or the sharp zone as a green tint by distance.
+- **Layout (owner's idea)**: the three wheels now sit beside the camera screen, the camera card is wider and shorter (380 px instead of 546), the scene is narrower, and the stage buttons wrap in a narrower scene. This leaves room for all three cards on an 820 px high screen.
+- Picture pixels are unchanged: the camera screen canvas is bit-identical to v5.1 for all five scenes and after a settings change. `tools/explain.py` exercises the shutter, the panel, Show, Czech and unfreezing.
+- Open: the Examples and Sentences tabs of the wireframe were not reviewed, so sentence wording is a first draft.
+
+![Blur marked on the frozen shot](screenshots/v6_blur.png)
+![Noise loupe at ISO 6400](screenshots/v6_noise.png)
+![Sharp zone marked in green](screenshots/v6_dof.png)
+
 ## Wireframe v6 – Explain the why (Sandbox)
 
 Design round with the ux-design-loop skill. Wireframe: `docs/wireframe/explain.html` (data in `explain.data.json`, generator `generate_explain_v6.py`).
