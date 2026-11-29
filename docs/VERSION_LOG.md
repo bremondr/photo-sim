@@ -2,7 +2,7 @@
 
 Newest first. The original log with all screenshots lives in Claude.ai (link in the README); this is the copy for the repository. Prototype entries are for `index.html`; wireframe entries are for `docs/wireframe/`.
 
-## Refactor – split into files (branch `refactor/split-files`, in progress)
+## Refactor – split into files (branch `refactor/split-files`)
 
 Owner's decisions: ES modules (the app is then opened over http, not from disk), the proposed file tree, and non-overlapping parts first. While this step was being done the scenes workshop and the landing demo fix landed on `main`; `main` was merged into the branch and the CSS split redone on top of it, so everything below is measured against the new `main` (places and conditions, `PLACES`/`CONDS`/`setScene`). Behaviour and look do not change.
 
@@ -14,6 +14,8 @@ Owner's decisions: ES modules (the app is then opened over http, not from disk),
 Proof against `main` (`tools/check.sh compare`): all 12 canvas hashes (9 scenes + 3 settings changes) identical; computed style and box of every element identical; 28 screenshots identical or within 60 pixels of anti-aliasing on rounded button edges (full-page shots only; the camera canvas shots are exact); `explain.py`, `feedback.py`, `landing.py` pass with no page errors. Also: favicon link added (removes a 404 over http); `README.md` and `CLAUDE.md` describe the new layout, and the single-file rule is replaced.
 
 **Step 4 – formatting.** Prettier (`.prettierrc.json`, width 120) turned the 57 lines over 200 characters (longest 492) into normal code: the 997 lines became about 3800 in 25 files, the largest 363 lines (`render/paint.js`, `explain.js`); `camera3()` moved out of `stage/above.js` into `stage/camera3.js`. `drawAbove` is still one 330-line function; splitting it needs real restructuring and is left for later. Proof as in step 3, same result (12 hashes, 161 styles, exact camera-view shots, scripts pass). A scope check found no undefined name and no unused import in any module.
+
+**Left for later (owner's decision on the landing page: leave the copy for now).** `landing.html` keeps its own renderer copy. Follow-ups found in the audit: `drawAbove` is one 330-line function; `drawTop`, `drawAbove` and `build` repeat ground and path drawing; `rt` could be grouped (paint state, view state); a few strings are still outside the `I` dictionary (`'EV '`, unit strings, scene labels in tools); `loopState`, `drag` and similar module-level state could be passed explicitly.
 
 ![Sandbox after step 4](screenshots/refactor_02_modules.png)
 

@@ -83,6 +83,7 @@ The studio scene uses a standing **model** as subject (`subjT()` returns `'model
 
 ## Known gaps and ideas
 
+- Refactor follow-ups: `drawAbove` is one 330-line function; ground and path drawing is repeated in `build`, `drawTop` and `drawAbove`; `rt` could be grouped; `landing.html` still has its own renderer copy (owner: leave for now); a few strings are outside `I`.
 - Scene lighting: `SUN` (light direction in camera space, set in `build()`), `shadeF`/`sph` shade the drawers; cast shadows come from `shadowCasters`/`shadowPolys` and are drawn in the photo, the map and the 3D views (`paintShadows`). Light height and softness are per condition (`elev`, `soft`); `dim` darkens a look (park dusk and night). The park path is curved (`pathX`) in all three views. Park colours and layout follow Unsplash reference photos (viewed, not stored). Open: street buildings are flat blocks and cast no shadows; the park dusk sky is the orange street gradient; no rim light on the subject; dapples only in the photo.
 - Scenes were rebuilt from descriptions and from nine Unsplash reference photos viewed in a browser; the owner may supply better references. Procedural drawing only, no photos are bundled.
 - Free 3D rotation of the stage is parked (idea "Free 3D orbit"). The three fixed views are the decision for now.
