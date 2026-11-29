@@ -169,16 +169,54 @@ export const DR = {
   },
   building(o) {
     const r = rng(o.seed),
-      fb = SC().shade && rt.SUN ? shadeF(0, 0, -1) : 1;
-    if (fb !== 1) o = { ...o, col: shc(o.col, fb) };
-    R(-o.w / 2, 0, o.w, o.h, o.col);
-    R(-o.w / 2 - 0.3, o.h, o.w + 0.6, 0.5, [o.col[0] * 0.7, o.col[1] * 0.7, o.col[2] * 0.7]);
-    for (let yy = 1.4; yy < o.h - 1.6; yy += 3.2)
-      for (let xx = -o.w / 2 + 1; xx < o.w / 2 - 1.4; xx += 2.3) {
-        if (o.win === 'lit' && r() > (o.lt || 0.6))
-          R(xx, yy, 1.3, 1.7, [110, 90, 64], [170 - r() * 50, 125 - r() * 40, 70]);
+      sd = SC().shade && rt.SUN,
+      fb = sd ? shadeF(0, 0, -1) : 1,
+      col = fb !== 1 ? shc(o.col, fb) : o.col,
+      lit = o.win === 'lit',
+      W = o.w,
+      H = o.h,
+      x0 = -W / 2,
+      sh = 3,
+      glass = lit ? [92, 72, 50] : [54, 66, 84];
+    // wall in bands: darker near the street (occlusion), lighter higher up
+    for (let i = 0; i < 8; i++) R(x0, (H * i) / 8, W, H / 8 + 0.02, shc(col, 0.84 + 0.2 * (i / 7)));
+    R(x0 - 0.3, H, W + 0.6, 0.5, shc(col, 0.7));
+    R(x0 - 0.2, H - 0.45, W + 0.4, 0.16, shc(col, 0.9));
+    if (r() < 0.65) R(x0 + W * (0.12 + 0.55 * r()), H + 0.5, 1.6 + 1.4 * r(), 0.9 + r(), shc(col, 0.62));
+    // shop front: glass bays with an awning, one door
+    R(x0, 0, W, sh, shc(col, 0.74));
+    const aw = [
+        [168, 52, 48],
+        [52, 98, 140],
+        [60, 120, 80],
+        [200, 160, 60]
+      ],
+      door = Math.floor(r() * Math.max(1, Math.floor((W - 3) / 3.1)));
+    let bay = 0;
+    for (let xx = x0 + 0.5; xx < x0 + W - 2.4; xx += 3.1, bay++) {
+      const ac = shc(aw[Math.floor(r() * 4)], fb);
+      if (bay === door) R(xx + 0.3, 0, 1.3, 2.4, shc([40, 36, 34], fb));
+      else R(xx, 0.3, 2.6, 2.1, shc(glass, 1), lit ? [52 - 10 * r(), 36 - 7 * r(), 20] : null);
+      R(xx - 0.1, 2.55, 2.8, 0.5, ac);
+      R(xx - 0.1, 2.55, 0.35, 0.5, shc(ac, 1.25));
+      R(xx + 0.95, 2.55, 0.35, 0.5, shc(ac, 1.25));
+      R(xx + 2.05, 2.55, 0.35, 0.5, shc(ac, 1.25));
+    }
+    // upper floors: framed windows with lintel, sill and some balconies
+    for (let yy = sh + 1.1; yy < H - 1.6; yy += 3.2) {
+      const bal = r() < 0.4;
+      for (let xx = x0 + 1; xx < x0 + W - 1.4; xx += 2.3) {
+        R(xx - 0.12, yy - 0.12, 1.54, 1.94, shc(col, 1.12));
+        if (lit && r() > (o.lt || 0.6)) R(xx, yy, 1.3, 1.7, [110, 90, 64], [170 - r() * 50, 125 - r() * 40, 70]);
         else R(xx, yy, 1.3, 1.7, [62, 76, 94]);
+        R(xx, yy + 1.5, 1.3, 0.2, [40, 50, 66]);
+        R(xx - 0.18, yy - 0.26, 1.66, 0.14, shc(col, 1.2));
+        if (bal) {
+          R(xx - 0.3, yy - 0.42, 1.9, 0.1, shc(col, 0.6));
+          for (let k = 0; k < 5; k++) R(xx - 0.25 + k * 0.45, yy - 0.42, 0.05, 0.4, shc(col, 0.6));
+        }
       }
+    }
   },
   backdrop(o) {
     const n = 10;

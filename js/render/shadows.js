@@ -47,8 +47,8 @@ const SHADOW_CASTER = o => {
 export function shadowCasters(objs, subj) {
   const cs = [];
   for (const o of [...objs, subj]) {
-    if (o.t === 'building' || dep(o.x, o.z) < 1) continue;
-    const c = SHADOW_CASTER(o);
+    if ((o.t === 'building' && SC().place !== 'street') || dep(o.x, o.z) < 1) continue;
+    const c = o.t === 'building' ? 'box' : SHADOW_CASTER(o);
     if (c) cs.push([o, c]);
   }
   return cs;
@@ -65,7 +65,11 @@ export function shadowPolys(sc, cs, sf) {
     dZ = Math.cos(sa),
     cot = sc.elev >= 89 ? 0 : Math.min(30, 1 / Math.tan((sc.elev * Math.PI) / 180)),
     out = [];
-  for (const [o, c] of cs)
+  for (const [o, c] of cs) {
+    if (c === 'box') {
+      out.push(buildingShadow(o, dX, dZ, cot, sf));
+      continue;
+    }
     for (const [dx, dz, h, rx, rz] of c) {
       const ox = o.x + dx * LX[0] + dz * LZ[0] + dX * h * cot,
         oz = o.z + dx * LX[1] + dz * LZ[1] + dZ * h * cot,
@@ -78,7 +82,41 @@ export function shadowPolys(sc, cs, sf) {
       }
       out.push(pts);
     }
+  }
   return out;
+}
+/* a building's shadow: its footprint (8 m deep behind the front wall) swept along the shadow direction, as a convex hull */
+function buildingShadow(o, dX, dZ, cot, sf) {
+  const D = 8,
+    len = Math.min(60, o.h * cot),
+    x0 = o.x - o.w / 2,
+    x1 = o.x + o.w / 2,
+    z0 = o.z,
+    z1 = o.z + D,
+    pts = [];
+  for (const [x, z] of [
+    [x0, z0],
+    [x1, z0],
+    [x1, z1],
+    [x0, z1]
+  ])
+    pts.push([x, z], [x + dX * len, z + dZ * len]);
+  pts.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const cr = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]),
+    lo = [],
+    up = [];
+  for (const p of pts) {
+    while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop();
+    lo.push(p);
+  }
+  for (const p of pts.slice().reverse()) {
+    while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop();
+    up.push(p);
+  }
+  const hull = lo.slice(0, -1).concat(up.slice(0, -1)),
+    cx = hull.reduce((a, p) => a + p[0], 0) / hull.length,
+    cz = hull.reduce((a, p) => a + p[1], 0) / hull.length;
+  return hull.map(p => [cx + (p[0] - cx) * sf, cz + (p[1] - cz) * sf]);
 }
 /* feathered shadows on a flat view; toPt maps world (X,Z) to view pixels or null */
 export function paintShadows(g, W, H, toPt, objs, subj) {

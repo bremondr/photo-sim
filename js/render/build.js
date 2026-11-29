@@ -254,7 +254,7 @@ export function build(low) {
       for (const poly of shadowPolys(sc, cs, sf)) {
         let ok = true;
         sg.beginPath();
-        for (let k = 0; k < 20; k++) {
+        for (let k = 0; k < poly.length; k++) {
           const q = projG(poly[k][0], poly[k][1]);
           if (!q) {
             ok = false;
