@@ -317,7 +317,7 @@ function sceneObjs(sc){
    {t:'tree',x:8,z:12,h:7.5,r:2.4,seed:4},{t:'tree',x:-9,z:10,h:8,r:2.7,seed:5},{t:'tree',x:5,z:33,h:10,r:3.2,seed:6},{t:'tree',x:-12,z:30,h:10,r:3,seed:7},
    {t:'bush',x:-3.3,z:11,w:2.6,h:1.4,seed:8},{t:'bush',x:3.4,z:14,w:3,h:1.5,seed:9},
    {t:'lamp',x:3.1,z:10.5,h:4.4,on:0},{t:'bench',x:-1.8,z:7,seed:3},
-   {t:'building',x:-14,z:75,w:34,h:15,col:[168,160,150],seed:11},{t:'building',x:18,z:85,w:26,h:19,col:[150,150,156],seed:12},
+   ...Array.from({length:16},(_,i)=>({t:'tree',x:-46+i*6.3+((i*37)%5-2),z:62+((i*53)%11),h:9+(i*7)%5,r:3.4+(i%3)*.5,seed:40+i})),
    {t:'bush',x:-.7,z:3.2,w:1.4,h:.95,seed:21,fl:1},{t:'bush',x:.95,z:4.6,w:1.2,h:.8,seed:22,fl:2}
   ].map(o=>o.t==='lamp'?{...o,on}:o);}
  if(place==='studio'){
@@ -411,11 +411,11 @@ const shc=(c,f)=>[c[0]*f,c[1]*f,c[2]*f];
 const sph=(bx,by,cx,cy,R)=>{const nx=clamp((bx-cx)/R,-1,1),ny=clamp((by-cy)/R,-1,1);return shadeF(nx,ny,-Math.sqrt(Math.max(.04,1-nx*nx-ny*ny)))};
 const DR={
  tree(o){const r=rng(o.seed),sd=SC().shade&&SUN;
-  if(sd){const h=o.h*.52;R(-.18,0,.18,h,shc([88,64,44],shadeF(-.9,0,-.4)));R(0,0,.18,h,shc([88,64,44],shadeF(.9,0,-.4)))}else R(-.18,0,.36,o.h*.52,[88,64,44]);
+  const th=o.h*.64;if(sd){R(-.11,0,.11,th,shc([88,64,44],shadeF(-.9,0,-.4)));R(0,0,.11,th,shc([88,64,44],shadeF(.9,0,-.4)))}else R(-.11,0,.22,th,[88,64,44]);
   const base=SC().cond==='overcast'?[70,104,66]:[40,92,38];if(!sd&&SC().ds>=.5){E(-o.r*.5,.05,o.r*1.5,.16,[58,98,40])}
-  const cy=o.h*.64,CR=o.r*.8;
-  for(let i=0;i<20;i++){const a=r()*6.28,d=Math.sqrt(r());const bx=Math.cos(a)*o.r*.75*d,by=cy+Math.sin(a)*o.r*.55*d;E(bx,by,o.r*(.3+r()*.2),o.r*(.26+r()*.18),sd?shc(jit(base,r,34),sph(bx,by,0,cy,CR)):jit(base,r,34))}
-  for(let i=0;i<70;i++){const a=r()*6.28,d=Math.sqrt(r());const bx=Math.cos(a)*o.r*d,by=cy+Math.sin(a)*o.r*.72*d;const c=jit([base[0]+34,base[1]+44,base[2]+16],r,40);E(bx,by,.11,.11,sd?shc(c,sph(bx,by,0,cy,CR*1.2)):c)}},
+  const cy=o.h*.72,CR=o.r*.8;
+  for(let i=0;i<13;i++){const a=r()*6.28,d=Math.sqrt(r());const bx=Math.cos(a)*o.r*.75*d,by=cy+Math.sin(a)*o.r*.55*d;E(bx,by,o.r*(.3+r()*.2),o.r*(.26+r()*.18),sd?shc(jit(base,r,34),sph(bx,by,0,cy,CR)):jit(base,r,34))}
+  for(let i=0;i<46;i++){const a=r()*6.28,d=Math.sqrt(r());const bx=Math.cos(a)*o.r*d,by=cy+Math.sin(a)*o.r*.72*d;const c=jit([base[0]+34,base[1]+44,base[2]+16],r,40);E(bx,by,.11,.11,sd?shc(c,sph(bx,by,0,cy,CR*1.2)):c)}},
  bush(o){const r=rng(o.seed);const gc=[52,106,50],sd=SC().shade&&SUN,BR=o.w*.5;
   for(let i=0;i<8;i++){const bx=(r()-.5)*o.w*.8,by=o.h*(.35+r()*.2);E(bx,by,o.w*(.18+r()*.1),o.h*(.3+r()*.2),sd?shc(jit(gc,r,30),sph(bx,by,0,o.h*.5,BR)):jit(gc,r,30))}
   const n=o.fl?26:40;for(let i=0;i<n;i++){const col=o.fl===1?[238,92,140]:o.fl===2?[250,214,70]:[86,150,66];const bx=(r()-.5)*o.w*.95,by=o.h*(.2+r()*.6);const c=jit(col,r,30);E(bx,by,.05,.05,sd?shc(c,sph(bx,by,0,o.h*.5,BR)):c)}},
@@ -531,7 +531,7 @@ function build(low){
  if(sc.shade){const projG=(X,Z)=>{const q=rot(X,Z);if(q[1]<.4)return null;return[cx+fpx*q[0]/q[1],cy+fpx*camH/q[1]]};
   const sa=S.sunAz*Math.PI/180,dX=-Math.sin(sa),dZ=Math.cos(sa),cot=sc.elev>=89?0:Math.min(30,1/Math.tan(eRad)),LX=[cyw,-syw],LZ=[syw,cyw];
   const caster=o=>{switch(o.t){
-   case 'tree':{const a=[];for(let i=0;i<=4;i++)a.push([0,0,o.h*.5*i/4,.2,.2]);a.push([0,0,o.h*.64,o.r*.95,o.r*.95],[-o.r*.35,0,o.h*.7,o.r*.6,o.r*.6],[o.r*.35,0,o.h*.58,o.r*.6,o.r*.6]);return a}
+   case 'tree':{const a=[];for(let i=0;i<=4;i++)a.push([0,0,o.h*.64*i/4,.12,.12]);a.push([0,0,o.h*.72,o.r*.95,o.r*.95],[-o.r*.35,0,o.h*.78,o.r*.6,o.r*.6],[o.r*.35,0,o.h*.66,o.r*.6,o.r*.6]);return a}
    case 'bush':return [[0,0,o.h*.5,o.w*.45,o.w*.3]];
    case 'lamp':return [0,1,2,3,4].map(i=>[0,0,o.h*i/4,.07,.07]).concat([[.74,0,o.h,.22,.12]]);
    case 'bench':return [[0,0,.5,.85,.25]];
@@ -546,6 +546,13 @@ function build(low){
     const ox=o.x+dx*LX[0]+dz*LZ[0]+dX*h*cot,oz=o.z+dx*LX[1]+dz*LZ[1]+dZ*h*cot;
     sg.beginPath();let ok=true;for(let k=0;k<20;k++){const t=k/20*6.2832,lx=Math.cos(t)*rx*sf,lz=Math.sin(t)*rz*sf;const q=projG(ox+lx*LX[0]+lz*LZ[0],oz+lx*LX[1]+lz*LZ[1]);if(!q){ok=false;break}k?sg.lineTo(q[0],q[1]):sg.moveTo(q[0],q[1])}
     if(ok){sg.closePath();sg.fill()}}
+   if(sc.soft<.5){sg.globalCompositeOperation='destination-out';
+    for(const [o,c] of cs){if(o.t!=='tree')continue;const dr=rng(o.seed+300),cr=c[c.length-3];
+     for(let k=0;k<16;k++){const t=dr()*6.283,d=Math.sqrt(dr())*.85,rr=.25+dr()*.3;
+      const ox=o.x+dX*cr[2]*cot+cr[3]*d*Math.cos(t),oz=o.z+dZ*cr[2]*cot+cr[4]*d*Math.sin(t);
+      sg.beginPath();let ok=true;for(let j=0;j<8;j++){const u=j/8*6.283;const q=projG(ox+Math.cos(u)*rr,oz+Math.sin(u)*rr);if(!q){ok=false;break}j?sg.lineTo(q[0],q[1]):sg.moveTo(q[0],q[1])}
+      if(ok){sg.closePath();sg.fill()}}}
+    sg.globalCompositeOperation='source-over'}
    cg.globalAlpha=(.12+.5*sc.ds)/SHN*1.4;cg.drawImage(sl,0,0);cg.globalAlpha=1}}
  const bg=objs.filter(o=>dObj(o)>=zS).sort((p,q)=>dObj(q)-dObj(p));
  const fgl=objs.filter(o=>dObj(o)<zS).sort((p,q)=>dObj(q)-dObj(p));

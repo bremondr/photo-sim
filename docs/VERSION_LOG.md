@@ -2,6 +2,17 @@
 
 Newest first. The original log with all screenshots lives in Claude.ai (link in the README); this is the copy for the repository. Prototype entries are for `index.html`; wireframe entries are for `docs/wireframe/`.
 
+## Prototype v6.10 – Park layout from the reference photos
+
+- The grey office-block backdrop is gone. A tree line of 16 distant trees closes the park, as in the reference photos.
+- Trees have thinner, taller trunks and open crowns with sky gaps (fewer leaf clumps).
+- At crisp midday light the tree shadows on the grass and path are dappled: small bright gaps punched into the crown shadows.
+- Only the park changed; street dusk, street night and the studio are bit-identical.
+- Open: path is still straight (references show a curve); shadows and dapples are not on the map and 3D views.
+
+![Park, sun behind the subject](screenshots/v610_park_backlit.png)
+![Park overcast](screenshots/v610_park_overcast.png)
+
 ## Prototype v6.9 – Park colours from reference photos
 
 Reference photos were viewed on Unsplash (not stored): a sunny paved path under a blue sky, and a paved path under a cloudy sky.
