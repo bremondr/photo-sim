@@ -4,7 +4,7 @@ Newest first. The original log with all screenshots lives in Claude.ai (link in 
 
 ## Prototype v6.6 – Send feedback
 
-- The ☰ menu chip now opens a small menu with **Send feedback** (also key **F**). It opens the feedback panel from web-kit's `feedback-kit` 2.2.0 (copied to `vendor/feedback-kit/`): a picture of the page to draw on, then a pre-filled GitHub issue in `bremondr/photo-sim` with the label `feedback` (the label must exist in the repo).
+- The ☰ menu chip now opens a small menu with **Send feedback** (also key **F**). It opens the feedback panel from web-kit's `feedback-kit` 2.2.0 (copied to `vendor/feedback-kit/`): a picture of the page to draw on, then a pre-filled GitHub issue in `bremondr/photo-sim` with the label `feedback`.
 - The issue carries scene, zoom, aperture, shutter, ISO, white balance, handheld/tripod, subject state, focus, light, view and positions, plus the kit's screen/browser rows. No personal details; no key or token anywhere.
 - English and Czech through the `I` dictionary; the panel follows the EN/CS toggle. Offline: the panel still opens and a note says to save the picture and send the issue when online.
 - The kit is loaded on first use as ES modules, so it needs the page served over http(s). Opened as a plain file, the menu shows a short message instead. This ends the "one file" rule for this feature (owner's decision); the picture itself is unchanged (camera canvas bit-identical to v6.3 in all five scenes, `tools/hash.py`). `tools/feedback.py` exercises the menu, the F key, the panel, the issue link, Czech, the offline note and the file:// message.
