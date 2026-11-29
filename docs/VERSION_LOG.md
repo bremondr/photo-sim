@@ -36,6 +36,15 @@ Phone tab adjusted to match: the same keep and drop decisions, a new live mini d
 
 ![Landing page wireframe, phone tab](screenshots/wf71_phone.png)
 
+## Prototype v6.15 – Cyclist and model lit by the scene light
+
+- The rider and the studio model now use the same light as the rest of the scene: each part (jersey, helmet, skin, legs, wheels, frame, shirt, jacket, jeans, hair) is shaded by its facing and the light direction, instead of one flat brightness for the whole subject. Backlit, the subject goes dark; lit from the camera side, it is bright.
+- All places changed on purpose (park, street, studio); the old uniform dimming of the subject is gone.
+- Open: no rim light or sun-side highlight on the subject yet; street buildings are still flat blocks.
+
+![Rider with the sun behind](screenshots/v615_rider_backlit.png)
+![Studio model with the light from the back](screenshots/v615_model_backlit.png)
+
 ## Prototype v6.14 – Park dusk, park night and street midday tuned from references
 
 References viewed on Unsplash (not stored): a park at dusk, a lamp-lit park path at night, an empty daytime city street.
