@@ -2,6 +2,19 @@
 
 Newest first. The original log with all screenshots lives in Claude.ai (link in the README); this is the copy for the repository. Prototype entries are for `index.html`; wireframe entries are for `docs/wireframe/`.
 
+## Wireframe v7.1 – Landing page decisions, phone layout adjusted
+
+Decisions made by the owner on the desktop tab:
+- **Keep:** top bar, hero, "Try it in 30 seconds", what you will understand, how it works, footer.
+- **Keep, phase P1:** live mini demo, placed by the owner on the right half of the hero, so it replaces the hero's still picture (a still screenshot stands in until the demo exists).
+- **Drop:** closing call to action, three ways to look at the scene.
+- **Note on "Try it in 30 seconds":** add UI screens that explain how to do each step. The three steps now each show a small picture of the control to use (aperture strip, shutter strip with a blurred result, red shutter button with the Explain panel).
+- Scene teasers and "for teachers" are still undecided and parked.
+
+Phone tab adjusted to match: the same keep and drop decisions, a new live mini demo block (P1) under the hero, taller "Try it" block with the UI screens, the two dropped blocks parked below the screen.
+
+![Landing page wireframe, phone tab](screenshots/wf71_phone.png)
+
 ## Wireframe v7 – Landing page
 
 Started with the ux-design-loop skill. Wireframe: `docs/wireframe/landing.html` (data in `landing.data.json`, generator `generate_landing_v7.py`). Not built yet.
