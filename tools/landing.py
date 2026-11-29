@@ -1,0 +1,30 @@
+"""Landing page check: no page errors, no horizontal overflow, main button -> app, EN/CS switch.
+Run from repo root: python3 tools/landing.py  (screenshots go to shots/)"""
+import sys
+from playwright.sync_api import sync_playwright
+import _pw
+URL = _pw.ROOT.joinpath('landing.html').as_uri()
+bad = []
+def chk(c, m):
+    print(('ok   ' if c else 'FAIL ') + m)
+    if not c: bad.append(m)
+with sync_playwright() as p:
+    b = _pw.launch(p)
+    for name, w, h in (('desktop', 1280, 800), ('phone', 390, 844)):
+        pg = b.new_page(viewport={'width': w, 'height': h}); errs = []
+        pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: m.type == 'error' and errs.append(m.text))
+        pg.goto(URL)
+        chk(not errs, f'{name}: no page errors {errs}')
+        chk(pg.evaluate('document.documentElement.scrollWidth<=innerWidth'), f'{name}: no horizontal overflow')
+        hrefs = pg.eval_on_selector_all('a.btn[data-i=open]', 'e=>e.map(x=>x.getAttribute("href"))')
+        chk(len(hrefs) == 2 and all(h == 'index.html' for h in hrefs), f'{name}: open buttons -> index.html')
+        pg.screenshot(path=str(_pw.SHOTS / f'landing_{name}_en.png'), full_page=True)
+        pg.click('#langSeg button[data-l=cs]')
+        chk(pg.inner_text('h1').startswith('Podívejte') and pg.evaluate('document.documentElement.lang')=='cs', f'{name}: CS switch')
+        chk(pg.evaluate('document.documentElement.scrollWidth<=innerWidth'), f'{name}: no overflow in CS')
+        pg.screenshot(path=str(_pw.SHOTS / f'landing_{name}_cs.png'), full_page=True)
+        pg.click('#langSeg button[data-l=en]')
+        chk(pg.inner_text('h1').startswith('See what'), f'{name}: back to EN')
+        pg.close()
+    b.close()
+sys.exit(1 if bad else 0)

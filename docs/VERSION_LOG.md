@@ -2,6 +2,17 @@
 
 Newest first. The original log with all screenshots lives in Claude.ai (link in the README); this is the copy for the repository. Prototype entries are for `index.html`; wireframe entries are for `docs/wireframe/`.
 
+## Landing page v1 (P0) – `landing.html`
+
+First working landing page, built from the Wireframe v7.1 decisions: top bar with EN/CS switch, hero, "Try it in 30 seconds" (three steps, each with an inline-drawn UI mock), "What you will understand", "How it works", footer. Dropped blocks (closing call to action, three views) and undecided ones (scene teasers, teachers) are not built.
+- Lives next to `index.html` as `landing.html` (decision: no rename of the app file; move to the root later). Both "Open the Sandbox" buttons point to `index.html`.
+- Static, one file, no dependencies; same colours and fonts as the app. The hero picture is an inline SVG stand-in for the P1 live demo.
+- **Czech text is written by Claude and needs the owner's review.**
+- Check: `python3 tools/landing.py` (desktop 1280 and phone 390 px: no page errors, no horizontal overflow, buttons, EN/CS).
+
+![Landing page, desktop](screenshots/landing_v1_desktop.png)
+![Landing page, phone](screenshots/landing_v1_phone.png)
+
 ## Wireframe v7.1 – Landing page decisions, phone layout adjusted
 
 Decisions made by the owner on the desktop tab:
