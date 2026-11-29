@@ -68,6 +68,7 @@ The studio scene uses a standing **model** as subject (`subjT()` returns `'model
 - Overcast scene was only desaturated and cool-tinted; no overcast reference photo was found. It could use a flat grey sky and softer, shadowless objects.
 - Scenes were rebuilt from descriptions and from nine Unsplash reference photos viewed in a browser; the owner may supply better references. Procedural drawing only, no photos are bundled.
 - Free 3D rotation of the stage is parked (idea "Free 3D orbit"). The three fixed views are the decision for now.
+- Next iteration is designed in `docs/wireframe/explain.html` (see wireframe v6 in the log): Explain panel driven by a shutter button that freezes a real shot, plus a Show highlight on the picture. Not built yet.
 - Left out on purpose: Explain panel, Choose camera modal (the camera chip only shows a "later" note), Photo mode, menu, Level chip. Several chips show a "later" toast.
 - Full-frame sensor and 24–200 mm lens only.
 - Not yet tested with real users; this is what the repository publication is for. Collect feedback with `docs/TESTING.md`.

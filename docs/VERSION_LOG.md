@@ -2,6 +2,20 @@
 
 Newest first. The original log with all screenshots lives in Claude.ai (link in the README); this is the copy for the repository. Prototype entries are for `index.html`; wireframe entries are for `docs/wireframe/`.
 
+## Wireframe v6 – Explain the why (Sandbox)
+
+Design round with the ux-design-loop skill. Wireframe: `docs/wireframe/explain.html` (data in `explain.data.json`, generator `generate_explain_v6.py`).
+
+Decided by the owner:
+- **Explain panel: keep.** It sits under the balance scale. It is driven by a **shutter button that takes a real shot**: the camera screen freezes on the photo and the panel explains what changed since the previous shot, one sentence per changed dial. (First idea was an automatic sentence after every change; dropped because it would flicker while scrolling the wheels.)
+- **Highlight in the picture: keep.** A Show button in the panel marks the affected area on the frozen shot (blur extent, clipped highlights, noise loupe, in-focus band). Any setting change unfreezes the screen and clears it.
+- Top bar, scene stage and balance scale stay as they are.
+- Left out of the sentence: formula on tap and fix-it button (parked, undecided, P1).
+
+Still open: whether the first shot is compared with the scene default or with nothing; whether the frozen shot needs a visible badge; the Examples and Sentences tabs are not reviewed yet.
+
+![Explain wireframe, Sandbox tab](screenshots/wf6_sandbox.png)
+
 ## Prototype v5.1 – Code cleanup (no visual change)
 
 - Removed dead code: `makeKnob`, `drawCamView`, `camRect`, an unreachable click branch, unused scene fields (`top`, `em`) and a few arithmetic no-ops.
