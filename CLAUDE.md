@@ -6,7 +6,7 @@ You are taking over **Photo Sim**, a photography teaching simulator, from a Clau
 
 - Keep explanations brief and to the point.
 - When you need a decision from him, ask in interactive form (multiple-choice question), not as a long text question.
-- Focus is **only the Sandbox** for now. Lesson, Challenge, Phone portrait and progress features come later.
+- Focus is **the Sandbox**, plus the landing page that leads into it (`landing.html`). Lesson, Challenge, Phone portrait and progress features come later.
 - Every time the prototype is reworked, save a screenshot of the new version with a short note of what changed into `docs/VERSION_LOG.md` (newest entry first, screenshots in `docs/screenshots/`).
 - Czech and English UI (EN / CS toggle). He writes in English to you.
 
@@ -31,6 +31,16 @@ Sections in the file, in order (search for the `/* ====` banners):
 | interactions | dragging camera, subject and sun, tap-to-focus, chips and popovers |
 | wheel strips / zoom ring | the three horizontal strips (`makeWheel`: aperture, shutter, ISO) and the zoom ring |
 | init | start-up |
+
+## Landing page
+
+`landing.html` (next to `index.html`; live at `https://bremondr.github.io/photo-sim/landing.html`) is a separate single file: static, no dependencies, no network, EN / CS switch, same `:root` colours and fonts as the app. Built from the wireframe `docs/wireframe/landing.html`. Both "Open the Sandbox" buttons link to `index.html`. It is not yet the first page opened at the root; moving it there means renaming the app file (to `sandbox.html`) and updating `tools/_pw.py`, the README and this file.
+
+- Blocks built: top bar, hero with the live mini demo, "Try it in 30 seconds" (three steps with inline HTML/SVG UI mocks), "What you will understand", "How it works", footer. Dropped: closing call to action, three views. Parked: scene teasers, for teachers.
+- Text is in the `I` dictionary inside the page (`data-i` attributes); the **Czech text was written by Claude and still needs the owner's review**.
+- **Live mini demo:** park + cyclist, fixed camera, aperture and shutter sliders. Its renderer is a **copy** of `build()` / `compose()` from `index.html` (look for `P1 live demo`); changes to the app's renderer do not carry over, so port them by hand if they matter. Differences on purpose: 480×320, no scene switch, brightness auto-balanced (`S.lightEV` follows the exposure), and the background blur multiplied by `DEMO_BOKEH` (6) so the aperture is visible in a small picture.
+- Layout rules learned the hard way: the text under the sliders has a fixed height and the hero is top-aligned, so nothing moves while sliders change; the shutter range (1/250 to 1/15) is chosen so every slider step visibly changes the picture.
+- `python3 tools/landing.py` checks desktop and phone (EN and CS): no page errors, no horizontal overflow, buttons point to the app, language switch, and with real pointer drags and a 4x slower CPU: the picture responds to both sliders, nothing shifts (layout shift below 0.001), and f/2 differs clearly from f/16. Run it after any change to `landing.html`.
 
 ## Physics model (keep consistent)
 
@@ -62,7 +72,7 @@ The studio scene uses a standing **model** as subject (`subjT()` returns `'model
 
 ## Testing
 
-`tools/` has Playwright scripts (`pip install playwright && playwright install chromium`). The page exposes `window.__sim` (state `S`, `SCENES`, `build`, `compose`, `invGeo`, `invComp`, `setFocal`, …) for tests. Run them from the repo root and look at the screenshots in `shots/` (git-ignored). `tools/explain.py` exercises the shutter and Explain panel. `tools/_pw.py` holds paths and browser launch (set `PHOTO_SIM_CHROMIUM` for a custom browser, `PHOTO_SIM_SHOTS` for the output folder). To prove a refactor changed nothing: `tools/run_all.sh before`, edit, `tools/run_all.sh after`, then `python3 tools/compare.py before after` (output is deterministic, so any difference is real).
+`tools/` has Playwright scripts (`pip install playwright && playwright install chromium`). The page exposes `window.__sim` (state `S`, `SCENES`, `build`, `compose`, `invGeo`, `invComp`, `setFocal`, …) for tests. Run them from the repo root and look at the screenshots in `shots/` (git-ignored). `tools/landing.py` checks the landing page (see Landing page). `tools/explain.py` exercises the shutter and Explain panel. `tools/_pw.py` holds paths and browser launch (set `PHOTO_SIM_CHROMIUM` for a custom browser, `PHOTO_SIM_SHOTS` for the output folder). To prove a refactor changed nothing: `tools/run_all.sh before`, edit, `tools/run_all.sh after`, then `python3 tools/compare.py before after` (output is deterministic, so any difference is real).
 
 ## Known gaps and ideas
 
