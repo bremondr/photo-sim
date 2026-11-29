@@ -12,25 +12,32 @@ You are taking over **Photo Sim**, a photography teaching simulator, from a Clau
 
 ## What exists
 
-`index.html` is the entire prototype: one file, about 1000 lines, canvas 2D, no dependencies, no network at runtime. Keep it that way unless the owner decides otherwise.
+The app is split into files (since `refactor/split-files`; the old rule "everything in one `index.html`" no longer applies, by the owner's decision). Canvas 2D, plain JavaScript as **ES modules**, no frameworks, no build step, no network at runtime. Because of the modules the app has to be served over http (`python3 -m http.server`, GitHub Pages); opened from disk, `index.html` shows a note saying so.
 
-Sections in the file, in order (search for the `/* ====` banners):
+`index.html` is markup only. Styles are in `css/`, code in `js/`. Entry point `js/init.js` (start-up, `window.__sim` for tests). Each module imports what it needs; the import cycles between UI modules are fine because they are only used at call time. Top-level code that runs when a module loads (event listeners, look-up tables) must not use another module's bindings except `$` from `util.js` and `scv` from `stage/view.js`; anything else belongs in `init.js`.
 
-| Section | Contents |
+| File | Contents |
 |---|---|
-| i18n | `I = {en, cs}` dictionary, `T(key)` lookup |
-| lists | aperture, shutter, ISO value lists |
-| scenes | `PLACES` (park, street, studio) × `CONDS` (midday, overcast, dusk, night, lamp), merged by `mkScene` into `SC()`; `sceneObjs(sc)` object lists |
-| state | `S` (settings, camera and subject positions, focus, light), helpers `camYaw`, `subjT`, `subjV`, `focusDist` |
-| colour helpers | sRGB LUT, `kRGB(K)` blackbody approximation, seeded `rng` |
-| world renderer | `DR{}` object drawers (tree, bush, lamp, bench, building, backdrop, softbox, reflector, plant, stool, neon, bulb, cartail, model, cyclist), `build(low)` |
-| compose | per-pixel exposure, depth of field, motion blur, shake, white balance, noise, tone curve, histogram |
-| UI updates | readouts, meter, balance scale |
-| explain | `shoot()`, `explainItems()`, `renderExplain()`, `drawHl()`: shutter button, frozen shot, "what changed" panel, marks on the picture |
-| stage views | `drawTop`, `drawAbove(g, 'above'|'eye')`, `camera3()` |
-| interactions | dragging camera, subject and sun, tap-to-focus, chips and popovers |
-| wheel strips / zoom ring | the three horizontal strips (`makeWheel`: aperture, shutter, ISO) and the zoom ring |
-| init | start-up |
+| `js/util.js` | `$` (query selector), `clamp`, `lerp` |
+| `js/i18n.js` | `I = {en, cs}` dictionary, `T(key)` lookup |
+| `js/lists.js` | aperture, shutter, ISO value lists, `SENSOR` |
+| `js/scenes.js` | `PLACES` (park, street, studio) × `CONDS` (midday, overcast, dusk, night, lamp), merged by `mkScene` into `SC()`; `sceneObjs(sc)` object lists |
+| `js/state.js` | `S` (settings, camera and subject positions, focus, light), helpers `camYaw`, `subjT`, `subjV`, `focusDist`, `autoExpose`, `syncExp` |
+| `js/runtime.js` | `rt`: the few mutable values that more than one module writes (an import is read-only): `lang`, `CUR` (current scene), paint mode `GRD PM PG PZ PK HZ HC SUN`, render `cache`, `stageDirty` |
+| `js/colour.js` | sRGB LUT, `kRGB(K)` blackbody approximation, seeded `rng` |
+| `js/render/paint.js` | `DR{}` object drawers (tree, bush, lamp, bench, building, backdrop, softbox, reflector, plant, stool, neon, bulb, cartail, model, cyclist) and paint helpers |
+| `js/render/blur.js`, `shadows.js`, `build.js` | blur stack helpers, cast shadows, `build(low)` |
+| `js/compose.js` | per-pixel exposure, depth of field, motion blur, shake, white balance, noise, tone curve, histogram |
+| `js/ui.js` | readouts, meter, balance scale |
+| `js/explain.js` | `shoot()`, `explainItems()`, `renderExplain()`, `drawHl()`: shutter button, frozen shot, "what changed" panel, marks on the picture |
+| `js/stage/` | `view.js` (stage canvas, `drawStage`), `top.js` (`drawTop`), `above.js` (`drawAbove(g, 'above'|'eye')`, `camera3()`) |
+| `js/loop.js` | render loop (`frame`, `invGeo`, `invComp`), `toast` |
+| `js/interactions.js`, `controls.js`, `compass.js` | dragging camera, subject and sun, tap-to-focus; chips, popovers, scene buttons; sun compass |
+| `js/wheels.js`, `js/ring.js` | the three horizontal strips (`makeWheel`: aperture, shutter, ISO), balance scale click; the zoom ring |
+| `js/feedback.js` | feedback menu and panel (loads `vendor/feedback-kit` on first use) |
+| `js/init.js` | start-up order |
+
+The files are an automatic split of the former single script: the code inside is unchanged. Long lines are being reformatted step by step (see `docs/VERSION_LOG.md`).
 
 ## Physics model (keep consistent)
 
@@ -77,7 +84,7 @@ The studio scene uses a standing **model** as subject (`subjT()` returns `'model
 
 ## Conventions
 
-- Keep the single-file architecture, plain JavaScript, no frameworks, no build step.
+- Plain JavaScript in ES modules, no frameworks, no build step. Keep files small (aim for under about 400 lines). A value that two modules must write goes on `rt` in `js/runtime.js`.
 - UI text goes through the `I` dictionary in both languages.
 - Touch first: every control must work by touch, mouse and keyboard where it makes sense.
 - Commit messages: short imperative summary. Add the screenshot and a log entry in the same commit as the change.

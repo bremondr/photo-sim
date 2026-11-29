@@ -9,7 +9,7 @@ JS = """()=>{const out={};document.querySelectorAll('body, body *').forEach((e,i
  out[i+':'+e.tagName+(e.id?'#'+e.id:'')]=o});return out}"""
 if sys.argv[1] == '--diff':
     a, b = (json.load(open(f)) for f in sys.argv[2:4]); n = 0
-    for k in sorted(set(a) | set(b)):
+    for k in sorted(k for k in set(a) | set(b) if not k.endswith(':SCRIPT')):
         if k not in a or k not in b: print('ONLY', k); n += 1; continue
         d = [p for p in a[k] if a[k][p] != b[k].get(p)]
         if d: n += 1; print('DIFF', k, [(p, a[k][p], b[k][p]) for p in d[:4]])

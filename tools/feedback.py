@@ -46,7 +46,6 @@ with sync_playwright() as p:
     ctx.set_offline(False)
     print("external requests:", [r for r in reqs if not r.startswith("data:")])
     print("errors:", errs); b.close()
-    # file:// degrades with a message
+    # opened as a file: the app cannot start (ES modules) and says how to open it
     b = launch(p); pg = b.new_page(viewport={"width": 1180, "height": 820}); pg.goto(ROOT.joinpath("index.html").as_uri()); pg.wait_for_timeout(700)
-    pg.locator("#menuBtn").click(); pg.locator("#fbOpen").click(); pg.wait_for_timeout(600)
-    print("file:// toast:", pg.locator("#toast").inner_text()); b.close()
+    print("file:// note:", pg.locator("#fileNote").inner_text()[:60]); b.close()
