@@ -2,6 +2,17 @@
 
 Newest first. The original log with all screenshots lives in Claude.ai (link in the README); this is the copy for the repository. Prototype entries are for `index.html`; wireframe entries are for `docs/wireframe/`.
 
+## Prototype v6.8 – Real lighting in the park
+
+- The park now uses a real light direction. The sun azimuth (drag the sun) and a per-condition sun height (midday 55°, dusk 10°, night 40°, overcast sky-lit) shade trees, bushes, lamps, benches and buildings: lit side bright, shade side dark, sky light from above.
+- **Cast shadows** fall on the ground and path from trees, bushes, lamps, bench and the rider. They are long and soft at dusk, short and crisp at midday, and point toward the camera when you drag the sun behind the subject.
+- **Overcast** is no longer a recoloured midday: soft sky with cloud mottling, almost no directional shading, only faint soft contact shadows.
+- Only the park changed. The street (all conditions) and the studio stay bit-identical on the camera screen; the park midday and overcast pictures changed on purpose. Shadows are not yet drawn on the map and 3D views.
+- Open: overcast could use an even flatter sky; the rider and model are still lit flat; street and studio do not use the new lighting yet.
+
+![Park midday, sun behind the subject](screenshots/v68_park_backlit.png)
+![Park overcast](screenshots/v68_park_overcast_lit.png)
+
 ## Prototype v6.7 – Scenes split into place and time/weather
 
 First step of the scenes workshop (branch `feature/scenes-workshop`).
