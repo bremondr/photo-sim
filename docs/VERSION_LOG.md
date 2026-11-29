@@ -2,6 +2,14 @@
 
 Newest first. The original log with all screenshots lives in Claude.ai (link in the README); this is the copy for the repository. Prototype entries are for `index.html`; wireframe entries are for `docs/wireframe/`.
 
+## Prototype v6.4 – Balance scale and Explain stacked vertically
+
+- The balance scale and the Explain panel are stacked vertically again, the scale on top. The Explain panel takes the remaining height (about 290 px on a 1000 px high screen).
+- On short screens (under 900 px high, like 1180 by 820) they stay side by side, because stacked the Explain panel would shrink to one line.
+- The "What changed" header no longer wraps into three lines when the panel is narrow.
+
+![Stacked layout on a tall screen](screenshots/v64_vertical.png)
+
 ## Prototype v6.3 – Wheel strips and a bigger camera screen
 
 - Aperture, shutter and ISO are now three horizontal strips stacked under each other, like the zoom ring: drag sideways (left gives a higher value), tap left or right of the centre value, scroll, or use the arrow keys. Labels sit above each strip.
