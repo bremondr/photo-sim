@@ -3,7 +3,7 @@ Run from repo root: python3 tools/landing.py  (screenshots go to shots/)"""
 import sys
 from playwright.sync_api import sync_playwright
 import _pw
-URL = _pw.ROOT.joinpath('landing.html').as_uri()
+URL = _pw.url('landing.html')
 bad = []
 def chk(c, m):
     print(('ok   ' if c else 'FAIL ') + m)

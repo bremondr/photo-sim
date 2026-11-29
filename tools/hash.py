@@ -1,16 +1,40 @@
-"""Hash the raw camera canvas in every scene: python tools/hash.py [page.html ...] (default: index.html). Equal output = same picture."""
-import sys, hashlib, pathlib
-from _pw import ROOT, launch
+"""Pixel-hash check of the raw camera canvas (#lcd): the proof that a refactor changed nothing.
+
+  python3 tools/hash.py                    print hashes (5 scenes + 3 settings changes)
+  python3 tools/hash.py --save before.json record them (run on the untouched code)
+  python3 tools/hash.py --check before.json compare; exit 1 on any difference
+
+Output is deterministic (seeded noise), so any difference is real."""
+import sys, json, hashlib
+from _pw import url, launch
 from playwright.sync_api import sync_playwright
-pages = [pathlib.Path(a).resolve() for a in sys.argv[1:]] or [ROOT / 'index.html']
-with sync_playwright() as p:
-    b = launch(p)
-    for f in pages:
-        pg = b.new_page(viewport={"width": 1180, "height": 820}); pg.goto(f.as_uri()); pg.wait_for_timeout(800)
-        out = []
-        for i in range(5):
-            pg.evaluate(f"()=>{{__sim.S.scene={i};__sim.invGeo();}}"); pg.wait_for_timeout(1200)
+
+# name -> JS run in a fresh page; the canvas is hashed after it settles
+SET = "()=>{const s=__sim.S;%s;__sim.syncExp();__sim.syncKnobs();__sim.invGeo();}"
+CASES = [(f"scene{i}", f"()=>{{__sim.S.scene={i};__sim.invGeo();}}") for i in range(5)] + [
+    ("bokeh",  SET % "s.f=200;s.ai=0;s.focus={mode:'subj',d:9}"),
+    ("slow",   SET % "s.f=70;s.ai=12;s.si=15"),
+    ("noisy",  SET % "s.ai=24;s.si=36;s.ii=18;s.wb=3200"),
+]
+
+def run():
+    out = {}
+    with sync_playwright() as p:
+        b = launch(p)
+        for name, js in CASES:
+            pg = b.new_page(viewport={"width": 1180, "height": 820}); pg.goto(url('index.html')); pg.wait_for_timeout(800)
+            pg.evaluate(js); pg.wait_for_timeout(1200)
             d = pg.evaluate("()=>document.querySelector('#lcd').toDataURL()")
-            out.append(hashlib.md5(d.encode()).hexdigest()[:10])
-        print(f.name, out); pg.close()
-    b.close()
+            out[name] = hashlib.md5(d.encode()).hexdigest()[:12]; pg.close()
+        b.close()
+    return out
+
+if __name__ == '__main__':
+    a = sys.argv[1:]
+    res = run()
+    if a[:1] == ['--check']:
+        ref = json.load(open(a[1])); bad = [k for k in ref if ref[k] != res.get(k)]
+        for k in ref: print('same ' if k not in bad else 'DIFF ', k, res.get(k))
+        print(f'{len(ref)} cases, {len(bad)} differ'); sys.exit(1 if bad else 0)
+    for k, v in res.items(): print(k, v)
+    if a[:1] == ['--save']: json.dump(res, open(a[1], 'w'), indent=1); print('saved', a[1])
