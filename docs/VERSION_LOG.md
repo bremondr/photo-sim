@@ -45,6 +45,99 @@ Phone tab adjusted to match: the same keep and drop decisions, a new live mini d
 
 ![Landing page wireframe, phone tab](screenshots/wf71_phone.png)
 
+## Prototype v6.15 – Cyclist and model lit by the scene light
+
+- The rider and the studio model now use the same light as the rest of the scene: each part (jersey, helmet, skin, legs, wheels, frame, shirt, jacket, jeans, hair) is shaded by its facing and the light direction, instead of one flat brightness for the whole subject. Backlit, the subject goes dark; lit from the camera side, it is bright.
+- All places changed on purpose (park, street, studio); the old uniform dimming of the subject is gone.
+- Open: no rim light or sun-side highlight on the subject yet; street buildings are still flat blocks.
+
+![Rider with the sun behind](screenshots/v615_rider_backlit.png)
+![Studio model with the light from the back](screenshots/v615_model_backlit.png)
+
+## Prototype v6.14 – Park dusk, park night and street midday tuned from references
+
+References viewed on Unsplash (not stored): a park at dusk, a lamp-lit park path at night, an empty daytime city street.
+
+- **Park dusk / night:** much darker, greener grass and a greyer path; objects and the rider are dimmed (new per-look `dim`: 0.8 dusk, 0.38 night) so they sit in the dark instead of glowing against the sky.
+- **Street midday:** blue-grey asphalt as in the street photo and a paler, greyer-blue sky (this place overrides the shared midday sky).
+- Other combos unchanged. Open: the dusk sky is still the orange street-dusk gradient (the park reference is blue to yellow); street buildings are still flat grey blocks.
+
+![Park dusk](screenshots/v614_park_dusk.png)
+![Park night](screenshots/v614_park_night.png)
+![Street midday](screenshots/v614_street_midday.png)
+
+## Prototype v6.13 – Real lighting in the street and the studio
+
+- The street (midday, overcast, dusk, night) and the studio now use the same lighting as the park: shaded buildings, lamps, bench, plant and stool, plus cast shadows from lamps, bench, plant, stool and the subject. The studio's light is a large soft source (sun height 50°, soft shadows).
+- These pictures changed on purpose, so none of the five old scenes is bit-identical to v6.12 any more. Street buildings cast no shadows yet; the model and cyclist are still lit flat.
+- Shadows follow the sun in the map and 3D views too.
+
+![Street at midday](screenshots/v613_street_midday.png)
+![Studio](screenshots/v613_studio.png)
+
+## Prototype v6.12 – Shadows on the map and 3D views
+
+- The park's cast shadows are now also drawn on the map and in the two 3D views, from the same shared geometry as the photo (`shadowCasters`, `shadowPolys`, `paintShadows`), so dragging the sun moves them in all three places. Overcast shows soft blobs under objects, dusk long soft shadows.
+- The photo is bit-identical to v6.11 in all five old scenes (refactor only there). Street and studio have no shadows yet.
+- Dappled gaps are only in the photo.
+
+![Map with shadows](screenshots/v612_shadow_map.png)
+![3D view with shadows](screenshots/v612_shadow_3d.png)
+
+## Prototype v6.11 – Curved park path
+
+- The park path is straight for the first 10 m, then bends right (`pathX(sc,z)`, shared helper). It is drawn the same way in the photo, the map and the 3D views; the grass blades, the tree line and one tree (moved from x=5 to x=10.5) keep clear of it.
+- Other places have no curve and are unchanged (street dusk, street night and the studio stay bit-identical on the camera screen).
+- Open: shadows and dapples are not on the map and 3D views.
+
+![Camera view of the curved path](screenshots/v611_curve_cam.png)
+![Map view with the curve](screenshots/v611_curve_map.png)
+
+## Prototype v6.10 – Park layout from the reference photos
+
+- The grey office-block backdrop is gone. A tree line of 16 distant trees closes the park, as in the reference photos.
+- Trees have thinner, taller trunks and open crowns with sky gaps (fewer leaf clumps).
+- At crisp midday light the tree shadows on the grass and path are dappled: small bright gaps punched into the crown shadows.
+- Only the park changed; street dusk, street night and the studio are bit-identical.
+- Open: path is still straight (references show a curve); shadows and dapples are not on the map and 3D views.
+
+![Park, sun behind the subject](screenshots/v610_park_backlit.png)
+![Park overcast](screenshots/v610_park_overcast.png)
+
+## Prototype v6.9 – Park colours from reference photos
+
+Reference photos were viewed on Unsplash (not stored): a sunny paved path under a blue sky, and a paved path under a cloudy sky.
+
+- **Midday:** deeper blue sky, grey paved path (was pinkish tan), yellower-green grass.
+- **Overcast:** bright grey-white sky near the horizon, dark grey path, richer green grass, less desaturation (0.75, was 0.5). This also applies to street overcast.
+- Street dusk, street night and the studio are unchanged (bit-identical camera screen).
+- Open: the park still has a grey office-block backdrop where the references show a tree line; trunks are thicker and crowns denser than in the photos.
+
+![Park midday](screenshots/v69_park_midday.png)
+![Park overcast](screenshots/v69_park_overcast.png)
+
+## Prototype v6.8 – Real lighting in the park
+
+- The park now uses a real light direction. The sun azimuth (drag the sun) and a per-condition sun height (midday 55°, dusk 10°, night 40°, overcast sky-lit) shade trees, bushes, lamps, benches and buildings: lit side bright, shade side dark, sky light from above.
+- **Cast shadows** fall on the ground and path from trees, bushes, lamps, bench and the rider. They are long and soft at dusk, short and crisp at midday, and point toward the camera when you drag the sun behind the subject.
+- **Overcast** is no longer a recoloured midday: soft sky with cloud mottling, almost no directional shading, only faint soft contact shadows.
+- Only the park changed. The street (all conditions) and the studio stay bit-identical on the camera screen; the park midday and overcast pictures changed on purpose. Shadows are not yet drawn on the map and 3D views.
+- Open: overcast could use an even flatter sky; the rider and model are still lit flat; street and studio do not use the new lighting yet.
+
+![Park midday, sun behind the subject](screenshots/v68_park_backlit.png)
+![Park overcast](screenshots/v68_park_overcast_lit.png)
+
+## Prototype v6.7 – Scenes split into place and time/weather
+
+First step of the scenes workshop (branch `feature/scenes-workshop`).
+
+- The scene is now a **place** (Park, Street, Studio) plus a **time/weather** (Midday, Overcast, Dusk, Night; the studio has only its lamp). Two chip rows replace the five scene chips; the second row hides for the studio.
+- Scenes are data: `CONDS` (light, sky, haze, exposure start) and `PLACES` (subject, ground and path per condition, objects). The scattered `sc.id===…` checks in `build()`, `drawAbove()` and the drawers are replaced by flags (`clouds`, `stars`, `hills`, `grass`, `lamps`). `__sim.setScene(place,cond)` replaces `S.scene`.
+- Four new combinations appear for free: park at dusk and at night, street at midday and in overcast (first drafts with simple colours; lamps on only at dusk and night, windows unlit and no neon by day).
+- The five old scenes are unchanged: the camera screen canvas is bit-identical in all five. Tools in `tools/` now pick scenes with `setScene`.
+
+![Street, overcast, with the new place and time rows](screenshots/v67_places_conditions.png)
+
 ## Prototype v6.6 – Send feedback
 
 - The ☰ menu chip now opens a small menu with **Send feedback** (also key **F**). It opens the feedback panel from web-kit's `feedback-kit` 2.2.0 (copied to `vendor/feedback-kit/`): a picture of the page to draw on, then a pre-filled GitHub issue in `bremondr/photo-sim` with the label `feedback`.
