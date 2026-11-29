@@ -2,6 +2,16 @@
 
 Newest first. The original log with all screenshots lives in Claude.ai (link in the README); this is the copy for the repository. Prototype entries are for `index.html`; wireframe entries are for `docs/wireframe/`.
 
+## Landing page v2 (P1) – Live mini demo
+
+The hero picture is now a working mini camera: park scene with the cyclist, an **aperture** slider and a **shutter** slider, and a one-line note on what you see (blurred background, blurred cyclist).
+- The renderer is copied from `index.html` (same drawing, depth of field, motion blur and tone code, park + cyclist only, 480×320, fixed camera), so `landing.html` stays one file with no dependencies. If the app's renderer changes, this copy does not follow automatically.
+- Brightness is kept balanced automatically in the demo (otherwise most slider positions would be white or black); the Sandbox leaves that to the learner.
+- `tools/landing.py` also checks that the canvas draws and that the slider changes the picture.
+
+![Landing page with live demo, desktop](screenshots/landing_v2_desktop.png)
+![Demo at f/2 and 1/30, phone](screenshots/landing_v2_phone_demo.png)
+
 ## Landing page v1 (P0) – `landing.html`
 
 First working landing page, built from the Wireframe v7.1 decisions: top bar with EN/CS switch, hero, "Try it in 30 seconds" (three steps, each with an inline-drawn UI mock), "What you will understand", "How it works", footer. Dropped blocks (closing call to action, three views) and undecided ones (scene teasers, teachers) are not built.
