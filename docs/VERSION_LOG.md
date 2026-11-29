@@ -2,6 +2,16 @@
 
 Newest first. The original log with all screenshots lives in Claude.ai (link in the README); this is the copy for the repository. Prototype entries are for `index.html`; wireframe entries are for `docs/wireframe/`.
 
+## Refactor – split into files (branch `refactor/split-files`, in progress)
+
+Owner's decisions: ES modules (the app is then opened over http, not from disk), the proposed file tree, and non-overlapping parts first (the scenes branch still touches `index.html`). Behaviour and look do not change.
+
+**Step 1 – tools.** Scripts now serve the repo over http (`tools/_pw.py`). `tools/hash.py --save/--check` hashes the raw camera canvas for 5 scenes + 3 settings changes. `tools/compare.py` can allow a few pixels of noise for `tools/states.py` (it differs by 3–6 pixels between two runs of unchanged code).
+
+**Step 2 – CSS out.** The 132 CSS lines moved from `index.html` into `css/` (`base`, `layout`, `stage`, `camera`, `panels`, `responsive`, `menu`); the rule set is identical (sorted line diff is empty). Proof: all 8 canvas hashes identical to main; 28 screenshots identical (5 state shots within 6 pixels, same as the run-to-run noise); `explain.py`, `feedback.py`, `landing.py` pass.
+
+![Sandbox after step 2](screenshots/refactor_01_css.png)
+
 ## Landing page v2 (P1) – Live mini demo
 
 The hero picture is now a working mini camera: park scene with the cyclist, an **aperture** slider and a **shutter** slider, and a one-line note on what you see (blurred background, blurred cyclist).

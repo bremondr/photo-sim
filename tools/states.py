@@ -6,7 +6,7 @@ with sync_playwright() as p:
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.goto(URL); pg.wait_for_timeout(800)
     def st(js,name,view=None):
-        pg.evaluate(js); pg.wait_for_timeout(700)
+        pg.evaluate(js); pg.wait_for_timeout(1800)
         if view: pg.get_by_role("button", name=view).click(); pg.wait_for_timeout(300)
         pg.screenshot(path=str(SHOTS/f"s_{name}.png"),clip={"x":10,"y":70,"width":1160,"height":740})
     pg.get_by_role("button", name="At camera height").click()

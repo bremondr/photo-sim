@@ -21,7 +21,20 @@ URL = url('index.html')
 SHOTS = pathlib.Path(os.environ.get('PHOTO_SIM_SHOTS') or ROOT / 'shots')
 SHOTS.mkdir(parents=True, exist_ok=True)
 
+# Screenshots must be repeatable: switch CSS transitions and animations off (pages still run their own JS timing).
+_CALM = "document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent='*,*::before,*::after{transition:none!important;animation:none!important;caret-color:transparent!important}';document.head.appendChild(s)})"
+
+def _calm(browser):
+    orig = browser.new_page
+    def new_page(*a, **k):
+        pg = orig(*a, **k); pg.add_init_script(_CALM); return pg
+    browser.new_page = new_page
+    return browser
+
 def launch(p):
+    return _calm(_launch(p))
+
+def _launch(p):
     exe = os.environ.get('PHOTO_SIM_CHROMIUM')
     args = ['--no-sandbox']
     if exe:

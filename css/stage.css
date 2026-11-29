@@ -1,0 +1,24 @@
+/* 3D stage: canvas, scene chips, conditions, light popover, info bar */
+#stage{overflow:hidden;min-height:420px;background:#cfd8c8}
+#stageCv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.ov{position:absolute;z-index:3}
+#stageTop{left:10px;top:10px;display:flex;flex-direction:column;gap:10px;align-items:flex-start;max-width:calc(100% - 20px);pointer-events:none}
+#stageTop>*{pointer-events:auto}
+#scenes{display:flex;gap:6px;flex-wrap:wrap}
+#scenes .chip,#conds .chip,#lightBtn,#views button{background:rgba(255,255,255,.88);backdrop-filter:blur(6px)}
+#scenes .chip.on{background:var(--ink)}
+#conds{display:flex;gap:6px;flex-wrap:wrap}
+#conds .chip.on,#lightBtn.on{background:var(--ink);color:#fff}
+#stageBot{left:10px;right:10px;bottom:10px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:8px;pointer-events:none}
+#stageBot>*{pointer-events:auto}
+#views.seg{background:rgba(255,255,255,.88)}
+#views button.on{background:var(--ink)}
+#info{background:rgba(20,20,24,.72);color:#fff;border-radius:8px;padding:6px 10px;font-size:12.5px;font-variant-numeric:tabular-nums;max-width:100%}
+#lightPop{width:250px;background:rgba(255,255,255,.96);border:1px solid var(--line);border-radius:12px;padding:12px;display:none;box-shadow:0 8px 24px rgba(0,0,0,.14)}
+#lightPop.open{display:block}
+#lightPop h4{margin:0 0 8px;font-size:13px}
+#lightPop label{display:block;font-size:12px;color:var(--mut);margin-top:8px}
+#lightPop input[type=range]{width:100%}
+#lightPop .row{display:flex;gap:10px;align-items:center}
+#compass{width:84px;height:84px;touch-action:none;flex:none;cursor:grab}
+#lightPop .vals{font-size:12px;color:var(--ink);font-variant-numeric:tabular-nums}

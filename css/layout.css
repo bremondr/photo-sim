@@ -1,0 +1,3 @@
+/* Page grid and card */
+main{display:grid;grid-template-columns:minmax(0,1fr) 640px;gap:10px;min-height:0}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:12px;position:relative}
