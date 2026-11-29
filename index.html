@@ -289,15 +289,15 @@ const SENSOR={w:36,h:24,diag:43.27};
 /* ================= scenes ================= */
 /* A scene = PLACE (what stands where) + CONDITION (time of day / weather). SC() is the merged object. */
 const CONDS={
- midday:{ev:15,K:5600,ds:1,sky:[[84,150,214],[196,224,244]],hazeL:600,haze:[200,222,240],az:32,ap:5.6,iso:100,clouds:1,elev:55,soft:.25},
- overcast:{ev:12,K:6500,ds:.15,sat:.5,tint:[.95,.99,1.06],sky:[[150,158,168],[200,205,210]],hazeL:420,haze:[196,202,208],az:20,ap:4,iso:100,cloudy:1,elev:90,soft:1.6},
+ midday:{ev:15,K:5600,ds:1,sky:[[85,140,224],[150,196,236]],hazeL:600,haze:[200,222,240],az:32,ap:5.6,iso:100,clouds:1,elev:55,soft:.25},
+ overcast:{ev:12,K:6500,ds:.15,sat:.75,tint:[.96,.99,1.04],sky:[[188,195,200],[232,234,230]],hazeL:420,haze:[214,218,216],az:20,ap:4,iso:100,cloudy:1,elev:90,soft:1.6},
  dusk:{ev:8,K:4200,ds:.6,sky:[[40,52,116],[252,146,86]],hazeL:380,haze:[232,150,110],az:78,ap:2.8,iso:800,lamps:1,elev:10,soft:.7},
  night:{ev:3,K:3500,ds:.3,sky:[[6,26,38],[18,64,78]],hazeL:240,haze:[14,44,54],az:22,ap:2,iso:3200,lamps:1,stars:1,elev:40,soft:1.2},
  lamp:{ev:7,K:2900,ds:.8,sky:[[226,225,222],[238,237,234]],hazeL:1e9,haze:[230,229,226],az:42,ap:2.8,iso:400}
 };
 const PLACES={
  park:{conds:['midday','overcast','dusk','night'],subj:'cyclist',v:5,grass:1,hills:1,shade:1,
-  look:{midday:{gnd:[[96,150,52],[150,196,70]],path:[206,176,146]},overcast:{gnd:[[84,122,70],[118,150,92]],path:[170,160,140]},
+  look:{midday:{gnd:[[92,138,50],[150,170,68]],path:[150,156,160]},overcast:{gnd:[[54,112,40],[104,146,56]],path:[100,98,94]},
    dusk:{gnd:[[48,70,40],[80,96,50]],path:[120,100,92]},night:{gnd:[[12,22,18],[26,40,32]],path:[30,32,34]}}},
  street:{conds:['midday','overcast','dusk','night'],subj:'cyclist',v:5,hills:1,
   look:{midday:{gnd:[[96,98,104],[132,134,140]],path:[118,116,118]},overcast:{gnd:[[84,88,94],[116,120,126]],path:[104,104,108]},

@@ -2,6 +2,18 @@
 
 Newest first. The original log with all screenshots lives in Claude.ai (link in the README); this is the copy for the repository. Prototype entries are for `index.html`; wireframe entries are for `docs/wireframe/`.
 
+## Prototype v6.9 – Park colours from reference photos
+
+Reference photos were viewed on Unsplash (not stored): a sunny paved path under a blue sky, and a paved path under a cloudy sky.
+
+- **Midday:** deeper blue sky, grey paved path (was pinkish tan), yellower-green grass.
+- **Overcast:** bright grey-white sky near the horizon, dark grey path, richer green grass, less desaturation (0.75, was 0.5). This also applies to street overcast.
+- Street dusk, street night and the studio are unchanged (bit-identical camera screen).
+- Open: the park still has a grey office-block backdrop where the references show a tree line; trunks are thicker and crowns denser than in the photos.
+
+![Park midday](screenshots/v69_park_midday.png)
+![Park overcast](screenshots/v69_park_overcast.png)
+
 ## Prototype v6.8 – Real lighting in the park
 
 - The park now uses a real light direction. The sun azimuth (drag the sun) and a per-condition sun height (midday 55°, dusk 10°, night 40°, overcast sky-lit) shade trees, bushes, lamps, benches and buildings: lit side bright, shade side dark, sky light from above.
