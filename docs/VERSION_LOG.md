@@ -7,7 +7,7 @@ Newest first. The original log with all screenshots lives in Claude.ai (link in 
 Design round with the ux-design-loop skill. Wireframe: `docs/wireframe/explain.html` (data in `explain.data.json`, generator `generate_explain_v6.py`).
 
 Decided by the owner:
-- **Explain panel: keep.** It sits under the balance scale. It is driven by a **shutter button that takes a real shot**: the camera screen freezes on the photo and the panel explains what changed since the previous shot, one sentence per changed dial. (First idea was an automatic sentence after every change; dropped because it would flicker while scrolling the wheels.)
+- **Explain panel: keep.** It sits under the balance scale. It is driven by a **shutter button, part of the camera screen and controls (owner comment), that takes a real shot**: the camera screen freezes on the photo and the panel explains what changed since the previous shot, one sentence per changed dial. (First idea was an automatic sentence after every change; dropped because it would flicker while scrolling the wheels.)
 - **Highlight in the picture: keep.** A Show button in the panel marks the affected area on the frozen shot (blur extent, clipped highlights, noise loupe, in-focus band). Any setting change unfreezes the screen and clears it.
 - Top bar, scene stage and balance scale stay as they are.
 - Left out of the sentence: formula on tap and fix-it button (parked, undecided, P1).

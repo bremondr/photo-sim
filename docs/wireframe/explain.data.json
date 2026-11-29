@@ -84,12 +84,12 @@
     },
     {
      "id": "sx_camera",
-     "title": "Camera screen with highlight",
+     "title": "Camera screen, controls and shutter",
      "tag": "Changed",
      "phase": "p0",
-     "desc": "The camera screen freezes on the last shot. Pressing Show in the Explain panel marks the affected area on it: motion blur extent, clipped highlights, noise loupe or the in-focus band. Any setting change unfreezes the screen and clears the highlight.",
-     "q": "Does the frozen shot need a visible badge (SHOT 2), and how does the user know the screen is no longer live?",
-     "html": "<div style=\"flex:1;display:flex;flex-direction:column;gap:6px;background:#242424;border-radius:14px;padding:8px\"><div style=\"flex:1;position:relative;min-height:200px;border-radius:6px;overflow:hidden;background:linear-gradient(#9db8c9 0 48%,#8fae6a 48%)\"><div style=\"position:absolute;left:44%;top:38%;width:15%;height:36%;background:#c8403a;border-radius:6px\"></div><div style=\"position:absolute;left:38%;top:62%;width:11%;height:16%;border:3px solid #222;border-radius:50%\"></div><div style=\"position:absolute;left:52%;top:62%;width:11%;height:16%;border:3px solid #222;border-radius:50%\"></div><div style=\"position:absolute;left:36%;top:34%;width:34%;height:46%;border:2px dashed #ff9a1f;border-radius:4px\"></div><span style=\"position:absolute;left:36%;top:22%;background:#ff9a1f;color:#111;font:600 10px monospace;padding:0 4px;border-radius:2px\">blur ≈ 17 cm → 22 px</span><span style=\"position:absolute;left:6px;top:5px;font:600 10px monospace;color:#fff;text-shadow:0 0 3px #000\">f/2.8 · 1/30 · ISO 100</span><span style=\"position:absolute;right:6px;top:5px;font:600 10px monospace;color:#111;background:#fff;padding:0 4px;border-radius:2px\">SHOT 2 · frozen</span></div><div class=\"row\" style=\"color:#bbb\"><span class=\"ts\">wheels · zoom ring · WB (unchanged)</span></div></div>",
+     "desc": "The shutter button is part of the camera, next to the wheels and zoom ring. Pressing it takes a shot and the screen freezes on it. Pressing Show in the Explain panel marks the affected area on it: motion blur extent, clipped highlights, noise loupe or the in-focus band. Any setting change unfreezes the screen and clears the highlight.",
+     "q": "Does the frozen shot need a visible badge (SHOT 2), and where exactly does the shutter sit: right of the wheels, or on the zoom ring row?",
+     "html": "<div style=\"flex:1;display:flex;flex-direction:column;gap:6px;background:#242424;border-radius:14px;padding:8px\"><div style=\"flex:1;position:relative;min-height:200px;border-radius:6px;overflow:hidden;background:linear-gradient(#9db8c9 0 48%,#8fae6a 48%)\"><div style=\"position:absolute;left:44%;top:38%;width:15%;height:36%;background:#c8403a;border-radius:6px\"></div><div style=\"position:absolute;left:38%;top:62%;width:11%;height:16%;border:3px solid #222;border-radius:50%\"></div><div style=\"position:absolute;left:52%;top:62%;width:11%;height:16%;border:3px solid #222;border-radius:50%\"></div><div style=\"position:absolute;left:36%;top:34%;width:34%;height:46%;border:2px dashed #ff9a1f;border-radius:4px\"></div><span style=\"position:absolute;left:36%;top:22%;background:#ff9a1f;color:#111;font:600 10px monospace;padding:0 4px;border-radius:2px\">blur ≈ 17 cm → 22 px</span><span style=\"position:absolute;left:6px;top:5px;font:600 10px monospace;color:#fff;text-shadow:0 0 3px #000\">f/2.8 · 1/30 · ISO 100</span><span style=\"position:absolute;right:6px;top:5px;font:600 10px monospace;color:#111;background:#fff;padding:0 4px;border-radius:2px\">SHOT 2 · frozen</span></div><div class=\"row\" style=\"color:#bbb;justify-content:space-between;align-items:center\"><span class=\"ts\">wheels · zoom ring · WB</span><span class=\"btnlike\" style=\"background:#c8403a;border-color:#fff;color:#fff\">● Shutter</span></div></div>",
      "g": [
       780,
       70,
@@ -114,12 +114,12 @@
     },
     {
      "id": "sx_explain",
-     "title": "Explain panel and shutter button",
+     "title": "Explain panel",
      "tag": "New",
      "phase": "p0",
-     "desc": "Fixed panel under the balance scale. A shutter button takes a real shot: the camera screen freezes on it and the panel explains what changed since the previous shot, one sentence per changed dial with the main effect first. Show marks the effect on the frozen photo. The next setting change unfreezes the screen and clears the highlight.",
+     "desc": "Fixed panel under the balance scale. After each shot taken with the shutter button on the camera, the panel explains what changed since the previous shot, one sentence per changed dial with the main effect first. Show marks the effect on the frozen photo. The next setting change unfreezes the screen and clears the highlight.",
      "q": "Is the first shot compared with the scene default, or with nothing?",
-     "html": "<div class=\"row\"><span class=\"btnlike\">● Shutter</span><span class=\"chip\">Show on picture ▸</span><span class=\"ts\">shot 2 vs shot 1</span></div><div class=\"card\" style=\"font-size:13px;line-height:1.35\">Shutter 1/250 → 1/30: the shutter stays open 8× longer, 3 stops more light, and the cyclist moves about 17 cm while it is open, so he blurs.</div><div class=\"row\"><span class=\"chip\">brighter +3 EV</span><span class=\"chip\">motion blur ↑</span><span class=\"chip\">shake risk ↑</span></div><div class=\"ts\">Changing a setting unfreezes the screen and clears the highlight.</div>",
+     "html": "<div class=\"row\"><span class=\"chip\">Show on picture ▸</span><span class=\"ts\">shot 2 vs shot 1</span></div><div class=\"card\" style=\"font-size:13px;line-height:1.35\">Shutter 1/250 → 1/30: the shutter stays open 8× longer, 3 stops more light, and the cyclist moves about 17 cm while it is open, so he blurs.</div><div class=\"row\"><span class=\"chip\">brighter +3 EV</span><span class=\"chip\">motion blur ↑</span><span class=\"chip\">shake risk ↑</span></div><div class=\"ts\">Changing a setting unfreezes the screen and clears the highlight.</div>",
      "g": [
       780,
       510,

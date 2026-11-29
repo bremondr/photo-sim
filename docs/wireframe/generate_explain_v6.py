@@ -24,17 +24,17 @@ sb=[
      '<div class="row"><span class="chip">Sandbox ▾</span><span class="chip">Level: Beginner ▾</span><span class="chip">Camera ▾</span><span class="ts">… EN / CS ☰</span></div>',[10,10,1160,50]),
  blk('sx_stage','Scene stage','Existing','p0','Unchanged. Views, scenes, light and drag handles stay as in prototype v5.1.','',
      '<div class="ph" style="min-height:300px">scene stage · top / above / camera height</div>',[10,70,760,740]),
- blk('sx_camera','Camera screen with highlight','Changed','p0',
-     'The camera screen freezes on the last shot. Pressing Show in the Explain panel marks the affected area on it: motion blur extent, clipped highlights, noise loupe or the in-focus band. Any setting change unfreezes the screen and clears the highlight.',
-     'Does the frozen shot need a visible badge (SHOT 2), and how does the user know the screen is no longer live?',
+ blk('sx_camera','Camera screen, controls and shutter','Changed','p0',
+     'The shutter button is part of the camera, next to the wheels and zoom ring. Pressing it takes a shot and the screen freezes on it. Pressing Show in the Explain panel marks the affected area on it: motion blur extent, clipped highlights, noise loupe or the in-focus band. Any setting change unfreezes the screen and clears the highlight.',
+     'Does the frozen shot need a visible badge (SHOT 2), and where exactly does the shutter sit: right of the wheels, or on the zoom ring row?',
      '<div style="flex:1;display:flex;flex-direction:column;gap:6px;background:#242424;border-radius:14px;padding:8px">'+lcd(blur_hl+tagline('f/2.8 · 1/30 · ISO 100')+'<span style="position:absolute;right:6px;top:5px;font:600 10px monospace;color:#111;background:#fff;padding:0 4px;border-radius:2px">SHOT 2 · frozen</span>','',200)+
-     '<div class="row" style="color:#bbb"><span class="ts">wheels · zoom ring · WB (unchanged)</span></div></div>',[780,70,390,330]),
+     '<div class="row" style="color:#bbb;justify-content:space-between;align-items:center"><span class="ts">wheels · zoom ring · WB</span><span class="btnlike" style="background:#c8403a;border-color:#fff;color:#fff">● Shutter</span></div></div>',[780,70,390,330]),
  blk('sx_scale','Exposure balance scale','Existing','p0','Unchanged.','',
      '<div class="row"><span class="card">scene EV 12</span><span class="ts">▲ balance</span><span class="card">camera EV 9.0</span></div>',[780,410,390,90]),
- blk('sx_explain','Explain panel and shutter button','New','p0',
-     'Fixed panel under the balance scale. A shutter button takes a real shot: the camera screen freezes on it and the panel explains what changed since the previous shot, one sentence per changed dial with the main effect first. Show marks the effect on the frozen photo. The next setting change unfreezes the screen and clears the highlight.',
+ blk('sx_explain','Explain panel','New','p0',
+     'Fixed panel under the balance scale. After each shot taken with the shutter button on the camera, the panel explains what changed since the previous shot, one sentence per changed dial with the main effect first. Show marks the effect on the frozen photo. The next setting change unfreezes the screen and clears the highlight.',
      'Is the first shot compared with the scene default, or with nothing?',
-     '<div class="row"><span class="btnlike">● Shutter</span><span class="chip">Show on picture ▸</span><span class="ts">shot 2 vs shot 1</span></div>'+
+     '<div class="row"><span class="chip">Show on picture ▸</span><span class="ts">shot 2 vs shot 1</span></div>'+
      card('Shutter 1/250 → 1/30: the shutter stays open 8× longer, 3 stops more light, and the cyclist moves about 17 cm while it is open, so he blurs.',
           ['brighter +3 EV','motion blur ↑','shake risk ↑'])+
      '<div class="ts">Changing a setting unfreezes the screen and clears the highlight.</div>',[780,510,390,300]),
