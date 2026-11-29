@@ -2,6 +2,12 @@
 
 Newest first. The original log with all screenshots lives in Claude.ai (link in the README); this is the copy for the repository. Prototype entries are for `index.html`; wireframe entries are for `docs/wireframe/`.
 
+## Fix – Stage and camera-screen handlers were not loaded after the split
+
+- After the split into modules (PR #7), `js/interactions.js` was imported by nothing, so these did nothing: tap to focus on the camera picture and on the stage, dragging the camera, the subject and the sun on the stage, and scroll-to-zoom on the picture and the stage.
+- `js/init.js` now imports it. No visual change: the picture pixels were never affected.
+- Not caught earlier because the checks compare pictures and styles but never click. A follow-up adds real-input checks.
+
 ## Prototype v6.16 – Street buildings: detail and shadows
 
 - Street buildings are no longer flat blocks: shaded in bands (darker near the street), a cornice and sometimes a rooftop box, a **shop front** on the ground floor (glass bays, striped awning, one door), and upper floors with framed windows, lintel, sill and balconies on some floors. At dusk and night the shop windows glow warm (dimmer than the upper windows).
