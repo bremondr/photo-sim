@@ -2,6 +2,16 @@
 
 Newest first. The original log with all screenshots lives in Claude.ai (link in the README); this is the copy for the repository. Prototype entries are for `index.html`; wireframe entries are for `docs/wireframe/`.
 
+## Wireframe v7 – Landing page
+
+Started with the ux-design-loop skill. Wireframe: `docs/wireframe/landing.html` (data in `landing.data.json`, generator `generate_landing_v7.py`). Not built yet.
+
+Decided by the owner (intake): a **separate page** that opens first and leads into the Sandbox, written for **learners and curious beginners**, with **desktop and phone** layouts.
+
+First draft, all blocks undecided: top bar, hero (what it is, one button, a picture), "Try it in 30 seconds" (three steps), what you will understand, how it works, three ways to look at the scene, closing call to action, footer. Parked ideas: live mini demo, scene teasers, a block for teachers.
+
+![Landing page wireframe, desktop tab](screenshots/wf7_landing.png)
+
 ## Prototype v6.5 – Placeholder controls look inactive
 
 - The five controls that do nothing yet (Sandbox, Level, Camera, Photo and the menu) now look inactive: flat grey, dashed border, no hover change, "not allowed" cursor, `aria-disabled` and a tooltip "Comes in a later version" (also in Czech). Clicking one still shows that message as a toast.
