@@ -2,6 +2,15 @@
 
 Newest first. The original log with all screenshots lives in Claude.ai (link in the README); this is the copy for the repository. Prototype entries are for `index.html`; wireframe entries are for `docs/wireframe/`.
 
+## Landing page v2.1 – Demo responds along the whole slider, no jumping
+
+Owner report: the live demo "does nothing" and "jumps around". Both reproduced (real mouse drag, 4x slower CPU):
+- **Does nothing:** the shutter slider ran from 1/4000 to 1/30, but motion blur only shows from about 1/125, so the first half of the slider changed nothing. The range is now 1/250 to 1/15 (start at 1/250), so every step of the slider changes the picture.
+- **Jumps around:** the explanation line under the sliders changed height as its text changed, and the headline (centred beside the demo) moved up to 14 px with it. The text box now has a fixed height, the hero text is top-aligned, and the value labels cannot wrap.
+- `tools/landing.py` now drags both sliders with real pointer events (desktop and phone, EN and CS, CPU throttled) and checks that the picture changes on at least 8 of 10 steps, that the headline and demo box do not move, and that layout shift stays below 0.001. These checks fail on v2 and pass now.
+
+![Landing page after the fix](screenshots/landing_v21_desktop.png)
+
 ## Landing page v2 (P1) – Live mini demo
 
 The hero picture is now a working mini camera: park scene with the cyclist, an **aperture** slider and a **shutter** slider, and a one-line note on what you see (blurred background, blurred cyclist).
