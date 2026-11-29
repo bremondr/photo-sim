@@ -29,7 +29,7 @@ Sections in the file, in order (search for the `/* ====` banners):
 | explain | `shoot()`, `explainItems()`, `renderExplain()`, `drawHl()`: shutter button, frozen shot, "what changed" panel, marks on the picture |
 | stage views | `drawTop`, `drawAbove(g, 'above'|'eye')`, `camera3()` |
 | interactions | dragging camera, subject and sun, tap-to-focus, chips and popovers |
-| knobs / vertical wheels / zoom ring | the three wheels (`makeWheel`) and the zoom ring |
+| wheel strips / zoom ring | the three horizontal strips (`makeWheel`: aperture, shutter, ISO) and the zoom ring |
 | init | start-up |
 
 ## Physics model (keep consistent)

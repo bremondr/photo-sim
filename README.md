@@ -14,7 +14,7 @@ Open `index.html` in a browser (Chrome, Edge, Safari, Firefox). No server needed
 
 What to try:
 
-1. Drag the **aperture / shutter / ISO wheels** (drag up or down, tap above or below the centre value, scroll, or use arrow keys).
+1. Drag the **aperture / shutter / ISO strips** sideways (or tap left or right of the centre value, scroll, or use the arrow keys).
 2. Drag the **zoom ring**; the camera in the scene changes its lens.
 3. Tap the **picture on the camera screen** to focus.
 4. Press the red **shutter button** to take a shot. The **Explain panel** under the balance scale says what changed since the previous shot; **Show on picture** marks it (blur, clipped highlights, noise, sharp zone). Changing any setting unfreezes the screen.

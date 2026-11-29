@@ -2,6 +2,16 @@
 
 Newest first. The original log with all screenshots lives in Claude.ai (link in the README); this is the copy for the repository. Prototype entries are for `index.html`; wireframe entries are for `docs/wireframe/`.
 
+## Prototype v6.3 – Wheel strips and a bigger camera screen
+
+- Aperture, shutter and ISO are now three horizontal strips stacked under each other, like the zoom ring: drag sideways (left gives a higher value), tap left or right of the centre value, scroll, or use the arrow keys. Labels sit above each strip.
+- The strips are slightly narrower, so the camera screen grows from 354 to 430 px wide (a fifth larger).
+- The balance scale and the Explain panel now sit side by side under the camera, so all explanation lines stay visible next to the bigger picture.
+- The picture itself is unchanged: the camera screen canvas is bit-identical to the previous version in all five scenes and after a settings change.
+
+![Strips, bigger screen, explanation beside the scale](screenshots/v63_strips.png)
+![Blur marked on the frozen shot](screenshots/v63_blur.png)
+
 ## Prototype v6.2 – Explain panel contrast
 
 - The "what changed" text was faded to 55% opacity after a setting change, which was hard to read. It now keeps a dark grey (9.1:1 contrast, was about 3:1); the "shot 1 · earlier" label still says it is old.
