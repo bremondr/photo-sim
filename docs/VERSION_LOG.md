@@ -2,6 +2,15 @@
 
 Newest first. The original log with all screenshots lives in Claude.ai (link in the README); this is the copy for the repository. Prototype entries are for `index.html`; wireframe entries are for `docs/wireframe/`.
 
+## Landing page v2.2 – Aperture visible in the demo
+
+Owner report: the aperture slider in the mini demo seems to do nothing. Cause: at the demo's 70 mm lens almost everything in the park is near the focus distance, so even f/2 blurred the background by only about 1 to 2 px in the small 480 px picture (mean pixel difference between f/2 and f/16: 0.35 of 255).
+- The demo now exaggerates the background blur 6 times (`DEMO_BOKEH` in `landing.html`; demo only, the Sandbox is unchanged). At f/2 the background melts away and the cyclist stays sharp; at f/16 everything is sharp (difference 4.5).
+- `tools/landing.py` checks that f/2 and f/16 differ clearly (mean pixel difference of at least 3); it fails on v2.1.
+
+![Demo at f/2](screenshots/landing_v22_f2.png)
+![Demo at f/16](screenshots/landing_v22_f16.png)
+
 ## Landing page v2.1 – Demo responds along the whole slider, no jumping
 
 Owner report: the live demo "does nothing" and "jumps around". Both reproduced (real mouse drag, 4x slower CPU):
