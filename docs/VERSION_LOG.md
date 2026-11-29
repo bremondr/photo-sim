@@ -2,6 +2,13 @@
 
 Newest first. The original log with all screenshots lives in Claude.ai (link in the README); this is the copy for the repository. Prototype entries are for `index.html`; wireframe entries are for `docs/wireframe/`.
 
+## Prototype v6.1 – No white balance at Beginner level
+
+- The white balance slider is hidden at Beginner level. White balance then follows the scene's own light colour, so beginners see no colour cast from it. The Light panel still has the light colour slider.
+- Levels are a new `S.level` setting that hides controls through `data-level` on the page. The Level chip is still a placeholder, so the level is always Beginner for now and the slider cannot be shown yet.
+
+![Beginner level without white balance](screenshots/v61_beginner.png)
+
 ## Prototype v6 – Shutter and Explain panel
 
 Built from wireframe v6 (`docs/wireframe/explain.html`).

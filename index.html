@@ -99,6 +99,7 @@ aside{display:flex;flex-direction:column;gap:10px;min-height:0;overflow:auto}
 .camR .wbrow input{order:3;flex:1 1 100%}
 .camR .wbrow b{margin-left:auto}
 .wbrow input{flex:1;accent-color:#d9822b}
+html[data-level="beginner"] .wbrow{display:none} /* levels hide controls; the Level chip is still a placeholder, so this is always Beginner for now */
 .wbrow b{color:#e8e8ec;min-width:48px;text-align:right;font-variant-numeric:tabular-nums}
 .ringrow{display:flex;align-items:center;gap:8px;margin-top:8px;background:#1b1c1f;border-radius:10px;padding:6px 8px}
 .ringrow small{font-size:11px;color:#9a9aa2;width:42px;line-height:1.1}
@@ -312,7 +313,7 @@ function sceneObjs(sc){
 }
 
 /* ================= state ================= */
-const S={scene:0,f:70,ai:6,si:24,ii:6,N:2.8,t:1/250,iso:400,wb:5600,
+const S={level:'beginner',scene:0,f:70,ai:6,si:24,ii:6,N:2.8,t:1/250,iso:400,wb:5600,
  cam:{x:0,z:0},subj:{x:0,z:9},focus:{mode:'subj',d:9},sunAz:32,lightEV:0,lightK:5600,
  handheld:true,moving:true,view:'top',fpt:{x:.5,y:.6}};
 const SC=()=>SCENES[S.scene];
@@ -962,6 +963,7 @@ ticks();
 makeWheel($('#kAp'),APS,()=>S.ai,i=>{S.ai=i;syncExp()},v=>'f/'+v);
 makeWheel($('#kSh'),SHS,()=>S.si,i=>{S.si=i;syncExp()},fmtSh);
 makeWheel($('#kIso'),ISOS,()=>S.ii,i=>{S.ii=i;syncExp()},v=>v);
+document.documentElement.dataset.level=S.level;
 S.sunAz=SC().az;S.lightK=SC().K;S.wb=SC().K;$('#wb').value=S.wb;$('#lightK').value=S.lightK;
 autoExpose();shot.base=snap();buildChips();syncKnobs();renderExplain();
 new ResizeObserver(()=>{resizeStage();drawRing()}).observe(stage);

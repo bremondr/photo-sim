@@ -71,6 +71,7 @@ The studio scene uses a standing **model** as subject (`subjT()` returns `'model
 - Free 3D rotation of the stage is parked (idea "Free 3D orbit"). The three fixed views are the decision for now.
 - The Explain panel (prototype v6) is a first draft: sentences in `I` (keys `s*`, `r*`, `hl*`) are not yet reviewed; formula on tap, fix-it button and change history are parked ideas in `docs/wireframe/explain.html`.
 - Left out on purpose: Choose camera modal (the camera chip only shows a "later" note), Photo mode, menu, Level chip. Several chips show a "later" toast.
+- Levels: `S.level` (always `'beginner'` for now, the Level chip is a placeholder) sets `data-level` on the page; CSS hides controls per level. At Beginner the white balance slider is hidden and WB follows the scene's light colour.
 - Full-frame sensor and 24–200 mm lens only.
 - Not yet tested with real users; this is what the repository publication is for. Collect feedback with `docs/TESTING.md`.
 
