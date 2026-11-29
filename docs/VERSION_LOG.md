@@ -2,6 +2,13 @@
 
 Newest first. The original log with all screenshots lives in Claude.ai (link in the README); this is the copy for the repository. Prototype entries are for `index.html`; wireframe entries are for `docs/wireframe/`.
 
+## Prototype v6.2 – Explain panel contrast
+
+- The "what changed" text was faded to 55% opacity after a setting change, which was hard to read. It now keeps a dark grey (9.1:1 contrast, was about 3:1); the "shot 1 · earlier" label still says it is old.
+- The disabled Show button is a flat grey with readable text (4.5:1) instead of a faded one.
+
+![Explain panel after a setting change](screenshots/v62_explain_contrast.png)
+
 ## Prototype v6.1 – No white balance at Beginner level
 
 - The white balance slider is hidden at Beginner level. White balance then follows the scene's own light colour, so beginners see no colour cast from it. The Light panel still has the light colour slider.
