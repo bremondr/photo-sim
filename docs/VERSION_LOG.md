@@ -36,6 +36,18 @@ Phone tab adjusted to match: the same keep and drop decisions, a new live mini d
 
 ![Landing page wireframe, phone tab](screenshots/wf71_phone.png)
 
+## Prototype v6.14 – Park dusk, park night and street midday tuned from references
+
+References viewed on Unsplash (not stored): a park at dusk, a lamp-lit park path at night, an empty daytime city street.
+
+- **Park dusk / night:** much darker, greener grass and a greyer path; objects and the rider are dimmed (new per-look `dim`: 0.8 dusk, 0.38 night) so they sit in the dark instead of glowing against the sky.
+- **Street midday:** blue-grey asphalt as in the street photo and a paler, greyer-blue sky (this place overrides the shared midday sky).
+- Other combos unchanged. Open: the dusk sky is still the orange street-dusk gradient (the park reference is blue to yellow); street buildings are still flat grey blocks.
+
+![Park dusk](screenshots/v614_park_dusk.png)
+![Park night](screenshots/v614_park_night.png)
+![Street midday](screenshots/v614_street_midday.png)
+
 ## Prototype v6.13 – Real lighting in the street and the studio
 
 - The street (midday, overcast, dusk, night) and the studio now use the same lighting as the park: shaded buildings, lamps, bench, plant and stool, plus cast shadows from lamps, bench, plant, stool and the subject. The studio's light is a large soft source (sun height 50°, soft shadows).

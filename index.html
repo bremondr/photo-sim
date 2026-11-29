@@ -298,9 +298,9 @@ const CONDS={
 const PLACES={
  park:{conds:['midday','overcast','dusk','night'],subj:'cyclist',v:5,grass:1,hills:1,shade:1,curve:.012,
   look:{midday:{gnd:[[92,138,50],[150,170,68]],path:[150,156,160]},overcast:{gnd:[[54,112,40],[104,146,56]],path:[100,98,94]},
-   dusk:{gnd:[[48,70,40],[80,96,50]],path:[120,100,92]},night:{gnd:[[12,22,18],[26,40,32]],path:[30,32,34]}}},
+   dusk:{gnd:[[30,42,22],[72,74,40]],path:[92,86,82],dim:.8},night:{gnd:[[14,20,14],[30,38,26]],path:[40,42,46],dim:.38}}},
  street:{conds:['midday','overcast','dusk','night'],subj:'cyclist',v:5,hills:1,shade:1,
-  look:{midday:{gnd:[[96,98,104],[132,134,140]],path:[118,116,118]},overcast:{gnd:[[84,88,94],[116,120,126]],path:[104,104,108]},
+  look:{midday:{gnd:[[98,102,110],[128,134,142]],path:[104,114,126],sky:[[118,152,198],[196,212,226]]},overcast:{gnd:[[84,88,94],[116,120,126]],path:[104,104,108]},
    dusk:{gnd:[[58,58,68],[96,84,84]],path:[100,96,98]},night:{gnd:[[16,22,26],[34,44,48]],path:[28,34,38]}}},
  studio:{conds:['lamp'],subj:'model',v:.7,shade:1,
   look:{lamp:{gnd:[[206,204,200],[228,226,222]],path:null}}}
@@ -513,7 +513,7 @@ function build(low){
 
  const eRad=sc.elev*Math.PI/180,aS=S.sunAz*Math.PI/180+yaw;
  SUN=sc.shade?{x:Math.sin(aS)*Math.cos(eRad),y:Math.sin(eRad),z:-Math.cos(aS)*Math.cos(eRad),amb:1-sc.ds*.6,hemi:.12+(1-sc.ds)*.2}:null;
- const kObj=SUN?1:1-sc.ds*.6*(1-lf),kSub=1-sc.ds*.72*(1-lf),kGnd=groundK(sc);
+ const dm=sc.dim||1,kObj=SUN?dm:1-sc.ds*.6*(1-lf),kSub=(1-sc.ds*.72*(1-lf))*dm,kGnd=groundK(sc);
  const illum=kRGB(S.lightK);
  const cC=mk('c',W,H),eC=mk('e',W,H),dC=mk('d',W,H);
  const cg=cC.getContext('2d',{willReadFrequently:true}),eg=eC.getContext('2d',{willReadFrequently:true}),dg=dC.getContext('2d',{willReadFrequently:true});
