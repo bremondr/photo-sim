@@ -2,6 +2,13 @@
 
 Newest first. The original log with all screenshots lives in Claude.ai (link in the README); this is the copy for the repository. Prototype entries are for `index.html`; wireframe entries are for `docs/wireframe/`.
 
+## Prototype v6.5 – Placeholder controls look inactive
+
+- The five controls that do nothing yet (Sandbox, Level, Camera, Photo and the menu) now look inactive: flat grey, dashed border, no hover change, "not allowed" cursor, `aria-disabled` and a tooltip "Comes in a later version" (also in Czech). Clicking one still shows that message as a toast.
+- Text keeps 5:1 contrast, so it stays readable. Working controls are unchanged.
+
+![Header with inactive placeholder controls](screenshots/v65_inactive.png)
+
 ## Prototype v6.3 – Wheel strips and a bigger camera screen
 
 - Aperture, shutter and ISO are now three horizontal strips stacked under each other, like the zoom ring: drag sideways (left gives a higher value), tap left or right of the centre value, scroll, or use the arrow keys. Labels sit above each strip.

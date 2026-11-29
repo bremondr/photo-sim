@@ -19,6 +19,10 @@ header{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--c
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#fff}
 .seg button{border:0;background:transparent;padding:6px 12px;min-height:32px}
 .seg button.on{background:var(--ink);color:#fff}
+/* controls that do nothing yet: flat, dashed, muted (text keeps 5:1 contrast) */
+[data-later]{color:#5f5f66;background:#efede8;border:1px dashed #c4c0b4;cursor:not-allowed}
+[data-later]:hover{border-color:#c4c0b4}
+.seg button[data-later]{background:transparent;border:0;border-right:1px dashed #c4c0b4;border-radius:0}
 main{display:grid;grid-template-columns:minmax(0,1fr) 640px;gap:10px;min-height:0}
 section.card{background:var(--card);border:1px solid var(--line);border-radius:12px;position:relative}
 #stage{overflow:hidden;min-height:420px;background:#cfd8c8}
@@ -791,6 +795,7 @@ function buildChips(){
  $('#moveBtn').textContent=(S.moving?(SC().id==='studio'?'🙂 ':'🚴 '):'🧍 ')+T(S.moving?'moving':'still');
  $('#lightBtn').textContent=T('lightBtn');$('#balHint').textContent='· '+T('balHint');$('#tapHint').textContent=T('tapFocus');
  document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=T(el.dataset.i18n)});
+ document.querySelectorAll('[data-later]').forEach(b=>{b.title=T('later');b.setAttribute('aria-disabled','true')});
 }
 $('#shakeBtn').onclick=()=>{S.handheld=!S.handheld;buildChips();invComp()};
 $('#moveBtn').onclick=()=>{S.moving=!S.moving;buildChips();invComp();stageDirty=true};
