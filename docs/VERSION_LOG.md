@@ -36,6 +36,15 @@ Phone tab adjusted to match: the same keep and drop decisions, a new live mini d
 
 ![Landing page wireframe, phone tab](screenshots/wf71_phone.png)
 
+## Prototype v6.11 – Curved park path
+
+- The park path is straight for the first 10 m, then bends right (`pathX(sc,z)`, shared helper). It is drawn the same way in the photo, the map and the 3D views; the grass blades, the tree line and one tree (moved from x=5 to x=10.5) keep clear of it.
+- Other places have no curve and are unchanged (street dusk, street night and the studio stay bit-identical on the camera screen).
+- Open: shadows and dapples are not on the map and 3D views.
+
+![Camera view of the curved path](screenshots/v611_curve_cam.png)
+![Map view with the curve](screenshots/v611_curve_map.png)
+
 ## Prototype v6.10 – Park layout from the reference photos
 
 - The grey office-block backdrop is gone. A tree line of 16 distant trees closes the park, as in the reference photos.

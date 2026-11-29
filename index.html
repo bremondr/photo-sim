@@ -296,7 +296,7 @@ const CONDS={
  lamp:{ev:7,K:2900,ds:.8,sky:[[226,225,222],[238,237,234]],hazeL:1e9,haze:[230,229,226],az:42,ap:2.8,iso:400}
 };
 const PLACES={
- park:{conds:['midday','overcast','dusk','night'],subj:'cyclist',v:5,grass:1,hills:1,shade:1,
+ park:{conds:['midday','overcast','dusk','night'],subj:'cyclist',v:5,grass:1,hills:1,shade:1,curve:.012,
   look:{midday:{gnd:[[92,138,50],[150,170,68]],path:[150,156,160]},overcast:{gnd:[[54,112,40],[104,146,56]],path:[100,98,94]},
    dusk:{gnd:[[48,70,40],[80,96,50]],path:[120,100,92]},night:{gnd:[[12,22,18],[26,40,32]],path:[30,32,34]}}},
  street:{conds:['midday','overcast','dusk','night'],subj:'cyclist',v:5,hills:1,
@@ -306,7 +306,7 @@ const PLACES={
   look:{lamp:{gnd:[[206,204,200],[228,226,222]],path:null}}}
 };
 let CUR=null;
-function mkScene(place,cond){const P=PLACES[place],C=CONDS[cond],L=P.look[cond];return {...C,...L,place,cond,subj:P.subj,v:P.v,grass:P.grass,hills:P.hills,shade:P.shade}}
+function mkScene(place,cond){const P=PLACES[place],C=CONDS[cond],L=P.look[cond];return {...C,...L,place,cond,subj:P.subj,v:P.v,grass:P.grass,hills:P.hills,shade:P.shade,curve:P.curve}}
 const SC=()=>CUR;
 
 function sceneObjs(sc){
@@ -314,10 +314,10 @@ function sceneObjs(sc){
  if(place==='park'){
   return [
    {t:'tree',x:-2.3,z:13,h:7,r:2.1,seed:1},{t:'tree',x:2.6,z:18.5,h:8.5,r:2.4,seed:2},{t:'tree',x:-4.4,z:25,h:9,r:3,seed:3},
-   {t:'tree',x:8,z:12,h:7.5,r:2.4,seed:4},{t:'tree',x:-9,z:10,h:8,r:2.7,seed:5},{t:'tree',x:5,z:33,h:10,r:3.2,seed:6},{t:'tree',x:-12,z:30,h:10,r:3,seed:7},
+   {t:'tree',x:8,z:12,h:7.5,r:2.4,seed:4},{t:'tree',x:-9,z:10,h:8,r:2.7,seed:5},{t:'tree',x:10.5,z:33,h:10,r:3.2,seed:6},{t:'tree',x:-12,z:30,h:10,r:3,seed:7},
    {t:'bush',x:-3.3,z:11,w:2.6,h:1.4,seed:8},{t:'bush',x:3.4,z:14,w:3,h:1.5,seed:9},
    {t:'lamp',x:3.1,z:10.5,h:4.4,on:0},{t:'bench',x:-1.8,z:7,seed:3},
-   ...Array.from({length:16},(_,i)=>({t:'tree',x:-46+i*6.3+((i*37)%5-2),z:62+((i*53)%11),h:9+(i*7)%5,r:3.4+(i%3)*.5,seed:40+i})),
+   ...Array.from({length:16},(_,i)=>({t:'tree',x:-46+i*6.3+((i*37)%5-2),z:62+((i*53)%11),h:9+(i*7)%5,r:3.4+(i%3)*.5,seed:40+i})).filter(o=>Math.abs(o.x-pathX(sc,o.z))>4),
    {t:'bush',x:-.7,z:3.2,w:1.4,h:.95,seed:21,fl:1},{t:'bush',x:.95,z:4.6,w:1.2,h:.8,seed:22,fl:2}
   ].map(o=>o.t==='lamp'?{...o,on}:o);}
  if(place==='studio'){
@@ -363,6 +363,7 @@ const loc2w=(lx,lz)=>{const p=camYaw();return[S.cam.x+lx*Math.cos(p)+lz*Math.sin
 const focusDist=()=>S.focus.mode==='subj'?subjDepth():S.focus.d;
 /* floor shared by build() (photo), drawAbove() (3D views) and drawTop() (map): keep the three in step */
 const PATH_W=1.3; // half width of the path strip, m
+const pathX=(sc,Z)=>sc.curve?sc.curve*Math.pow(Math.max(0,Z-10),2):0; // path centre line: straight to z=10, then bends right
 const sunLit=()=>(1+Math.cos(S.sunAz*Math.PI/180))/2;
 const groundK=sc=>1-sc.ds*.35*(1-sunLit());
 const hazeAt=(sc,z)=>sc.hazeL>1e8?0:1-Math.exp(-z/sc.hazeL);
@@ -514,12 +515,13 @@ function build(low){
   const line=(p1,p2,w,col)=>{if(!p1||!p2)return;if(p1[1]>H+6&&p2[1]>H+6)return;cg.strokeStyle=col;cg.lineWidth=w;cg.beginPath();cg.moveTo(p1[0],p1[1]);cg.lineTo(p2[0],p2[1]);cg.stroke()};
   if(sc.path){const pw=PATH_W;
    for(let y=Math.floor(cy)+1;y<H;y++){const z=camH*fpx/(y-cy+.5);
-    const x0=(-pw-cam.x-z*syw)/cyw,x1=(pw-cam.x-z*syw)/cyw;const p0=cx+x0*fpx/z,p1=cx+x1*fpx/z;
+    const cX=pathX(sc,cam.z+z*cyw+(cam.x+z*syw)/cyw*syw);
+    const x0=(cX-pw-cam.x-z*syw)/cyw,x1=(cX+pw-cam.x-z*syw)/cyw;const p0=cx+x0*fpx/z,p1=cx+x1*fpx/z;
     cg.fillStyle=css(pathCol(sc,kGnd,z));cg.fillRect(p0,y,p1-p0,1.5)}
-   for(let zz=0;zz<70;zz+=1){const Z=cam.z+zz;line(proj(-pw,Z),proj(pw,Z),Math.max(.6,fpx*.03/Math.max(1,rot(0,Z)[1])),'rgba(0,0,0,.16)')}
-   for(let zz=0;zz<70;zz+=3){const Z=Math.floor(cam.z)+zz;line(proj(0,Z),proj(0,Z+1.4),Math.max(.7,fpx*.05/Math.max(1,rot(0,Z)[1])),'rgba(255,255,255,.35)')}}
+   for(let zz=0;zz<70;zz+=1){const Z=cam.z+zz;line(proj(pathX(sc,Z)-pw,Z),proj(pathX(sc,Z)+pw,Z),Math.max(.6,fpx*.03/Math.max(1,rot(0,Z)[1])),'rgba(0,0,0,.16)')}
+   for(let zz=0;zz<70;zz+=3){const Z=Math.floor(cam.z)+zz;line(proj(pathX(sc,Z),Z),proj(pathX(sc,Z+1.4),Z+1.4),Math.max(.7,fpx*.05/Math.max(1,rot(0,Z)[1])),'rgba(255,255,255,.35)')}}
   else {for(let zz=0;zz<40;zz+=1.5){const Z=Math.floor(cam.z)+zz;line(proj(-30,Z),proj(30,Z),Math.max(.6,fpx*.02/Math.max(1,rot(0,Z)[1])),'rgba(0,0,0,.10)')}}
-  if(sc.grass){const r=rng(3);cg.lineCap='round';for(let i=0;i<900;i++){const X=cam.x+(r()-.5)*40,Z=cam.z+1+Math.pow(r(),2)*70;if(Math.abs(X)<1.5)continue;const p=proj(X,Z);if(!p||p[0]<0||p[0]>W||p[1]>H)continue;const u=fpx/rot(X,Z)[1];cg.strokeStyle=`rgba(${60+r()*50|0},${110+r()*60|0},${40+r()*30|0},.8)`;cg.lineWidth=Math.max(.7,u*.02);cg.beginPath();cg.moveTo(p[0],p[1]);cg.lineTo(p[0]+(r()-.5)*u*.1,p[1]-u*(.08+r()*.1));cg.stroke()}}
+  if(sc.grass){const r=rng(3);cg.lineCap='round';for(let i=0;i<900;i++){const X=cam.x+(r()-.5)*40,Z=cam.z+1+Math.pow(r(),2)*70;if(Math.abs(X-pathX(sc,Z))<1.5)continue;const p=proj(X,Z);if(!p||p[0]<0||p[0]>W||p[1]>H)continue;const u=fpx/rot(X,Z)[1];cg.strokeStyle=`rgba(${60+r()*50|0},${110+r()*60|0},${40+r()*30|0},.8)`;cg.lineWidth=Math.max(.7,u*.02);cg.beginPath();cg.moveTo(p[0],p[1]);cg.lineTo(p[0]+(r()-.5)*u*.1,p[1]-u*(.08+r()*.1));cg.stroke()}}
  }
  /* objects */
  const objs=sceneObjs(sc).map(o=>({...o}));
@@ -671,7 +673,9 @@ function drawTop(g){
  const kT=groundK(sc),gm=[0,1,2].map(i=>(sc.gnd[0][i]*.35+sc.gnd[1][i]*.65)*kT);
  g.fillStyle=css(gm);g.fillRect(0,0,SW,SH);
  const dark=(.3*gm[0]+.59*gm[1]+.11*gm[2])<110,ink=dark?'255,255,255':'0,0,0';
- if(sc.path){const pc=sc.path.map(v=>v*kT);g.fillStyle=css(pc);g.fillRect(TX(-PATH_W),0,2*PATH_W*s,SH)}
+ if(sc.path){const pc=sc.path.map(v=>v*kT);g.fillStyle=css(pc);
+  if(sc.curve){g.beginPath();for(let z=-4;z<=70;z+=1)g[z>-4?'lineTo':'moveTo'](TX(pathX(sc,z)-PATH_W),TZ(z));for(let z=70;z>=-4;z-=1)g.lineTo(TX(pathX(sc,z)+PATH_W),TZ(z));g.closePath();g.fill()}
+  else g.fillRect(TX(-PATH_W),0,2*PATH_W*s,SH)}
  g.strokeStyle=`rgba(${ink},.09)`;g.lineWidth=1;g.fillStyle=`rgba(${ink},.45)`;g.font='11px system-ui';
  for(let z=0;z<=40;z+=5){const y=TZ(z);if(y<0)break;g.beginPath();g.moveTo(0,y);g.lineTo(SW,y);g.stroke();g.fillText(z+' m',6,y-3)}
  g.beginPath();g.moveTo(SW/2,0);g.lineTo(SW/2,SH);g.stroke();
@@ -729,11 +733,11 @@ function drawAbove(g,mode){
  { // world-space floor matching the photo: ground colour by distance, haze, path strip
   const kG=groundK(sc);
   const zs=[];for(let z=cam.z-5;z<cam.z+8;z+=1)zs.push(z);for(let z=cam.z+8;z<cam.z+160;z+=Math.max(2,(z-cam.z)*.12))zs.push(z);
-  const strip=(x0,x1,za,zb,col)=>{const q=[P3(x0,0,za),P3(x1,0,za),P3(x1,0,zb),P3(x0,0,zb)];if(q.some(v=>!v))return;g.fillStyle=css(col);g.beginPath();g.moveTo(q[0][0],q[0][1]);for(let i=1;i<4;i++)g.lineTo(q[i][0],q[i][1]);g.closePath();g.fill()};
+  const strip=(x0,x1,za,zb,col,o0=0,o1=0)=>{const q=[P3(x0+o0,0,za),P3(x1+o0,0,za),P3(x1+o1,0,zb),P3(x0+o1,0,zb)];if(q.some(v=>!v))return;g.fillStyle=css(col);g.beginPath();g.moveTo(q[0][0],q[0][1]);for(let i=1;i<4;i++)g.lineTo(q[i][0],q[i][1]);g.closePath();g.fill()};
   for(let i=zs.length-2;i>=0;i--){const za=zs[i],zb=zs[i+1]+.05;strip(cam.x-90,cam.x+90,za,zb,groundCol(sc,kG,Math.max(.6,(za+zb)/2-cam.z)))}
   if(sc.path){for(let i=zs.length-2;i>=0;i--){const za=zs[i],zb=zs[i+1]+.05,zm=Math.max(.6,(za+zb)/2-cam.z);
-    strip(-PATH_W,PATH_W,za,zb,pathCol(sc,kG,zm))}
-   g.strokeStyle='rgba(0,0,0,.16)';g.lineWidth=1;for(let z=Math.ceil(cam.z);z<cam.z+60;z++){const a=P3(-PATH_W,0,z),b=P3(PATH_W,0,z);if(a&&b){g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()}}}
+    strip(-PATH_W,PATH_W,za,zb,pathCol(sc,kG,zm),pathX(sc,za),pathX(sc,zb))}
+   g.strokeStyle='rgba(0,0,0,.16)';g.lineWidth=1;for(let z=Math.ceil(cam.z);z<cam.z+60;z++){const a=P3(pathX(sc,z)-PATH_W,0,z),b=P3(pathX(sc,z)+PATH_W,0,z);if(a&&b){g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()}}}
  }
  g.strokeStyle='rgba(255,255,255,.07)';g.lineWidth=1;
  for(let z=-6;z<=66;z+=3){const a=P3(cam.x-40,0,z),b=P3(cam.x+40,0,z);if(a&&b){g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()}}
